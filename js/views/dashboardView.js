@@ -1,10 +1,12 @@
 import { items, reservesData, rareFursData } from '../../data/gameData.js';
 import { slugify } from '../utils.js';
 import { TABS } from '../constants.js';
+import { calcularProgressoDetalhado } from '../progressLogic.js';
 
 /**
- * Dashboard V67.0 - "Social Hub Integration"
- * - Novo: Adicionado Card "Clube de Troféus" (Dourado) ao lado da Roleta.
+ * Dashboard V68 - "Painel organizado"
+ * - Cabeçalho com resumo da coleção, seções "Coleções" e "Ferramentas" e Grind Ativo em destaque.
+ * - Mesmos ids e navegação de antes (nada muda no funcionamento).
  */
 export function renderDashboardView(container, savedData, navigateCallback) {
     container.innerHTML = '';
@@ -12,7 +14,8 @@ export function renderDashboardView(container, savedData, navigateCallback) {
     // 1. LÓGICA DE DADOS
     const activeGrind = getMostRecentGrind(savedData);
     const collectionGoal = findSmartCollectionGoal(savedData);
-    
+    const stats = getCollectionStats(savedData);
+
     const bgKey = activeGrind?.reserveKey?.toLowerCase().replace(/\s+/g, '_') || 'main';
     const bgImage = `backgrounds/${bgKey}.jpg`;
 
@@ -22,137 +25,62 @@ export function renderDashboardView(container, savedData, navigateCallback) {
         .app-layout {
             display: flex; height: 100vh; background: #000; color: #e0e0e0;
             font-family: 'Montserrat', sans-serif; overflow: hidden;
-            --sidebar-w: 260px; --cyan: #00bcd4; --magenta: #d500f9; --yellow: #ffd700; --orange: #ff9800;
-            --card-bg: rgba(18, 18, 18, 0.9); --border: 1px solid rgba(255, 255, 255, 0.1);
-            --glass: blur(15px);
+            --sidebar-w: 250px; --cyan: #00bcd4; --magenta: #d500f9; --yellow: #ffd700; --orange: #ff9800; --green: #4caf50;
+            --card-bg: rgba(20, 22, 25, 0.88); --border: 1px solid rgba(255, 255, 255, 0.08);
+            --glass: blur(14px);
         }
 
-        .sidebar { width: var(--sidebar-w); background: #0b0b0b; border-right: var(--border); display: flex; flex-direction: column; padding: 40px 30px; z-index: 20; }
-        .brand h1 { font-family: 'Bebas Neue', cursive; font-size: 3rem; margin: 0; line-height: 0.85; color: #fff; }
-        .nav-list { display: flex; flex-direction: column; gap: 10px; margin-top: 40px; }
-        .nav-item { display: flex; align-items: center; gap: 15px; padding: 12px 15px; border-radius: 6px; color: #777; cursor: pointer; transition: 0.3s ease; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; }
-        .nav-item:hover { background: rgba(255,255,255,0.03); transform: translateX(5px); color: #fff; }
-        .nav-item.active { background: rgba(0, 188, 212, 0.08); color: #fff; border-left: 3px solid var(--cyan); }
+        /* ---------- MENU LATERAL ---------- */
+        .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: linear-gradient(180deg, #0d0f11, #080909); border-right: var(--border); display: flex; flex-direction: column; padding: 34px 22px 24px; z-index: 20; }
+        .brand h1 { font-family: 'Bebas Neue', cursive; font-size: 2.7rem; margin: 0; line-height: 0.88; color: #fff; letter-spacing: 1px; }
+        .brand h1 span { color: var(--cyan); }
+        .brand-line { width: 44px; height: 3px; background: var(--cyan); border-radius: 2px; margin: 14px 0 0; box-shadow: 0 0 12px rgba(0,188,212,.6); }
+        .nav-list { display: flex; flex-direction: column; gap: 6px; margin-top: 34px; }
+        .nav-item { display: flex; align-items: center; gap: 14px; padding: 11px 14px; border-radius: 10px; color: #8a9096; cursor: pointer; transition: .25s ease; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; border: 1px solid transparent; }
+        .nav-item i { width: 18px; text-align: center; font-size: .95rem; }
+        .nav-item:hover { background: rgba(255,255,255,0.04); color: #fff; }
+        .nav-item.active { background: rgba(0, 188, 212, 0.1); color: #fff; border-color: rgba(0,188,212,.35); box-shadow: inset 3px 0 0 var(--cyan); }
+        .nav-item.active i { color: var(--cyan); }
+        .side-foot { margin-top: auto; font-size: .62rem; color: #50565c; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; }
 
-        .content-area { 
-            flex: 1; padding: 40px 50px; overflow-y: auto; position: relative; 
-            display: grid; grid-template-columns: 1fr 320px; gap: 30px; 
-            background-size: cover; background-position: center; 
+        /* ---------- ÁREA PRINCIPAL ---------- */
+        .content-area { flex: 1; overflow-y: auto; position: relative; background-size: cover; background-position: center; }
+        .content-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.82), rgba(0,0,0,.94)); pointer-events: none; }
+        .dash-inner { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 34px 44px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 32px; row-gap: 26px; }
+
+        .dash-left { min-width: 0; display: flex; flex-direction: column; gap: 26px; }
+        .dash-right { display: flex; flex-direction: column; gap: 20px; }
+
+        .sec-title { display: flex; align-items: center; gap: 12px; font-size: .7rem; font-weight: 800; letter-spacing: 3px; color: #8a9096; text-transform: uppercase; margin: 0 0 12px; }
+        .sec-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,.14), transparent); }
+
+        .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+        /* Card padrão */
+        .trophy-card-big {
+            position: relative; overflow: hidden; display: flex; align-items: center; gap: 16px; padding: 18px 20px; min-height: 96px;
+            background: linear-gradient(135deg, color-mix(in srgb, var(--c) 9%, transparent), transparent 60%), var(--card-bg);
+            border: var(--border); border-radius: 14px; cursor: pointer; backdrop-filter: var(--glass);
+            transition: transform .3s cubic-bezier(.165,.84,.44,1), border-color .3s, box-shadow .3s;
         }
+        .trophy-card-big::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--c); box-shadow: 0 0 12px var(--c); }
+        .trophy-card-big:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 12px 28px rgba(0,0,0,.55), 0 0 0 1px color-mix(in srgb, var(--c) 25%, transparent); }
+        .tc-icon-box { width: 54px; height: 54px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--c) 14%, #0b0c0d); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
+        .tc-icon-box img { width: 32px; height: 32px; object-fit: contain; }
+        .tc-icon-box i { font-size: 1.4rem; color: var(--c); }
+        .tc-info { display: flex; flex-direction: column; justify-content: center; min-width: 0; flex: 1; }
+        .tc-name { font-family: 'Bebas Neue', cursive; font-size: 1.65rem; color: #fff; line-height: 1; letter-spacing: .5px; }
+        .tc-sub { font-size: .62rem; color: #7d848a; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-top: 5px; }
+        .tc-sub b { color: var(--c); font-weight: 900; }
+        .tc-arrow { color: #4a5056; font-size: .8rem; transition: .3s; }
+        .trophy-card-big:hover .tc-arrow { color: var(--c); transform: translateX(4px); }
 
-        /* Ajuste Adaptativo para Telemóveis */
-        @media (max-width: 1024px) {
-            .content-area {
-                display: flex;
-                flex-direction: column;
-                padding: 20px 15px;
-                gap: 20px;
-            }
-            .dashboard-left-column, .dashboard-right-sidebar {
-                width: 100%;
-                max-width: 100%;
-            }
-            .dashboard-right-sidebar {
-                order: -1; /* Coloca o Grind Ativo no topo no telemóvel */
-            }
-        }
-
-        /* Ajustes para Dispositivos Móveis (Celulares) */
-        @media (max-width: 1024px) {
-            .content-area {
-                display: flex;
-                flex-direction: column;
-                padding: 20px 15px;
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
-            .dashboard-left-column, .dashboard-right-sidebar {
-                width: 100%;
-                max-width: 100%;
-            }
-            /* Garante que o Card de Grind Ativo seja o primeiro a ser visto no mobile se desejar, 
-               ou mantenha a ordem lógica de leitura. */
-            .dashboard-right-sidebar {
-                order: -1; /* Opcional: Coloca o Grind Ativo no topo no mobile */
-            }
-        }
-
-        /* GRID CENTRAL */
-        .trophy-grid-main { 
-            grid-column: 1; z-index: 1; display: grid; 
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
-            grid-auto-rows: auto; 
-            gap: 15px; 
-        }
-
-        /* Card Padrão (Pequeno) */
-        .trophy-card-big { 
-            height: 100px; 
-            background: var(--card-bg); border: var(--border); border-radius: 12px; padding: 0 25px; 
-            display: flex; align-items: center; gap: 20px; cursor: pointer; 
-            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); backdrop-filter: var(--glass); position: relative; overflow: hidden; 
-        }
-        .trophy-card-big:hover { transform: translateY(-5px); border-color: rgba(255, 255, 255, 0.3); }
-        .trophy-card-big::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
-        
-        .tc-icon-box { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .tc-icon-box img { width: 100%; height: 100%; object-fit: contain; }
-        .tc-icon-box i { font-size: 1.6rem; color: #ccc; }
-        .tc-info { display: flex; flex-direction: column; justify-content: center; text-align: left; }
-        .tc-name { font-family: 'Bebas Neue', cursive; font-size: 1.6rem; color: #fff; line-height: 1; margin: 0; }
-        .tc-sub { font-size: 0.65rem; color: #666; font-weight: 700; text-transform: uppercase; margin-top: 3px; }
-
-        /* CARD ESPECIAL - ROLETA (Roxo) */
-        .special-card-roulette {
-            height: 220px; 
-            background: radial-gradient(circle at top right, rgba(156, 39, 176, 0.15), rgba(18, 18, 18, 0.95));
-            border: var(--border); border-radius: 15px; position: relative; overflow: hidden;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            cursor: pointer; transition: 0.4s; backdrop-filter: blur(20px);
-            border-bottom: 4px solid #9c27b0;
-            grid-column: span 1; 
-        }
-        .special-card-roulette:hover { transform: translateY(-5px); border-color: #ba68c8; box-shadow: 0 10px 30px rgba(156, 39, 176, 0.2); }
-        
-        .scr-icon { font-size: 3.5rem; color: #fff; margin-bottom: 15px; text-shadow: 0 0 20px rgba(156, 39, 176, 0.6); transition: 0.5s; }
-        .special-card-roulette:hover .scr-icon { transform: rotate(180deg) scale(1.1); }
-        
-        .scr-title { font-family: 'Bebas Neue', cursive; font-size: 2.2rem; color: #fff; line-height: 1; margin-bottom: 5px; }
-        .scr-sub { font-size: 0.75rem; color: #aaa; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; }
-        
-        /* CARD ESPECIAL - ROTINA E POPULAÇÃO (Verde - NOVO) */
-        .special-card-routine {
-            height: 220px;
-            background: radial-gradient(circle at top left, rgba(76, 175, 80, 0.15), rgba(18, 18, 18, 0.95));
-            border: var(--border); border-radius: 15px; position: relative; overflow: hidden;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            cursor: pointer; transition: 0.4s; backdrop-filter: blur(20px);
-            border-bottom: 4px solid #4CAF50;
-            grid-column: span 1;
-        }
-        .special-card-routine:hover { transform: translateY(-5px); border-color: #4CAF50; box-shadow: 0 10px 30px rgba(76, 175, 80, 0.2); }
-        
-        .scr-routine-icon { font-size: 3.5rem; color: #fff; margin-bottom: 15px; text-shadow: 0 0 20px rgba(76, 175, 80, 0.6); transition: 0.5s; }
-        .special-card-routine:hover .scr-routine-icon { transform: scale(1.1); }
-        
-        .scr-routine-title { font-family: 'Bebas Neue', cursive; font-size: 2.2rem; color: #fff; line-height: 1; margin-bottom: 5px; }
-        .scr-routine-sub { font-size: 0.75rem; color: #aaa; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; }
-
-        /* COLUNA DIREITA */
-        .right-col { grid-column: 2; z-index: 1; display: flex; flex-direction: column; gap: 25px; }
-        .goal-box { background: var(--card-bg); border: var(--border); border-radius: 15px; padding: 25px; border-top: 4px solid var(--accent); backdrop-filter: var(--glass); transition: 0.4s; }
-        .gb-label { font-size: 0.7rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; display: block; }
-        .gb-target-name { font-family: 'Bebas Neue', cursive; font-size: 1.6rem; color: #fff; line-height: 1; margin-bottom: 15px; display: block; }
-        .gb-pct { font-family: 'Bebas Neue', cursive; font-size: 4.5rem; color: #fff; line-height: 1; margin-bottom: 10px; display: block; }
-        .gb-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; margin-bottom: 15px; }
-        .gb-fill { height: 100%; background: var(--accent); box-shadow: 0 0 15px var(--accent); transition: width 1s ease; }
-        .gb-desc { font-size: 0.85rem; color: #bbb; line-height: 1.4; }
-
+        /* ---------- COLUNA DIREITA ---------- */
         .active-session-card {
-            background: #111; border: var(--border); border-radius: 15px; width: 100%; height: 260px; 
+            background: #111; border: var(--border); border-radius: 15px; width: 100%; height: 260px;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             position: relative; overflow: hidden; backdrop-filter: var(--glass);
-            border-bottom: 4px solid var(--magenta); cursor: pointer; 
+            border-bottom: 4px solid var(--magenta); cursor: pointer;
             transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); box-shadow: 0 10px 30px rgba(0,0,0,0.7);
         }
         .active-session-card:hover { transform: translateY(-8px); border-color: var(--magenta); }
@@ -164,14 +92,50 @@ export function renderDashboardView(container, savedData, navigateCallback) {
         .as-divider { width: 25%; height: 1px; background: linear-gradient(90deg, transparent, var(--magenta), transparent); margin: 10px 0; position: relative; z-index: 2; }
         .as-kills-value { font-family: 'Bebas Neue', cursive; font-size: 5.5rem; color: #fff; line-height: 0.8; position: relative; z-index: 2; text-shadow: 0 0 25px rgba(213, 0, 249, 0.3); }
         .as-label { font-size: 0.65rem; color: #888; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; position: relative; z-index: 2; margin-top: 5px; }
+        .as-cta { margin-top: 14px; font-size: .68rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; background: rgba(0,188,212,.2); border: 1px solid rgba(0,188,212,.5); padding: 8px 16px; border-radius: 8px; }
+        .no-grind { border-bottom-color: var(--cyan); background: radial-gradient(circle at 50% 0%, rgba(0,188,212,.14), transparent 60%), #0f1012; }
+        .no-grind .as-cta { background: rgba(0,188,212,.2); border-color: rgba(0,188,212,.5); }
+        .no-grind:hover .as-cta { background: var(--cyan); color: #001014; }
+
+        .goal-box { background: var(--card-bg); border: var(--border); border-radius: 16px; padding: 22px; border-top: 3px solid var(--accent); backdrop-filter: var(--glass); }
+        .gb-label { font-size: .64rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; display: block; }
+        .gb-target-name { font-family: 'Bebas Neue', cursive; font-size: 1.55rem; color: #fff; line-height: 1.05; margin-bottom: 10px; display: block; }
+        .gb-pct { font-family: 'Bebas Neue', cursive; font-size: 3.8rem; color: #fff; line-height: 1; margin-bottom: 8px; display: block; }
+        .gb-bar { width: 100%; height: 7px; background: rgba(255,255,255,0.09); border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
+        .gb-fill { height: 100%; background: var(--accent); box-shadow: 0 0 14px var(--accent); transition: width 1s ease; border-radius: 4px; }
+        .gb-desc { font-size: .82rem; color: #a9afb5; line-height: 1.4; margin: 0; }
+
+        /* ---------- CELULAR / TELAS ESTREITAS ---------- */
+        @media (max-width: 1100px) {
+            .dash-inner { grid-template-columns: minmax(0, 1fr); padding: 24px 18px 40px; }
+            .dash-right { order: -1; }
+        }
+        @media (max-width: 720px) {
+            .app-layout { height: auto; min-height: 100vh; flex-direction: column; overflow: visible; }
+            .sidebar { width: 100%; flex-direction: row; align-items: center; padding: 12px 14px; overflow-x: auto; gap: 10px; border-right: 0; border-bottom: var(--border); }
+            .brand h1 { font-size: 1.5rem; } .brand h1 br, .brand-line, .side-foot { display: none; }
+            .nav-list { flex-direction: row; margin: 0 0 0 8px; gap: 4px; }
+            .nav-item { padding: 9px 11px; white-space: nowrap; font-size: .7rem; }
+            .nav-item i { margin-right: -6px; }
+            .content-area { overflow: visible; }
+            .card-grid { grid-template-columns: minmax(0, 1fr); }
+        }
     `;
     container.appendChild(style);
+
+    const card = (id, color, icon, name, sub) => `
+        <div class="trophy-card-big" id="${id}" style="--c: ${color}">
+            <div class="tc-icon-box">${icon}</div>
+            <div class="tc-info"><span class="tc-name">${name}</span><span class="tc-sub">${sub}</span></div>
+            <i class="fas fa-chevron-right tc-arrow"></i>
+        </div>`;
+    const img = (f) => `<img src="icones/${f}" alt="">`;
 
     const dashElement = document.createElement('div');
     dashElement.className = 'app-layout';
     dashElement.innerHTML = `
         <aside class="sidebar">
-            <div class="brand"><h1>HUNTER<br>COMPANION</h1></div>
+            <div class="brand"><h1>HUNTER<br><span>COMPANION</span></h1><div class="brand-line"></div></div>
             <nav class="nav-list">
                 <div class="nav-item active"><i class="fas fa-home"></i> Início</div>
                 <div class="nav-item" id="nav-reserves"><i class="fas fa-map"></i> Reservas</div>
@@ -179,73 +143,60 @@ export function renderDashboardView(container, savedData, navigateCallback) {
                 <div class="nav-item" id="nav-progresso"><i class="fas fa-chart-line"></i> Progresso</div>
                 <div class="nav-item" id="nav-settings"><i class="fas fa-cog"></i> Ajustes</div>
             </nav>
+            <div class="side-foot">theHunter · Call of the Wild</div>
         </aside>
         <main class="content-area" style="background-image: url('${bgImage}');">
             <div class="content-overlay"></div>
-            <div class="trophy-grid-main">
-                <div class="trophy-card-big" id="nav-greats" style="--c: var(--yellow)">
-                    <div class="tc-icon-box"><img src="icones/greatone_icon.png"></div>
-                    <div class="tc-info"><span class="tc-name">Great Ones</span><span class="tc-sub">Lendas</span></div>
-                </div>
-                <div class="trophy-card-big" id="nav-diamonds" style="--c: var(--cyan)">
-                    <div class="tc-icon-box"><img src="icones/diamante_icon.png"></div>
-                    <div class="tc-info"><span class="tc-name">Diamantes</span><span class="tc-sub">Elite</span></div>
+            <div class="dash-inner">
+
+                <div class="dash-left">
+                    <section>
+                        <h3 class="sec-title">Coleções</h3>
+                        <div class="card-grid">
+                            ${card('nav-greats', 'var(--yellow)', img('greatone_icon.png'), 'Great Ones', `Lendas · <b>${stats.greats}</b> marcados`)}
+                            ${card('nav-diamonds', 'var(--cyan)', img('diamante_icon.png'), 'Diamantes', `Elite · <b>${stats.diamonds}</b> de ${stats.diamondsTotal}`)}
+                            ${card('nav-rares', 'var(--orange)', img('pata_icon.png'), 'Pelagens Raras', `Raros · <b>${stats.rares}</b> de ${stats.raresTotal}`)}
+                            ${card('nav-super', 'var(--magenta)', img('coroa_icon.png'), 'Super Raros', `Únicos · <b>${stats.supers}</b> de ${stats.supersTotal}`)}
+                        </div>
+                    </section>
+                    <section>
+                        <h3 class="sec-title">Ferramentas</h3>
+                        <div class="card-grid">
+                            ${card('nav-roulette', '#ba68c8', '<i class="fas fa-dice"></i>', 'Roleta Tática', 'Sorteio de caça')}
+                            ${card('nav-routine', 'var(--green)', '<i class="fas fa-clock"></i>', 'Rotina Tática', 'População &amp; horários')}
+                            ${card('nav-feeders', 'var(--primary-color, #00bcd4)', '<i class="fas fa-utensils"></i>', 'Tratadores', 'Guia de iscas')}
+                            ${card('nav-mounts', '#9aa3ab', '<i class="fas fa-shapes"></i>', 'Montagens', 'Taxidermia')}
+                        </div>
+                    </section>
                 </div>
 
-                <div class="trophy-card-big" id="nav-rares" style="--c: var(--orange)">
-                    <div class="tc-icon-box"><img src="icones/pata_icon.png"></div>
-                    <div class="tc-info"><span class="tc-name">Pelagens Raras</span><span class="tc-sub">Raros</span></div>
-                </div>
-                <div class="trophy-card-big" id="nav-super" style="--c: var(--magenta)">
-                    <div class="tc-icon-box"><img src="icones/coroa_icon.png"></div>
-                    <div class="tc-info"><span class="tc-name">Super Raros</span><span class="tc-sub">Únicos</span></div>
-                </div>
-                
-                <div class="trophy-card-big" id="nav-feeders" style="--c: var(--primary-color)">
-                    <div class="tc-icon-box"><i class="fas fa-utensils" style="color:var(--primary-color)"></i></div>
-                    <div class="tc-info"><span class="tc-name">Tratadores</span><span class="tc-sub">Guia de Iscas</span></div>
-                </div>
-                <div class="trophy-card-big" id="nav-mounts" style="--c: #888">
-                    <div class="tc-icon-box"><i class="fas fa-shapes"></i></div>
-                    <div class="tc-info"><span class="tc-name">Montagens</span><span class="tc-sub">Taxidermia</span></div>
-                </div>
-
-                <div class="special-card-roulette" id="nav-roulette">
-                    <div class="scr-bg-deco"></div>
-                    <i class="fas fa-dice scr-icon"></i>
-                    <span class="scr-title">ROLETA TÁTICA</span>
-                    <span class="scr-sub">SORTEIO DE CAÇA</span>
-                </div>
-
-                <div class="special-card-routine" id="nav-routine">
-                    <div class="scr-bg-deco"></div>
-                    <i class="fas fa-clock scr-routine-icon"></i>
-                    <span class="scr-routine-title">ROTINA TÁTICA</span>
-                    <span class="scr-routine-sub">POPULAÇÃO & HORÁRIOS</span>
-                </div>
-            </div>
-            
-            <div class="right-col">
-                <div class="goal-box" style="--accent: ${collectionGoal.color}">
-                    <span class="gb-label">Status de Coleção</span>
-                    <span class="gb-target-name">${collectionGoal.name}</span>
-                    <span class="gb-pct">${collectionGoal.percent}%</span>
-                    <div class="gb-bar"><div class="gb-fill" style="width:${collectionGoal.percent}%"></div></div>
-                    <p class="gb-desc">${collectionGoal.text}</p>
-                </div>
-                ${activeGrind ? `
-                <div class="active-session-card" id="btn-resume-grind">
-                    <div class="as-full-bg" style="background-image: url('animais/${activeGrind.slug.replace(/-/g, '_')}.webp');"></div>
-                    <div class="as-header">
-                        <span class="as-status-tag">Ativa</span>
-                        <span class="as-reserve-name">${activeGrind.reserveName}</span>
+                <aside class="dash-right">
+                    ${activeGrind ? `
+                    <div class="active-session-card" id="btn-resume-grind">
+                        <div class="as-full-bg"></div>
+                        <div class="as-header">
+                            <span class="as-status-tag">Ativa</span>
+                            <span class="as-reserve-name">${activeGrind.reserveName}</span>
+                        </div>
+                        <span class="as-animal-name">${activeGrind.name}</span>
+                        <div class="as-divider"></div>
+                        <span class="as-kills-value">${activeGrind.kills}</span>
+                        <span class="as-label">Abates</span>
+                    </div>` : `
+                    <div class="active-session-card no-grind" id="nav-grind-empty">
+                        <span class="as-status-tag" style="color:#7fe9f7;border-color:rgba(0,188,212,.5);background:rgba(0,188,212,.12);">Sem grind ativo</span>
+                        <span class="as-animal-name" style="margin-top:14px;">Comece um grind</span>
+                        <span class="as-label" style="margin-top:8px;">Conte seus abates e raros</span>
+                        <span class="as-cta">Novo grind <i class="fas fa-arrow-right"></i></span>
+                    </div>`}
+                    <div class="goal-box" style="--accent: ${collectionGoal.color}">
+                        <span class="gb-label">Status de coleção</span>
+                        <span class="gb-target-name">${collectionGoal.name}</span>
+                        <span class="gb-pct">${collectionGoal.percent}%</span>
+                        <div class="gb-bar"><div class="gb-fill" style="width:${collectionGoal.percent}%"></div></div>
+                        <p class="gb-desc">${collectionGoal.text}</p>
                     </div>
-                    <span class="as-animal-name">${activeGrind.name}</span>
-                    <div class="as-divider"></div>
-                    <span class="as-kills-value">${activeGrind.kills}</span>
-                    <span class="as-label">Abates</span>
-                </div>
-                ` : ''}
+                </aside>
             </div>
         </main>
     `;
@@ -258,6 +209,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
 
     bind('nav-reserves', TABS.RESERVAS);
     bind('nav-grind', TABS.GRIND);
+    bind('nav-grind-empty', TABS.GRIND);
     bind('nav-progresso', TABS.PROGRESSO);
     bind('nav-settings', TABS.CONFIGURACOES);
     bind('nav-greats', TABS.GREATS);
@@ -267,8 +219,22 @@ export function renderDashboardView(container, savedData, navigateCallback) {
     bind('nav-mounts', TABS.MONTAGENS);
     bind('nav-feeders', 'TRATADORES');
     bind('nav-roulette', 'ROLETA');
-    // BIND DO NOVO CARD - ROTA DE ROTINA
     bind('nav-routine', TABS.ROTINA);
+
+    // Emblema do animal: tenta .webp e .png (a pasta animais/ pode ter qualquer um)
+    const emblem = dashElement.querySelector('.as-full-bg');
+    if (emblem && activeGrind) {
+        const us = String(activeGrind.slug || '').normalize('NFC').replace(/-/g, '_');
+        const tries = [`animais/${us}.webp`, `animais/${us}.png`, `animais/${String(activeGrind.slug)}.webp`, `animais/${String(activeGrind.slug)}.png`];
+        const next = (i) => {
+            if (i >= tries.length) return;
+            const im = new Image();
+            im.onload = () => { emblem.style.backgroundImage = `url('${tries[i]}')`; };
+            im.onerror = () => next(i + 1);
+            im.src = tries[i];
+        };
+        next(0);
+    }
 
     const resumeBtn = dashElement.querySelector('#btn-resume-grind');
     if (resumeBtn && activeGrind) {
@@ -277,6 +243,38 @@ export function renderDashboardView(container, savedData, navigateCallback) {
              document.dispatchEvent(event);
         };
     }
+}
+
+// Quantos itens o usuário já marcou em cada coleção (mesma conta da tela de Progresso)
+function getCollectionStats(data) {
+    const prog = calcularProgressoDetalhado(data || {});
+    // Great Ones ficam guardados em savedData.greatOnes[animal] (lista) — duplicados por "slug" e "slug_com_underscore"; conta cada um uma vez
+    const seen = new Map();
+    Object.entries((data && data.greatOnes) || {}).forEach(([k, v]) => {
+        const key = String(k).toLowerCase().replace(/-/g, '_');
+        const set = seen.get(key) || new Set();
+        const list = Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.entries(v).filter(([, x]) => x).map(([n]) => n) : []);
+        list.forEach((x) => set.add(typeof x === 'string' ? x : JSON.stringify(x)));
+        seen.set(key, set);
+    });
+    let greats = 0; seen.forEach((set) => { greats += set.size; });
+    return {
+        greats,
+        diamonds: prog.diamonds.collected, diamondsTotal: prog.diamonds.total,
+        rares: prog.rares.collected, raresTotal: prog.rares.total,
+        supers: prog.super_raros.collected, supersTotal: prog.super_raros.total,
+    };
+}
+
+// Ícones desenhados em icones/xxx_icon.png (animal do grind -> arquivo)
+const ANIMAL_ICON = { alce: 'alce', 'corça': 'corça', 'faisão_de_pescoço_anelado': 'faisão', gamo: 'gamo', javali: 'javali', lobo_cinzento: 'lobo',
+    'onça_pintada': 'onça', raposa_vermelha: 'raposa_vermelha', tahr: 'tahr', taruca: 'taruca', 'tigre-de-bengala': 'tigre', tigre_de_bengala: 'tigre',
+    veado_de_cauda_branca: 'cauda_branca', 'veado-mula': 'mula', veado_mula: 'mula', veado_vermelho: 'veado_vermelho', urso_pardo: 'urso' };
+function animalIconSources(slug) {
+    const k = String(slug || '').normalize('NFC');
+    const mine = ANIMAL_ICON[k] ? [`icones/${ANIMAL_ICON[k]}_icon.png`] : [];
+    const us = k.replace(/-/g, '_');
+    return [...mine, `icon/${us}.png`, `animais/${us}.png`];
 }
 
 // FUNÇÃO AUXILIAR: Normalização robusta preventiva para nomes compostos e fallbacks cleans

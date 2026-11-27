@@ -34,6 +34,8 @@ const saveToCloudDebounced = debounce((currentUser, data) => {
         userDocRef.set(sanitizedData, { merge: true })
             .then(() => {
                 console.log("☁️ Salvo no Firebase (Sincronizado)");
+                // Ranking global (só se o jogador entrou): atualiza o perfil público
+                import('./rankingService.js').then((m) => m.publishIfOptedIn(currentUser, sanitizedData)).catch(() => {});
             })
             .catch((error) => {
                 console.error("Erro ao salvar no Firebase: ", error);

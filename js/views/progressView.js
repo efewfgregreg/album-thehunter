@@ -10,6 +10,7 @@ import {
 } from '../progressLogic.js';
 import { renderHuntingRankingView } from './hallOfFameView.js';
 import { createAchievementCard } from '../components/AchievementCard.js';
+import { renderCareerOverview } from '../components/CareerOverview.js';
 
 export function renderProgressView(container) {
     container.innerHTML = ''; 
@@ -49,6 +50,15 @@ export function renderProgressView(container) {
 
 export function updateNewProgressPanel(container) {
     container.innerHTML = '';
+
+    // Visão Geral da Carreira V2 (ver js/components/CareerOverview.js). Se falhar, cai no painel antigo abaixo.
+    try {
+        renderCareerOverview(container, savedData);
+        return;
+    } catch (err) {
+        console.error('[Progresso] CareerOverview falhou, usando o painel antigo:', err);
+        container.innerHTML = '';
+    }
     const panel = document.createElement('div');
     panel.id = 'progress-panel-v3'; 
     panel.style.animation = "fadeIn 0.5s ease";
@@ -153,7 +163,7 @@ export function updateNewProgressPanel(container) {
         topOpportunities.forEach(opp => {
             oppHTML += `
             <div class="opportunity-card" onclick="document.dispatchEvent(new CustomEvent('navToDetail', {detail: {name: '${opp.name}'}}))">
-                <img src="animais/${opp.slug}.webp" class="opp-img" onerror="this.src='animais/placeholder.jpg'">
+                <img src="animais/${opp.slug}.png" class="opp-img" onerror="this.src='animais/placeholder.jpg'">
                 <div class="opp-info">
                     <span class="opp-name">${opp.name}</span>
                     <span class="opp-missing">Faltam apenas <strong>${opp.missing}</strong> pelagens</span>

@@ -57,101 +57,156 @@ function openTacticalModal(title, contentHtml) {
     document.body.appendChild(modal);
 }
 
+// ---- HUB DE GRINDS: nível 1 = reservas | nível 2 = grinds da reserva ----
+let hubSelectedReserve = null;
+
+function injectGrindHubStyles() {
+    if (document.getElementById('grind-hub-v2-styles')) return;
+    const st = document.createElement('style');
+    st.id = 'grind-hub-v2-styles';
+    st.textContent = `
+        .gh-top { display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:6px 0 18px; margin-bottom:6px; border-bottom:1px solid rgba(255,255,255,0.06); }
+        .gh-top .gh-spacer { flex:1; }
+        .gh-summary { display:flex; gap:22px; color:#9aa; font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; }
+        .gh-summary b { display:block; font-family:'Bebas Neue',cursive; font-size:1.7rem; color:#fff; letter-spacing:1px; line-height:1; margin-bottom:2px; }
+        .gh-section-label { display:flex; align-items:center; gap:12px; margin:22px 0 16px; font-size:.7rem; font-weight:800; letter-spacing:2px; color:#7d8590; text-transform:uppercase; }
+        .gh-section-label::after { content:''; flex:1; height:1px; background:linear-gradient(90deg, rgba(255,255,255,.12), transparent); }
+
+        .gh-reserve-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:18px; }
+        .gh-reserve-card { position:relative; height:230px; border-radius:14px; overflow:hidden; cursor:pointer; border:1px solid rgba(255,255,255,.1);
+            background:#111; box-shadow:0 10px 28px rgba(0,0,0,.55); transition:transform .35s cubic-bezier(.165,.84,.44,1), border-color .3s, box-shadow .3s; }
+        .gh-reserve-card:hover { transform:translateY(-6px); border-color:var(--primary-color); box-shadow:0 14px 34px rgba(0,0,0,.7), 0 0 22px rgba(var(--primary-rgb,0,188,212), .25); }
+        .gh-rc-bg { position:absolute; inset:0; background-size:cover; background-position:center; transition:transform .6s ease; }
+        .gh-reserve-card .gh-rc-bg { background-size:cover; background-position:center 42%; }
+        .gh-reserve-card:hover .gh-rc-bg { transform:scale(1.05); }
+        .gh-rc-shade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(0,0,0,.45) 100%); }
+        .gh-rc-body { position:absolute; left:0; right:0; bottom:0; }
+        .gh-rc-bar { display:grid; grid-template-columns:1fr 1px 1fr; align-items:center; padding:9px 8px; background:rgba(8,10,14,.72); backdrop-filter:blur(6px); border-top:1px solid rgba(255,255,255,.08); }
+        .gh-rc-sep { width:1px; height:26px; background:rgba(255,255,255,.14); }
+        .gh-rc-stat { text-align:center; }
+        .gh-rc-stat b { display:block; font-family:'Bebas Neue',cursive; font-size:1.6rem; line-height:1; color:#fff; letter-spacing:.5px; }
+        .gh-rc-stat span { display:block; margin-top:3px; font-size:.58rem; font-weight:800; letter-spacing:1.6px; text-transform:uppercase; color:var(--primary-color); }
+        .gh-rc-go { position:absolute; top:14px; right:14px; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.55); color:#fff; font-size:.8rem; opacity:0; transform:translateX(-6px); transition:.3s; }
+        .gh-reserve-card:hover .gh-rc-go { opacity:1; transform:none; }
+
+        .gh-reserve-hero { position:relative; border-radius:14px; overflow:hidden; height:120px; margin-bottom:6px; border:1px solid rgba(255,255,255,.1); }
+        .gh-reserve-hero .gh-rc-bg { filter:brightness(.7); }
+        .gh-hero-body { position:absolute; inset:0; padding:0 24px; display:flex; align-items:center; gap:18px; background:linear-gradient(90deg, rgba(0,0,0,.85), rgba(0,0,0,.25)); }
+        .gh-hero-back { width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(0,0,0,.5); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:.25s; flex-shrink:0; }
+        .gh-hero-back:hover { background:var(--primary-color); color:#000; border-color:var(--primary-color); }
+        .gh-hero-title { font-family:'Bebas Neue',cursive; font-size:2.4rem; letter-spacing:2px; color:#fff; line-height:1; margin:0; }
+        .gh-hero-sub { font-size:.68rem; font-weight:800; letter-spacing:1.6px; text-transform:uppercase; color:var(--primary-color); margin-top:4px; }
+        @media (max-width:600px) { .gh-reserve-grid { grid-template-columns:1fr; } .gh-summary { display:none; } }
+    `;
+    document.head.appendChild(st);
+}
+
 export function renderGrindHubView(container) {
+    injectGrindHubStyles();
+    const sessions = savedData.grindSessions || [];
+
+    const grindsByReserve = sessions.reduce((acc, session) => {
+        const key = session.reserveKey;
+        if (!reservesData[key]) return acc;
+        (acc[key] = acc[key] || []).push(session);
+        return acc;
+    }, {});
+    if (hubSelectedReserve && !grindsByReserve[hubSelectedReserve]) hubSelectedReserve = null;
+    const inReserve = !!hubSelectedReserve;
+
     const mainContent = container.closest('.main-content');
     if (mainContent) {
         const headerTitle = mainContent.querySelector('.page-header h2');
         const backButton = mainContent.querySelector('.page-header .back-button');
-        
         if (headerTitle) headerTitle.textContent = 'MEUS GRINDS';
         if (backButton) {
             backButton.innerHTML = `<i class="fas fa-arrow-left"></i>`;
-            backButton.onclick = () => renderNavigationHub(); 
-            backButton.title = "Voltar ao Menu Principal";
+            backButton.title = inReserve ? 'Voltar às reservas' : 'Voltar ao Menu Principal';
+            backButton.onclick = () => {
+                if (hubSelectedReserve) { hubSelectedReserve = null; renderGrindHubView(container); }
+                else renderNavigationHub();
+            };
         }
     }
 
+    const ts = (s) => { const t = new Date(s.lastUpdate || s.lastActivity || 0).getTime(); return isNaN(t) ? 0 : t; };
+    const killsOf = (list) => list.reduce((n, s) => n + (s.counts?.total || 0), 0);
+
     container.innerHTML = `
         <div class="grind-hub-container">
-            <div class="hub-controls">
-                <button class="action-btn-primary" id="btn-new-grind">
-                    <i class="fas fa-plus"></i> NOVO GRIND
-                </button>
+            <div class="gh-top">
+                <button class="action-btn-primary" id="btn-new-grind"><i class="fas fa-plus"></i> NOVO GRIND</button>
+                <div class="gh-spacer"></div>
+                <div class="gh-summary">
+                    <div><b>${Object.keys(grindsByReserve).length}</b>Reservas</div>
+                    <div><b>${sessions.length}</b>Grinds</div>
+                    <div><b>${killsOf(sessions).toLocaleString('pt-BR')}</b>Abates</div>
+                </div>
             </div>
             <div id="active-grinds-list" class="hub-list-area"></div>
         </div>
     `;
-
     const listArea = container.querySelector('#active-grinds-list');
     container.querySelector('#btn-new-grind').onclick = () => renderNewGrindAnimalSelection(container);
 
-    if (savedData.grindSessions && savedData.grindSessions.length > 0) {
-        const grindsByReserve = savedData.grindSessions.reduce((acc, session) => {
-            const key = session.reserveKey;
-            if (!acc[key]) acc[key] = [];
-            acc[key].push(session);
-            return acc;
-        }, {});
-
-        const sortedReserveKeys = Object.keys(grindsByReserve).sort((a, b) => 
-            (reservesData[a]?.name || '').localeCompare(reservesData[b]?.name || '')
-        );
-
-        sortedReserveKeys.forEach(reserveKey => {
-            const reserveSessions = grindsByReserve[reserveKey];
-            const reserve = reservesData[reserveKey];
-            
-            const reserveGroup = document.createElement('div');
-            reserveGroup.className = 'grind-reserve-group';
-            
-            const reserveTitle = document.createElement('div');
-            reserveTitle.className = 'grind-reserve-header';
-            reserveTitle.innerHTML = `
-                <i class="fas fa-map-marker-alt"></i> 
-                <span>${reserve.name}</span>
-                <div class="header-line"></div>
-            `;
-            reserveGroup.appendChild(reserveTitle);
-
-            const grid = document.createElement('div');
-            grid.className = 'grinds-grid';
-            
-            reserveSessions.forEach(session => {
-                // Função auxiliar interna para higienizar e normalizar strings de forma idêntica
-                const cleanForCompare = (str) => {
-                    return str ? str.toLowerCase()
-                                    .normalize("NFD")
-                                    .replace(/[\u0300-\u036f]/g, "")
-                                    .replace(/[^a-z0-9]/g, "") // Remove hífens, espaços e sublinhados
-                                    .trim() : "";
-                };
-
-                const targetSlug = cleanForCompare(session.animalSlug);
-                
-                // Busca robusta comparando tanto o nome puro quanto o slug mapeado
-                const animalName = items.find(item => 
-                    cleanForCompare(item) === targetSlug || 
-                    cleanForCompare(slugify(item)) === targetSlug
-                );
-
-                const card = createGrindCard(session, animalName, () => renderGrindCounterView(session.id));
-                grid.appendChild(card);
-            });
-            
-            reserveGroup.appendChild(grid);
-            listArea.appendChild(reserveGroup);
-        });
-
-    } else {
-        const emptyState = document.createElement('div');
-        emptyState.className = 'empty-state-container';
-        emptyState.innerHTML = `
-            <div class="empty-icon-circle"><i class="fas fa-crosshairs"></i></div>
-            <h3 class="empty-state-title">Nenhum Grind Ativo</h3>
-            <p class="empty-state-message">Inicie um novo projeto de caça para rastrear seus abates e troféus.</p>
-        `;
-        listArea.appendChild(emptyState);
+    if (sessions.length === 0 || Object.keys(grindsByReserve).length === 0) {
+        listArea.innerHTML = `
+            <div class="empty-state-container">
+                <div class="empty-icon-circle"><i class="fas fa-crosshairs"></i></div>
+                <h3 class="empty-state-title">Nenhum Grind Ativo</h3>
+                <p class="empty-state-message">Inicie um novo projeto de caça para rastrear seus abates e troféus.</p>
+            </div>`;
+        return;
     }
+
+    // ---------- NÍVEL 2: grinds de uma reserva ----------
+    if (inReserve) {
+        const key = hubSelectedReserve;
+        const list = grindsByReserve[key];
+
+        const grid = document.createElement('div');
+        grid.className = 'grinds-grid';
+        const clean = (str) => str ? str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '') : '';
+        [...list].sort((a, b) => ts(b) - ts(a)).forEach(session => {
+            const target = clean(session.animalSlug);
+            const animalName = items.find(item => clean(item) === target || clean(slugify(item)) === target);
+            grid.appendChild(createGrindCard(session, animalName, () => renderGrindCounterView(session.id)));
+        });
+        listArea.appendChild(grid);
+        return;
+    }
+
+    // ---------- NÍVEL 1: cards de reservas ----------
+    const label = document.createElement('div');
+    label.className = 'gh-section-label';
+    label.textContent = 'Suas reservas';
+    listArea.appendChild(label);
+
+    const grid = document.createElement('div');
+    grid.className = 'gh-reserve-grid';
+    Object.keys(grindsByReserve)
+        .sort((a, b) => Math.max(...grindsByReserve[b].map(ts)) - Math.max(...grindsByReserve[a].map(ts)))
+        .forEach(key => {
+            const reserve = reservesData[key];
+            const list = grindsByReserve[key];
+            const card = document.createElement('div');
+            card.className = 'gh-reserve-card';
+            card.title = reserve.name;
+            card.innerHTML = `
+                <div class="gh-rc-bg" style="background-image:url('${reserve.image}')"></div>
+                <div class="gh-rc-shade"></div>
+                <div class="gh-rc-go"><i class="fas fa-chevron-right"></i></div>
+                <div class="gh-rc-body">
+                    <div class="gh-rc-bar">
+                        <div class="gh-rc-stat"><b>${list.length}</b><span>${list.length === 1 ? 'Grind' : 'Grinds'}</span></div>
+                        <div class="gh-rc-sep"></div>
+                        <div class="gh-rc-stat"><b>${killsOf(list).toLocaleString('pt-BR')}</b><span>Abates</span></div>
+                    </div>
+                </div>`;
+            card.onclick = () => { hubSelectedReserve = key; renderGrindHubView(container); };
+            grid.appendChild(card);
+        });
+    listArea.appendChild(grid);
 }
 
 function renderNewGrindAnimalSelection(container) {

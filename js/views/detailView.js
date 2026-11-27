@@ -362,6 +362,10 @@ export function updateCardAppearance(card, slug, tabKey) {
             progressBar.style.width = `${percentage}%`;
         }
 
+        // Card V2: contador (ex.: 5 / 12)
+        const countEl = card.querySelector('.ac-count');
+        if (countEl) countEl.textContent = percentage >= 100 ? 'COMPLETO' : `${displayCollected} / ${stats.total}`;
+
         if (percentage >= 100) {
             card.classList.add('is-completed');
         }

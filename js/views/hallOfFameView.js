@@ -1,432 +1,394 @@
-import { slugify, createSafeImgTag } from '../utils.js';
-import { items, reservesData, animalHotspotData } from '../../data/gameData.js';
-import { savedData, saveData } from '../main.js'; // Por enquanto importamos do main, depois moveremos o estado
+// Arquivo: js/views/hallOfFameView.js
+// "Ver Classificação de Caça" V2: Minha Carreira (patente + composição da pontuação + Arquivo da Lenda + Registro de Operações +
+// Caminho do Predador) e Ranking Global de caçadores.
+import { greatsFursData } from '../../data/gameData.js';
+import { savedData, saveData, currentUser } from '../main.js';
+import { computeScore, allDifficulties, difficultyOf, BASE_POINTS, REPEAT_FACTOR, SPECIES_BONUS, RESERVE_BONUS, GRIND_POINT_PER_KILL, animalName } from '../scoring/scoreEngine.js';
+import { analyzeGrindData, getAllGreatOnesUnified, summarizeGreats, chainImg, animalImgSrcs, furImgSrcs, fmtDate } from '../scoring/careerStats.js';
+import { buildContext, buildAchievements, achievementPoints, TIERS, ACH_CATS } from '../scoring/achievements.js';
+import { injectRankStyles } from './rankStyles.js';
+import { renderRankingBoard } from '../components/RankingBoard.js';
+import { isOptedIn, myPosition } from '../services/rankingService.js';
 
-// =================================================================
-// =========== HALL DA FAMA (V13 FINAL): COMPLETO & OTIMIZADO ======
-// =================================================================
+const fmt = (n) => (Number(n) || 0).toLocaleString('pt-BR');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const multColor = (m) => (m >= 2.5 ? '#ff5252' : m >= 1.9 ? '#ff9800' : m >= 1.5 ? '#ffd700' : m >= 1.2 ? '#8bc34a' : '#90a4ae');
+const multChip = (m) => `<span class="rk-mult" style="--mc:${multColor(m)}" title="Multiplicador de dificuldade">${m.toFixed(2).replace('.', ',')}×</span>`;
+const SEC = (icon, title, meta = '', hc = '') => `<div class="rk-h" ${hc ? `style="--hc:${hc}"` : ''}><h3><i class="fa-solid ${icon}"></i>${title}</h3><div class="meta">${meta}</div></div>`;
 
-// --- 1. FUNÇÕES AUXILIARES BÁSICAS ---
-function getSpeciesMaxScore(animalSlug) {
-    for (const reserveKey in animalHotspotData) {
-        if (animalHotspotData[reserveKey][animalSlug]) {
-            return parseFloat(animalHotspotData[reserveKey][animalSlug].maxScore) || 1000;
-        }
-    }
-    return 1000; 
-}
+let lastTab = 'career';
 
-function calculateHunterScore(data) {
-    let score = 0;
-    const POINTS = { RARE: 5, DIAMOND: 15, GREAT: 100, SUPER: 50 };
-    if (data.pelagens) Object.values(data.pelagens).forEach(obj => score += Object.values(obj).filter(Boolean).length * POINTS.RARE);
-    if (data.diamantes) Object.values(data.diamantes).forEach(list => score += list.length * POINTS.DIAMOND);
-    if (data.greats) Object.values(data.greats).forEach(go => { if(go.furs) Object.values(go.furs).forEach(f => { if(f.trophies) score += f.trophies.length * POINTS.GREAT; })});
-    if (data.super_raros) Object.values(data.super_raros).forEach(obj => score += Object.values(obj).filter(Boolean).length * POINTS.SUPER);
-    return score;
-}
-
-// --- 2. CONFIGURAÇÃO DE RANKS E DIFICULDADE ---
-const RANK_LEVELS = [
-    { min: 0, title: "Novato", icon: "fa-shoe-prints", color: "#99aab5" },
-    { min: 100, title: "Rastreador", icon: "fa-compass", color: "#CD7F32" },
-    { min: 500, title: "Caçador Pro", icon: "fa-crosshairs", color: "#C0C0C0" },
-    { min: 1500, title: "Mestre da Caça", icon: "fa-crown", color: "#FFD700" },
-    { min: 3000, title: "Lenda Viva", icon: "fa-dragon", color: "#E040FB" },
-    { min: 6000, title: "Predador Apex", icon: "fa-skull", color: "#FF5252" }
-];
-
-function getHunterRankInfo(score) {
-    let currentRank = RANK_LEVELS[0];
-    let nextRank = null;
-    for (let i = 0; i < RANK_LEVELS.length; i++) {
-        if (score >= RANK_LEVELS[i].min) {
-            currentRank = RANK_LEVELS[i];
-            nextRank = RANK_LEVELS[i + 1] || null;
-        }
-    }
-    return { current: currentRank, next: nextRank };
-}
-
-function getGrindDifficulty(kills) {
-    if (!kills || kills === 0) return { label: "INDEFINIDO", class: "manual" };
-    if (kills < 500) return { label: "MILAGRE", class: "miracle" };
-    if (kills < 1500) return { label: "SORTE RÁPIDA", class: "standard" };
-    if (kills < 3000) return { label: "PADRÃO", class: "standard" };
-    return { label: "PESADELO", class: "nightmare" };
-}
-
-function calculateGrindRank(kills, diamonds, go) {
-    if (go > 0) return 'S'; 
-    if (kills < 50) return 'C'; 
-    const ratio = (diamonds / kills) * 100;
-    if (ratio > 1.5) return 'S';
-    if (ratio > 1.0) return 'A';
-    if (ratio > 0.5) return 'B';
-    return 'C';
-}
-
-// --- 3. PROCESSADOR UNIFICADO DE GREAT ONES (Manual + Automático) ---
-function getAllGreatOnesUnified(savedData) {
-    let unifiedList = [];
-    const grindMap = new Map();
-
-    // 1. Mapeia Grinds Automáticos
-    if (savedData.grindSessions) {
-        savedData.grindSessions.forEach(session => {
-            if (session.counts?.great_ones?.length > 0) {
-                session.counts.great_ones.forEach(go => {
-                    const key = `${session.animalSlug}_${go.id}`;
-                    grindMap.set(key, {
-                        kills: session.counts.total,
-                        diamonds: session.counts.diamonds?.length || 0,
-                        rares: session.counts.rares?.length || 0,
-                        supers: session.counts.super_raros?.length || 0,
-                        reserve: reservesData[session.reserveKey]?.name || 'Desconhecida',
-                        date: go.id
-                    });
-                });
-            }
-        });
-    }
-
-    // 2. Varre Álbum Principal e Mescla Dados
-    if (savedData.greats) {
-        Object.entries(savedData.greats).forEach(([slug, goData]) => {
-            const animalName = items.find(i => slugify(i) === slug) || slug;
-            if (goData.furs) {
-                Object.entries(goData.furs).forEach(([furName, furData]) => {
-                    if (furData.trophies && furData.trophies.length > 0) {
-                        furData.trophies.forEach(trophy => {
-                            const key = `${slug}_${trophy.id}`;
-                            const grindInfo = grindMap.get(key);
-                            const dateObj = new Date(trophy.id || Date.now());
-                            
-                            // Lógica de Prioridade: Grind > Manual > Zero
-                            const manualStats = trophy.stats || {};
-                            
-                            const finalKills = grindInfo ? grindInfo.kills : (parseInt(manualStats.kills) || 0);
-                            const finalDia = grindInfo ? grindInfo.diamonds : (parseInt(manualStats.diamonds) || 0);
-                            const finalRare = grindInfo ? grindInfo.rares : (parseInt(manualStats.rares) || 0);
-                            const finalSuper = grindInfo ? grindInfo.supers : (parseInt(manualStats.trolls) || 0);
-
-                            unifiedList.push({
-                                animalName: animalName,
-                                animalSlug: slug,
-                                fur: furName,
-                                date: dateObj.toLocaleDateString('pt-BR'),
-                                timestamp: trophy.id,
-                                source: grindInfo ? 'grind' : 'manual',
-                                reserveName: grindInfo ? grindInfo.reserve : 'Desconhecida',
-                                
-                                // Dados Unificados
-                                kills: finalKills,
-                                diamondsFound: finalDia,
-                                raresFound: finalRare,
-                                supersFound: finalSuper,
-                                
-                                difficulty: getGrindDifficulty(finalKills)
-                            });
-                        });
-                    }
-                });
-            }
-        });
-    }
-    return unifiedList.sort((a, b) => b.timestamp - a.timestamp);
-}
-
-// --- 4. ANALISADOR DE GRINDS (ESTATÍSTICAS GERAIS) ---
-function analyzeGrindData(sessions) {
-    let stats = {
-        mostKills: { count: 0, animal: '---' },
-        mostDiamonds: { count: 0, animal: '---' },
-        mostRares: { count: 0, animal: '---' },
-        bestRate: { val: 0, animal: '---' },
-        totalGrindKills: 0,
-        allSessions: []
-    };
-
-    const cleanString = (str) => {
-        return str ? str.toLowerCase()
-                        .normalize("NFD")
-                        .replace(/[\u0300-\u036f]/g, "")
-                        .replace(/[^a-z0-9]/g, "")
-                        .trim() : "";
-    };
-
-    if (sessions) {
-        sessions.forEach(s => {
-            // Resolução robusta de nomes tolerante a hífens e acentuações cruzadas
-            const targetSlugClean = cleanString(s.animalSlug);
-            const animalName = items.find(item => 
-                cleanString(item) === targetSlugClean || 
-                cleanString(slugify(item)) === targetSlugClean
-            ) || (s.animalSlug ? s.animalSlug.charAt(0).toUpperCase() + s.animalSlug.slice(1).replace(/[-_]/g, ' ') : 'Animal Desconhecido');
-
-            const kills = s.counts?.total || 0;
-            const dias = s.counts?.diamonds?.length || 0;
-            const rares = s.counts?.rares?.length || 0;
-            const gos = s.counts?.great_ones?.length || 0;
-            
-            // Tratamento polimórfico resiliente para evitar o erro 'Invalid Date'
-            const rawDate = s.lastUpdate || s.startDate || s.timestamp || s.id || null;
-            let lastActivity = "---";
-            if (rawDate) {
-                const parsedDate = !isNaN(rawDate) ? new Date(Number(rawDate)) : new Date(rawDate);
-                lastActivity = !isNaN(parsedDate.getTime()) ? parsedDate.toLocaleDateString('pt-BR') : "---";
-            }
-            
-            stats.totalGrindKills += kills;
-            
-            stats.allSessions.push({
-                animalName,
-                animalSlug: s.animalSlug,
-                reserveName: reservesData[s.reserveKey]?.name || 'Desconhecida',
-                kills, dias, rares, gos,
-                rank: calculateGrindRank(kills, dias, gos),
-                date: lastActivity,
-                timestamp: s.id
-            });
-
-            if (kills > stats.mostKills.count) stats.mostKills = { count: kills, animal: animalName };
-            if (dias > stats.mostDiamonds.count) stats.mostDiamonds = { count: dias, animal: animalName };
-            if (rares > stats.mostRares.count) stats.mostRares = { count: rares, animal: animalName };
-            if (kills > 50) {
-                const rate = (dias / kills) * 100;
-                if (rate > stats.bestRate.val) stats.bestRate = { val: rate, animal: animalName };
-            }
-        });
-        stats.allSessions.sort((a, b) => b.kills - a.kills);
-    }
-    return stats;
-}
-
-// --- 5. GERADOR DE CONQUISTAS (LISTA COMPLETA 60+) ---
-function generateAchievements(data, score, masterTrophyList, grindStats) {
-    const totalDiamonds = masterTrophyList.filter(t => t.category === 'diamante').length;
-    const totalGreats = masterTrophyList.filter(t => t.category === 'greats').length;
-    const totalSuperRares = masterTrophyList.filter(t => t.category === 'super_raros').length;
-    const totalRares = Object.values(data.pelagens || {}).reduce((acc, obj) => acc + Object.values(obj).filter(Boolean).length, 0);
-    const uniqueSpecies = new Set(masterTrophyList.map(t => t.slug)).size;
-    const uniqueReserves = new Set(data.grindSessions?.map(s => s.reserveKey)).size;
-
-    return [
-        // --- BRONZE (Iniciante) ---
-        { tier: 'bronze', name: "Primeiro Passo", desc: "Faça seu primeiro login.", check: score > 0, icon: "fa-shoe-prints" },
-        { tier: 'bronze', name: "Primeira Baixa", desc: "Registre 1 abate no Grind.", check: grindStats.totalGrindKills >= 1, icon: "fa-crosshairs" },
-        { tier: 'bronze', name: "Sorte de Principiante", desc: "Colete 1 Diamante.", check: totalDiamonds >= 1, icon: "fa-gem" },
-        { tier: 'bronze', name: "Diferentão", desc: "Colete 1 Pelagem Rara.", check: totalRares >= 1, icon: "fa-paw" },
-        { tier: 'bronze', name: "Turista", desc: "Grinds em 2 reservas.", check: uniqueReserves >= 2, icon: "fa-map" },
-        { tier: 'bronze', name: "Aquecimento", desc: "50 abates totais.", check: grindStats.totalGrindKills >= 50, icon: "fa-fire" },
-        { tier: 'bronze', name: "Observador", desc: "5 Diamantes coletados.", check: totalDiamonds >= 5, icon: "fa-binoculars" },
-        { tier: 'bronze', name: "Pequeno Colecionador", desc: "5 Pelagens Raras.", check: totalRares >= 5, icon: "fa-box-open" },
-        { tier: 'bronze', name: "Variedade", desc: "Troféus de 3 espécies diferentes.", check: uniqueSpecies >= 3, icon: "fa-layer-group" },
-        { tier: 'bronze', name: "Pontuador", desc: "100 Pontos de Rank.", check: score >= 100, icon: "fa-star-half-alt" },
-        { tier: 'bronze', name: "Pé Quente", desc: "Grind com mais de 50 abates.", check: grindStats.mostKills.count >= 50, icon: "fa-walking" },
-        { tier: 'bronze', name: "Fotógrafo", desc: "Tenha um Great One (qualquer fonte).", check: totalGreats >= 1, icon: "fa-camera" },
-
-        // --- PRATA (Amador) ---
-        { tier: 'silver', name: "Caçador Dedicado", desc: "500 abates totais.", check: grindStats.totalGrindKills >= 500, icon: "fa-skull" },
-        { tier: 'silver', name: "Caçador de Joias", desc: "10 Diamantes.", check: totalDiamonds >= 10, icon: "fa-gem" },
-        { tier: 'silver', name: "Exótico", desc: "10 Pelagens Raras.", check: totalRares >= 10, icon: "fa-palette" },
-        { tier: 'silver', name: "Viajante", desc: "Grinds em 5 reservas.", check: uniqueReserves >= 5, icon: "fa-globe-americas" },
-        { tier: 'silver', name: "Veterano", desc: "500 Pontos de Rank.", check: score >= 500, icon: "fa-medal" },
-        { tier: 'silver', name: "Foco Total", desc: "Grind com 200+ abates.", check: grindStats.mostKills.count >= 200, icon: "fa-bullseye" },
-        { tier: 'silver', name: "Multitarefa", desc: "5 Grinds ativos simultaneamente.", check: (data.grindSessions?.length || 0) >= 5, icon: "fa-tasks" },
-        { tier: 'silver', name: "Rastreador", desc: "Diamantes de 5 espécies.", check: uniqueSpecies >= 5, icon: "fa-search" },
-        { tier: 'silver', name: "Sortudo", desc: "2 Diamantes em um único Grind.", check: grindStats.mostDiamonds.count >= 2, icon: "fa-clover" },
-        { tier: 'silver', name: "Rei dos Cervos", desc: "Diamante de qualquer Veado.", check: masterTrophyList.some(t => t.slug.includes('veado') && t.category === 'diamante'), icon: "fa-leaf" },
-        { tier: 'silver', name: "Perigo Real", desc: "Diamante de Leão, Urso ou Lobo.", check: masterTrophyList.some(t => ['leão','urso','lobo'].some(k => t.slug.includes(k)) && t.category === 'diamante'), icon: "fa-teeth" },
-        { tier: 'silver', name: "Atirador de Elite", desc: "Obtenha um Grind Rank A.", check: grindStats.allSessions.some(s => s.rank === 'A' || s.rank === 'S'), icon: "fa-crosshairs" },
-
-        // --- OURO (Profissional) ---
-        { tier: 'gold', name: "Exterminador", desc: "2.000 abates totais.", check: grindStats.totalGrindKills >= 2000, icon: "fa-skull-crossbones" },
-        { tier: 'gold', name: "Magnata", desc: "50 Diamantes.", check: totalDiamonds >= 50, icon: "fa-gem" },
-        { tier: 'gold', name: "Zoólogo", desc: "30 Pelagens Raras.", check: totalRares >= 30, icon: "fa-book" },
-        { tier: 'gold', name: "Matador de Lendas", desc: "Abata um Great One.", check: totalGreats >= 1, icon: "fa-dragon" },
-        { tier: 'gold', name: "Mestre da Caça", desc: "1.500 Pontos de Rank.", check: score >= 1500, icon: "fa-crown" },
-        { tier: 'gold', name: "Maratona", desc: "Grind com 1.000+ abates.", check: grindStats.mostKills.count >= 1000, icon: "fa-running" },
-        { tier: 'gold', name: "Chuva de Pedras", desc: "5 Diamantes em um único grind.", check: grindStats.mostDiamonds.count >= 5, icon: "fa-meteor" },
-        { tier: 'gold', name: "Fantasma Branco", desc: "Colete um Albino.", check: JSON.stringify(data.pelagens).toLowerCase().includes('albino'), icon: "fa-ghost" },
-        { tier: 'gold', name: "Sombra da Noite", desc: "Colete um Melânico.", check: JSON.stringify(data.pelagens).toLowerCase().includes('melânico'), icon: "fa-moon" },
-        { tier: 'gold', name: "Mundial", desc: "Diamantes de 30 espécies.", check: uniqueSpecies >= 30, icon: "fa-atlas" },
-        { tier: 'gold', name: "Eficiência Pura", desc: "Obtenha um Grind Rank S.", check: grindStats.allSessions.some(s => s.rank === 'S'), icon: "fa-certificate" },
-        { tier: 'gold', name: "O Colecionador", desc: "100 Troféus (Geral).", check: masterTrophyList.length >= 100, icon: "fa-th" },
-
-        // --- PLATINA (Elite) ---
-        { tier: 'platinum', name: "Genocídio", desc: "5.000 abates totais.", check: grindStats.totalGrindKills >= 5000, icon: "fa-biohazard" },
-        { tier: 'platinum', name: "Museu Vivo", desc: "100 Diamantes.", check: totalDiamonds >= 100, icon: "fa-university" },
-        { tier: 'platinum', name: "Trindade", desc: "3 Great Ones.", check: totalGreats >= 3, icon: "fa-chess-king" },
-        { tier: 'platinum', name: "Super Sorte", desc: "Colete 1 Super Raro.", check: totalSuperRares >= 1, icon: "fa-star" },
-        { tier: 'platinum', name: "Lenda Viva", desc: "3.000 Pontos de Rank.", check: score >= 3000, icon: "fa-sun" },
-        { tier: 'platinum', name: "Ímã de Raros", desc: "5 Raros em um único grind.", check: grindStats.mostRares.count >= 5, icon: "fa-magnet" },
-        { tier: 'platinum', name: "Enciclopédia", desc: "Diamantes de 40 espécies.", check: uniqueSpecies >= 40, icon: "fa-book-open" },
-        { tier: 'platinum', name: "Perfeccionista", desc: "Taxa de Diamante > 2% (min 100 kills).", check: grindStats.bestRate.val > 2 && grindStats.mostKills.count > 100, icon: "fa-check-double" },
-        { tier: 'platinum', name: "Veterano de Guerra", desc: "Grind com 2.000+ abates.", check: grindStats.mostKills.count >= 2000, icon: "fa-shield-alt" },
-        { tier: 'platinum', name: "Dominador", desc: "Rank S em 3 grinds diferentes.", check: grindStats.allSessions.filter(s => s.rank === 'S').length >= 3, icon: "fa-trophy" },
-        { tier: 'platinum', name: "Rei da Savana", desc: "Diamante de Leão, Búfalo e Gnu.", check: masterTrophyList.filter(t => ['leão', 'búfalo', 'gnu'].some(k => t.slug.includes(k))).length >= 3, icon: "fa-paw" },
-        { tier: 'platinum', name: "Rei do Norte", desc: "Diamante de Urso e Alce.", check: masterTrophyList.filter(t => ['urso', 'alce'].some(k => t.slug.includes(k))).length >= 2, icon: "fa-snowflake" },
-
-        // --- OBSIDIANA (Impossível) ---
-        { tier: 'obsidian', name: "A Morte em Pessoa", desc: "10.000 abates totais.", check: grindStats.totalGrindKills >= 10000, icon: "fa-scythe" },
-        { tier: 'obsidian', name: "Sala do Tesouro", desc: "300 Diamantes.", check: totalDiamonds >= 300, icon: "fa-dungeon" },
-        { tier: 'obsidian', name: "Panteão", desc: "10 Great Ones.", check: totalGreats >= 10, icon: "fa-place-of-worship" },
-        { tier: 'obsidian', name: "Um em um Milhão", desc: "3 Super Raros.", check: totalSuperRares >= 3, icon: "fa-dice-d20" },
-        { tier: 'obsidian', name: "Predador Apex", desc: "Rank Máximo (6.000 pts).", check: score >= 6000, icon: "fa-khanda" },
-        { tier: 'obsidian', name: "Arca de Noé", desc: "Diamantes de 50 espécies.", check: uniqueSpecies >= 50, icon: "fa-ship" },
-        { tier: 'obsidian', name: "Ceifeiro", desc: "5.000 abates em um único grind.", check: grindStats.mostKills.count >= 5000, icon: "fa-hourglass-end" },
-        { tier: 'obsidian', name: "Deus da Guerra", desc: "5 Great Ones diferentes.", check: (new Set(masterTrophyList.filter(t => t.category === 'greats').map(t => t.slug))).size >= 5, icon: "fa-fist-raised" },
-        { tier: 'obsidian', name: "Lenda Dourada", desc: "10 Grinds Rank S.", check: grindStats.allSessions.filter(s => s.rank === 'S').length >= 10, icon: "fa-award" },
-        { tier: 'obsidian', name: "Mito", desc: "Great One + Super Raro + 500 Diamantes.", check: totalGreats > 0 && totalSuperRares > 0 && totalDiamonds >= 500, icon: "fa-infinity" }
-    ];
-}
-
-// --- 6. RENDERIZAÇÃO PRINCIPAL (INTEGRAÇÃO TOTAL) ---
 export function renderHuntingRankingView(container) {
+    injectRankStyles();
     container.innerHTML = '';
-    const wrapper = document.createElement('div');
-    wrapper.className = 'hall-of-fame-container';
-    wrapper.style.animation = "fadeIn 0.5s ease";
-
-    const score = calculateHunterScore(savedData);
-    const { current, next } = getHunterRankInfo(score);
-    const grindStats = analyzeGrindData(savedData.grindSessions);
-    const allGOs = getAllGreatOnesUnified(savedData);
-
-    let masterTrophyList = [];
-    if (savedData.diamantes) Object.entries(savedData.diamantes).forEach(([s, l]) => l.forEach(t => masterTrophyList.push({ ...t, slug: s, category: 'diamante', badgeText: 'Diamante', score: t.score || 0 })));
-    if (savedData.greats) Object.entries(savedData.greats).forEach(([s, g]) => { if(g.furs) Object.values(g.furs).forEach(f => { if(f.trophies) f.trophies.forEach(t => masterTrophyList.push({ ...t, slug: s, category: 'greats', badgeText: 'Great One', score: 10000 })) })});
-    if (savedData.super_raros) Object.entries(savedData.super_raros).forEach(([s, f]) => { Object.values(f).forEach(h => { if(h) masterTrophyList.push({ slug: s, category: 'super_raros', badgeText: 'Super Raro', score: 5000 }) }) });
-
-    // 1. BANNER LICENÇA (3D)
-    let progressPerc = 100; let xpText = "MAX";
-    if (next) { const range = next.min - current.min; const gained = score - current.min; progressPerc = Math.min(100, Math.max(0, (gained / range) * 100)); xpText = `${score} / ${next.min}`; }
-    const licenseCard = document.createElement('div');
-    licenseCard.className = 'hunter-license-card';
-    licenseCard.innerHTML = `<div class="license-strip"></div><div class="license-content"><i class="fas fa-paw license-watermark"></i><div class="license-identity"><div class="license-rank-icon-box" style="border-color: ${current.color}; box-shadow: 0 0 15px ${current.color};"><i class="fas ${current.icon}" style="color: ${current.color};"></i></div><div class="license-text"><h2>${current.title}</h2><p>LICENÇA DE CAÇA OFICIAL</p></div></div><div class="license-stats-row"><div class="license-stat"><span class="ls-label">Pontuação</span><span class="ls-value">${score}</span></div><div class="license-stat"><span class="ls-label">Great Ones</span><span class="ls-value">${allGOs.length}</span></div><div class="license-stat" style="flex-grow: 2;"><span class="ls-label">Próximo Rank</span><div class="license-xp-bar"><div class="license-xp-fill" style="width: ${progressPerc}%; background-color: ${current.color};"></div></div><div style="text-align: right; font-size: 0.8rem; color: #aaa;">${xpText}</div></div></div></div>`;
-    licenseCard.addEventListener('mousemove', (e) => { const rect = licenseCard.getBoundingClientRect(); const x = e.clientX - rect.left; const y = e.clientY - rect.top; licenseCard.style.setProperty('--mouse-x', `${(x / rect.width) * 100}%`); licenseCard.style.setProperty('--mouse-y', `${(y / rect.height) * 100}%`); licenseCard.style.transform = `perspective(1000px) scale(1.02) rotateX(${((y - rect.height/2)/rect.height)*-10}deg) rotateY(${((x - rect.width/2)/rect.width)*10}deg)`; });
-    licenseCard.addEventListener('mouseleave', () => { licenseCard.style.transform = `perspective(1000px) scale(1) rotateX(0) rotateY(0)`; });
-    wrapper.appendChild(licenseCard);
-
-    // 2. ARQUIVOS DA LENDA (INTELIGÊNCIA + GRID EXPANSÍVEL)
-    if (allGOs.length > 0) {
-        const legacySection = document.createElement('div');
-        legacySection.className = 'go-legacy-container';
-        
-        // Cálculos de Inteligência (Ignora kills = 0 para recorde de velocidade real)
-        const validGOs = allGOs.filter(g => g.kills > 0);
-        let fastest = validGOs.length > 0 ? validGOs.sort((a,b) => a.kills - b.kills)[0] : {kills:0, animalName: '-'};
-        let longest = validGOs.length > 0 ? validGOs.sort((a,b) => b.kills - a.kills)[0] : {kills:0, animalName: '-'};
-        let avgKills = validGOs.length > 0 ? Math.round(validGOs.reduce((a,b)=>a+b.kills,0) / validGOs.length) : 0;
-
-        legacySection.innerHTML = `
-            <div class="go-legacy-header"><h3><i class="fas fa-dragon"></i> Arquivos da Lenda</h3><span style="color:#aaa; font-size:0.9rem;">${allGOs.length} Capturados</span></div>
-            <div style="padding: 20px;">
-                <div class="go-intelligence-bar">
-                    <div class="go-intel-item"><div class="go-intel-icon icon-fast"><i class="fas fa-bolt"></i></div><div class="go-intel-text"><span class="go-intel-label">Recorde Rápido</span><span class="go-intel-value">${fastest.kills} <small>Kills</small></span><span class="go-intel-sub">${fastest.animalName}</span></div></div>
-                    <div class="go-intel-item"><div class="go-intel-icon icon-slow"><i class="fas fa-hourglass-half"></i></div><div class="go-intel-text"><span class="go-intel-label">Mais Longo</span><span class="go-intel-value">${longest.kills} <small>Kills</small></span><span class="go-intel-sub">${longest.animalName}</span></div></div>
-                    <div class="go-intel-item"><div class="go-intel-icon icon-avg"><i class="fas fa-chart-bar"></i></div><div class="go-intel-text"><span class="go-intel-label">Média Global</span><span class="go-intel-value">${avgKills} <small>Kills</small></span><span class="go-intel-sub">Por Great One</span></div></div>
-                </div>
-            </div>`;
-
-        const dossierList = document.createElement('div');
-        dossierList.className = 'go-dossier-list';
-
-        allGOs.forEach((go, index) => {
-            const imgPath = `animais/pelagens/great_${slugify(go.animalSlug)}_${slugify(go.fur)}.webp`;
-            const placeholder = `animais/${slugify(go.animalSlug)}.webp`;
-            const imgTag = createSafeImgTag(imgPath, placeholder, placeholder, go.animalName, 'go-dossier-img');
-            const sourceLabel = go.source === 'grind' ? '<span class="go-source-badge source-grind">AUTO</span>' : '<span class="go-source-badge source-manual">MANUAL</span>';
-            
-            // Dados (mostra --- se for 0)
-            const displayKills = go.kills > 0 ? go.kills : "---";
-            const displayDia = go.diamondsFound > 0 ? go.diamondsFound : "---";
-            
-            // Oculta itens acima de 4 inicialmente
-            const hiddenClass = index >= 4 ? 'go-card-hidden' : '';
-
-            dossierList.innerHTML += `
-                <div class="go-dossier-card ${hiddenClass}">
-                    <div class="go-dossier-stripe difficulty-${go.difficulty.class}"></div>
-                    <div class="go-dossier-visual">${imgTag}<div class="go-dossier-fur-badge">${go.fur}</div></div>
-                    <div class="go-dossier-info">
-                        <div class="go-dossier-header">
-                            <div class="go-title-group"><div style="display:flex; align-items:center;"><h4>${go.animalName}</h4>${sourceLabel}</div><div class="go-reserve-tag"><i class="fas fa-map-marker-alt"></i> ${go.reserveName}</div></div>
-                        </div>
-                        <div class="go-stats-grid">
-                            <div class="go-stat-box" title="Abates"><span>Abates</span><strong class="val-kills">${displayKills}</strong></div>
-                            <div class="go-stat-box" title="Diamantes"><span>Diamantes</span><strong class="val-dia">${displayDia}</strong></div>
-                            <div class="go-stat-box" title="Raros"><span>Raros</span><strong class="val-rare">${go.raresFound}</strong></div>
-                            <div class="go-stat-box" title="Data"><span>Data</span><strong style="color:#bbb; font-size:0.8rem;">${go.date}</strong></div>
-                        </div>
-                    </div>
-                </div>`;
-        });
-        legacySection.appendChild(dossierList);
-
-        // Botão Ver Mais
-        if (allGOs.length > 4) {
-            const btnContainer = document.createElement('div');
-            btnContainer.className = 'go-expand-btn-container';
-            btnContainer.innerHTML = `<button class="go-expand-btn"><i class="fas fa-chevron-down"></i> Acessar Arquivo Completo (${allGOs.length - 4})</button>`;
-            btnContainer.querySelector('button').addEventListener('click', function() {
-                dossierList.querySelectorAll('.go-card-hidden').forEach(c => { c.classList.remove('go-card-hidden'); c.style.animation = "fadeIn 0.5s ease"; });
-                this.parentElement.remove();
-            });
-            legacySection.appendChild(btnContainer);
-        }
-        wrapper.appendChild(legacySection);
-    } else {
-        wrapper.innerHTML += `<div style="text-align:center; padding:40px; color:#666;"><h3>Nenhum Great One encontrado.</h3></div>`;
-    }
-
-   // 3. ARQUIVOS TÁTICOS (CONSOLE V2 COM SCROLL E BUSCA)
-    const grindSection = document.createElement('div');
-    grindSection.className = 'grind-history-section';
-    grindSection.innerHTML = `
-        <div class="gh-toolbar">
-            <div class="gh-title"><i class="fas fa-list"></i> Registro de Operações (${grindStats.allSessions.length})</div>
-            <div class="gh-controls"><input type="text" class="gh-search-input" placeholder="Buscar grind..." id="grind-search-input"></div>
+    const wrap = document.createElement('div');
+    wrap.className = 'rk-wrap';
+    wrap.innerHTML = `
+        <div class="rk-tabs">
+            <button class="rk-tab" data-t="career"><i class="fa-solid fa-id-card"></i>Minha Carreira</button>
+            <button class="rk-tab" data-t="board"><i class="fa-solid fa-ranking-star"></i>Ranking Global</button>
         </div>
-        <div class="grind-table-scroll-area">
-            <table class="grind-table">
-                <thead><tr><th>Animal</th><th>Reserva</th><th>Abates</th><th>Saque</th><th>Rank</th><th>Data</th></tr></thead>
-                <tbody id="grind-table-body">${grindStats.allSessions.map(g => {
-                    // Correção do mapeamento de assets locais: Converte hífens para sublinhados (underscores) e expurga acentuações do arquivo físico
-                    const safeImageSlug = g.animalSlug ? g.animalSlug.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/-/g, '_') : 'placeholder';
-                    return `<tr class="grind-row" data-name="${g.animalName.toLowerCase()}"><td><div class="gt-animal"><img src="animais/${safeImageSlug}.webp" onerror="this.onerror=null; this.src='animais/placeholder.png';"> <span>${g.animalName}</span></div></td><td>${g.reserveName}</td><td style="font-weight:bold; color:#fff;">${g.kills}</td><td><div class="gt-stats-micro">${g.gos>0?`<span class="gt-pill go"><i class="fas fa-crown"></i> ${g.gos}</span>`:''}<span class="gt-pill dia"><i class="fas fa-gem"></i> ${g.dias}</span><span class="gt-pill rare"><i class="fas fa-paw"></i> ${g.rares}</span></div></td><td><div class="grind-rank-badge rank-${g.rank}">${g.rank}</div></td><td class="gt-date">${g.date}</td></tr>`;
-                }).join('')}</tbody>
-            </table>
-        </div>`;
-    
-    wrapper.appendChild(grindSection);
+        <div id="rk-body"></div>`;
+    container.appendChild(wrap);
+    const body = wrap.querySelector('#rk-body');
 
-    // Lógica de Busca
-    setTimeout(() => {
-        const searchInput = grindSection.querySelector('#grind-search-input');
-        if(searchInput) {
-            searchInput.addEventListener('input', (e) => {
-                const term = e.target.value.toLowerCase();
-                const rows = grindSection.querySelectorAll('.grind-row');
-                rows.forEach(row => {
-                    const name = row.getAttribute('data-name');
-                    row.style.display = name.includes(term) ? '' : 'none';
-                });
-            });
+    const show = (t) => {
+        lastTab = t;
+        wrap.querySelectorAll('.rk-tab').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+        body.innerHTML = '';
+        try {
+            if (t === 'board') renderRankingBoard(body, { savedData, saveData, user: currentUser });
+            else renderCareer(body, () => show('board'));
+        } catch (err) {
+            console.error('[Classificação] erro ao desenhar:', err);
+            body.innerHTML = `<div class="rk-glass rk-empty">Algo deu errado ao montar esta tela. Abra o Console (F12) e envie a linha “[Classificação]”.<br><small>${esc(err && err.message)}</small></div>`;
         }
-    }, 100);
+    };
+    wrap.querySelector('.rk-tabs').addEventListener('click', (e) => { const b = e.target.closest('.rk-tab'); if (b) show(b.dataset.t); });
+    show(lastTab);
+}
 
-    // 4. CONQUISTAS
-    const achievementsList = generateAchievements(savedData, score, masterTrophyList, grindStats);
-    const unlockedCount = achievementsList.filter(a => a.check).length;
-    const perc = (unlockedCount / achievementsList.length) * 100;
-    const badgesSection = document.createElement('div');
-    badgesSection.className = 'badges-section';
-    badgesSection.style.marginTop = '40px';
-    badgesSection.innerHTML = `<h3 class="grind-reserve-title" style="margin-top:0; font-size:1.2rem; display:flex; justify-content:space-between;"><span><i class="fas fa-medal"></i> Caminho do Predador (${unlockedCount}/${achievementsList.length})</span></h3><div class="achievements-progress-bar"><div class="achievements-progress-fill" style="width: ${perc}%"></div></div><div class="badges-container-scroll">${['bronze', 'silver', 'gold', 'platinum', 'obsidian'].map(tier => { const tierBadges = achievementsList.filter(a => a.tier === tier); if(tierBadges.length === 0) return ''; return `<div class="badge-group-title">Nível ${tier.toUpperCase()}</div><div class="badges-grid">${tierBadges.map(badge => `<div class="badge-card tier-${badge.tier} ${badge.check ? 'unlocked' : 'locked'}"><div class="badge-inner"><div class="badge-front"><div class="badge-icon-circle"><i class="fas ${badge.icon}" ${badge.check ? '' : 'style="opacity:0.3"'}></i></div><div class="badge-name">${badge.name}</div></div><div class="badge-back"><p>${badge.desc}</p><small style="color:${badge.check ? '#4CAF50' : '#d9534f'}">${badge.check ? 'CONQUISTADO' : 'BLOQUEADO'}</small></div></div></div>`).join('')}</div>`; }).join('')}</div>`;
-    badgesSection.addEventListener('click', function(e) { const card = e.target.closest('.badge-card'); if(card) card.classList.toggle('flipped'); });
-    wrapper.appendChild(badgesSection);
+// ================================================================================== MINHA CARREIRA
+function renderCareer(root, goBoard) {
+    const score = computeScore(savedData);
+    const grind = analyzeGrindData(savedData.grindSessions);
+    const gos = getAllGreatOnesUnified(savedData);
+    const gsum = summarizeGreats(gos);
+    const opted = isOptedIn(savedData);
 
-    container.appendChild(wrapper);
+    const secHero = document.createElement('div');
+    const secComp = document.createElement('div'); secComp.className = 'rk-sec';
+    const secLegend = document.createElement('div'); secLegend.className = 'rk-sec rk-legend-sec';
+    const secReg = document.createElement('div'); secReg.className = 'rk-sec';
+    const secPath = document.createElement('div'); secPath.className = 'rk-sec rk-path';
+    root.append(secHero, secComp, secLegend, secReg, secPath);
+
+    // posição global é assíncrona; as conquistas "Top 10/Pódio" dependem dela
+    let ctxExtra = { joined: opted, rankPos: 0 };
+    const drawAch = () => {
+        const ctx = buildContext(savedData, score, grind, gos, ctxExtra);
+        renderAchievements(secPath, buildAchievements(ctx));
+    };
+
+    renderHero(secHero, score, grind, opted, goBoard);
+    renderComposition(secComp, score);
+    renderLegend(secLegend, gos, gsum, score);
+    renderRegistry(secReg, grind);
+    drawAch();
+
+    if (opted && currentUser) {
+        myPosition(currentUser).then((pos) => {
+            const el = secHero.querySelector('#rk-pos-val');
+            if (!el) return;
+            if (pos) { el.textContent = `#${pos}`; ctxExtra = { joined: true, rankPos: pos }; drawAch(); }
+            else el.textContent = 'sincronizando…';
+        }).catch(() => {});
+    }
+}
+
+// ---------------------------------------------------------------------------------- HERO
+function renderHero(host, s, grind, opted, goBoard) {
+    const r = s.rank;
+    const cur = r.current;
+    const left = r.next ? Math.max(0, r.next.min - s.total) : 0;
+    const kpi = (label, icon, c, v, t) => `<div class="rk-kpi" style="--c:${c}"><div class="l"><i class="fa-solid ${icon}"></i>${label}</div>
+        <div class="v">${fmt(v)}${t ? `<small>/ ${fmt(t)}</small>` : ''}</div>${t ? `<div class="b"><i style="width:${Math.min(100, (v / t) * 100)}%"></i></div>` : ''}</div>`;
+    host.className = 'rk-glass rk-hero';
+    host.style.setProperty('--rc', cur.color);
+    host.style.setProperty('--p', r.pct.toFixed(1));
+    host.innerHTML = `
+        <div class="rk-emblem" style="--rc:${cur.color};--p:${r.pct.toFixed(1)}"><i class="fa-solid ${cur.icon}"></i><small>${r.pct >= 100 ? 'NÍVEL MÁXIMO' : Math.floor(r.pct) + '% ATÉ O PRÓXIMO'}</small></div>
+        <div class="rk-id">
+            <h2>${cur.title}</h2>
+            <p>Licença de Caça Oficial</p>
+            <div class="rk-score"><b>${fmt(s.total)}</b><span>PONTOS</span><em>${s.pctOfMax.toFixed(1).replace('.', ',')}% do álbum completo (${fmt(s.maxPossible)} pts)</em></div>
+            <div class="rk-pos" id="rk-pos" title="Abrir o Ranking Global"><i class="fa-solid fa-ranking-star"></i>${opted ? 'Posição no ranking global: <b id="rk-pos-val">…</b>' : 'Entrar no Ranking Global'}</div>
+        </div>
+        <div class="rk-next">
+            <div class="bar"><i style="width:${r.pct.toFixed(1)}%"></i></div>
+            <div class="t"><span>${cur.title}</span><span>${r.next ? `Faltam <b style="color:#fff">${fmt(left)}</b> pts para ${r.next.title}` : 'Você chegou ao topo!'}</span><span>${r.next ? r.next.title : '★'}</span></div>
+        </div>
+        <div class="rk-ladder">${r.ladder.map((l, i) => `<div class="rk-step ${l.reached ? 'reached' : ''} ${i === r.index ? 'now' : ''}" style="--c:${l.color}" title="${fmt(l.min)} pts"><i class="fa-solid ${l.icon}"></i><b>${l.title}</b><span>${fmt(l.min)} pts</span></div>`).join('')}</div>
+        <div class="rk-kpis">
+            ${kpi('Great Ones', 'fa-dragon', '#ffd700', s.parts.greats.n, s.totals.greats)}
+            ${kpi('Super Raros', 'fa-crown', '#d500f9', s.parts.supers.n, s.totals.supers)}
+            ${kpi('Raras', 'fa-paw', '#ff9800', s.parts.rares.n, s.totals.rares)}
+            ${kpi('Diamantes', 'fa-gem', '#00bcd4', s.parts.diamonds.n, s.totals.diamonds)}
+            ${kpi('Abates no Grind', 'fa-crosshairs', '#78909c', grind.totalGrindKills)}
+            ${kpi('Espécies', 'fa-paw', '#4caf50', s.speciesWithTrophy)}
+        </div>`;
+    host.querySelector('#rk-pos').addEventListener('click', goBoard);
+}
+
+// ---------------------------------------------------------------------------------- COMPOSIÇÃO / TABELA
+function renderComposition(host, s) {
+    const P = s.parts;
+    const rows = [
+        ['Super Raros', P.supers.pts, '#d500f9', `${P.supers.n} marcados`],
+        ['Great Ones', P.greats.pts, '#ffd700', `${P.greats.n} variações${P.greats.dups ? ` + ${P.greats.dups} repetidos` : ''}`],
+        ['Raras', P.rares.pts, '#ff9800', `${P.rares.n} pelagens`],
+        ['Diamantes', P.diamonds.pts, '#00bcd4', `${P.diamonds.n} tipos${P.diamonds.dups ? ` + ${P.diamonds.dups} repetidos` : ''}`],
+        ['Bônus de coleção', P.bonus.pts, '#4caf50', `${P.bonus.list.length} completos`],
+        ['Esforço de grind', P.grind.pts, '#78909c', `${fmt(P.grind.kills)} abates`],
+    ];
+    const sum = Math.max(1, rows.reduce((a, r) => a + r[1], 0));
+    const hard = s.perAnimal.filter((a) => a.mult >= 1.9);
+    host.innerHTML = SEC('fa-scale-balanced', 'Como sua pontuação é feita', `${fmt(s.total)} pts no total`, 'var(--primary-color,#00bcd4)') + `
+    <div class="rk-glass rk-comp">
+        <div class="rk-stack">${rows.map((r) => `<i style="--c:${r[2]};width:${(r[1] / sum) * 100}%" title="${r[0]}: ${fmt(r[1])} pts"></i>`).join('')}</div>
+        <div class="rk-legend">${rows.map((r) => `<div class="rk-lg" style="--c:${r[2]}"><span class="dot"></span><div><b>${r[0]}</b><div style="font-size:.66rem;color:#8b929a">${r[3]}</div></div><span>${fmt(r[1])} pts</span></div>`).join('')}</div>
+        <div class="rk-rules">
+            <div class="rk-rule" style="--c:#00bcd4"><div>Diamante</div><b>${BASE_POINTS.diamond}<small>pts base</small></b><p>Cada tipo de diamante. Repetido vale ${REPEAT_FACTOR.diamond * 100}%. Troféu com pontuação ≥ 95% do máximo da espécie ganha um extra.</p></div>
+            <div class="rk-rule" style="--c:#ff9800"><div>Pelagem Rara</div><b>${BASE_POINTS.rare}<small>pts base</small></b><p>Cada pelagem rara marcada, macho ou fêmea.</p></div>
+            <div class="rk-rule" style="--c:#ffd700"><div>Great One</div><b>${BASE_POINTS.great}<small>pts base</small></b><p>Cada variação diferente. Repetida vale ${REPEAT_FACTOR.great * 100}%.</p></div>
+            <div class="rk-rule" style="--c:#d500f9"><div>Super Raro</div><b>${BASE_POINTS.super}<small>pts base</small></b><p>Raro + diamante no mesmo animal: o mais difícil de todos.</p></div>
+        </div>
+        <p class="rk-note"><b>Dificuldade por animal:</b> todo valor acima é multiplicado por um fator de <b>1,0× a 3,0×</b> calculado com os dados reais do jogo
+            (população máxima do animal nas reservas, nível do animal e em quantas reservas ele aparece) mais um ajuste para os famosos por serem os piores de grindar
+            (Leopardo-das-neves, Tigre-de-bengala, Onça-pintada, Leão…). Um Super Raro de Alce vale ${Math.round(BASE_POINTS.super * difficultyOf('alce').mult)} pts; um de Leopardo-das-neves vale ${Math.round(BASE_POINTS.super * difficultyOf('leopardo_das_neves').mult)} pts.
+            Completar uma espécie dá um bônus (Diamantes +${SPECIES_BONUS.diamond}, Raras +${SPECIES_BONUS.rare}, Super +${SPECIES_BONUS.super}, Great +${SPECIES_BONUS.great}, × dificuldade) e completar uma reserva dá +${RESERVE_BONUS.diamond}/${RESERVE_BONUS.rare}/${RESERVE_BONUS.super}/${RESERVE_BONUS.great} pts.
+            Cada abate registrado no Grind rende ${GRIND_POINT_PER_KILL} pt × dificuldade.</p>
+        <div class="rk-two">
+            <div class="rk-box"><h4>Seus animais mais valiosos${hard.length ? ` · ${hard.length} difíceis` : ''}</h4>
+                <div class="rk-top">${s.perAnimal.filter((a) => a.pts > 0).slice(0, 8).map((a, i) => `
+                    <div class="rk-toprow"><span class="n">${i + 1}</span>${chainImg(animalImgSrcs(a.slug), '', a.name)}
+                        <div class="nm">${esc(a.name)}${multChip(a.mult)}<small>${a.greats ? `${a.greats} great · ` : ''}${a.supers ? `${a.supers} super · ` : ''}${a.rares} raras · ${a.diamonds} diamantes</small></div>
+                        <span class="pt">${fmt(a.pts)}</span></div>`).join('') || '<div class="rk-empty">Marque troféus no álbum para ver seus animais aqui.</div>'}</div></div>
+            <div class="rk-box"><h4>Bônus de coleção conquistados</h4>
+                <div class="rk-bonus">${s.parts.bonus.list.sort((a, b) => b.pts - a.pts).map((b) => `<div><span>${esc(b.label)}</span><b>+${fmt(b.pts)}</b></div>`).join('') || '<div class="rk-empty">Complete todas as pelagens de uma espécie (ou todas de uma reserva) para ganhar bônus.</div>'}</div></div>
+        </div>
+        <details class="rk-det"><summary><i class="fa-solid fa-table-list"></i> Tabela de dificuldade de todos os animais <span style="color:#6c737b;font-weight:700">(${allDifficulties().length})</span></summary>
+            <div class="rk-det-body"><div class="rk-toolbar" style="margin-top:0"><input class="rk-search grow" id="rk-dq" placeholder="Buscar animal…"></div>
+                <div class="rk-tbl-wrap"><table class="rk-tbl"><thead><tr>
+                    <th data-k="name">Animal</th><th data-k="mult" class="on">Dificuldade</th><th data-k="population">Pop. máx.</th><th data-k="d">Diamante</th><th data-k="r">Rara</th><th data-k="g">Great</th><th data-k="s">Super</th></tr></thead>
+                    <tbody id="rk-dbody"></tbody></table></div></div></details>
+    </div>`;
+
+    const all = allDifficulties();
+    let key = 'mult', asc = false, term = '';
+    const val = (a, k) => (k === 'd' || k === 'r' || k === 'g' || k === 's' ? a.pts[{ d: 'diamond', r: 'rare', g: 'great', s: 'super' }[k]] : a[k]);
+    const tb = host.querySelector('#rk-dbody');
+    const drawT = () => {
+        const list = all.filter((a) => !term || a.name.toLowerCase().includes(term)).sort((x, y) => {
+            const A = val(x, key), B = val(y, key);
+            const c = typeof A === 'string' ? A.localeCompare(B) : A - B;
+            return asc ? c : -c;
+        });
+        tb.innerHTML = list.map((a) => `<tr><td><div class="rk-gt">${chainImg(animalImgSrcs(a.slug), '', a.name)}<div><b>${esc(a.name)}</b><small>${a.label} · ${a.reserves} reserva${a.reserves === 1 ? '' : 's'}</small></div></div></td>
+            <td>${multChip(a.mult)}</td><td class="num">${a.population ? fmt(a.population) : '—'}</td>
+            <td class="num">${a.diamonds ? a.pts.diamond : '—'}</td><td class="num">${a.rares ? a.pts.rare : '—'}</td><td class="num">${a.greats ? a.pts.great : '—'}</td><td class="num">${a.supers ? a.pts.super : '—'}</td></tr>`).join('');
+    };
+    host.querySelector('thead').addEventListener('click', (e) => {
+        const th = e.target.closest('th'); if (!th) return;
+        asc = th.dataset.k === key ? !asc : th.dataset.k === 'name'; key = th.dataset.k;
+        host.querySelectorAll('thead th').forEach((x) => x.classList.toggle('on', x === th));
+        drawT();
+    });
+    host.querySelector('#rk-dq').addEventListener('input', (e) => { term = e.target.value.trim().toLowerCase(); drawT(); });
+    host.querySelector('details').addEventListener('toggle', (e) => { if (e.target.open && !tb.children.length) drawT(); });
+}
+
+// ---------------------------------------------------------------------------------- ARQUIVO DA LENDA
+const DIFF_COLOR = { miracle: '#00e676', standard: '#ffd600', nightmare: '#ff5252', manual: '#78909c' };
+const SRC = { grind: ['Grind', '#4caf50'], manual: ['Manual', '#90a4ae'], jogo: ['Save do jogo', '#00bcd4'] };
+
+function renderLegend(host, gos, gsum, score) {
+    if (!gos.length) {
+        host.innerHTML = SEC('fa-dragon', 'Arquivos da Lenda', '0 capturados', 'var(--c-great)') + `<div class="rk-glass rk-empty" style="padding:34px">Nenhum Great One registrado ainda. Quando você marcar um na aba de Great Ones (ou o app do PC importar do seu save) ele aparece aqui com o histórico completo do grind.</div>`;
+        return;
+    }
+    const days = gsum.last ? Math.floor((Date.now() - gsum.last) / 86400000) : null;
+    const tile = (ic, c, l, v, sub) => `<div class="rk-tile" style="--c:${c}"><div class="ic"><i class="fa-solid ${ic}"></i></div><div><div class="l">${l}</div><div class="v">${v}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div></div>`;
+    const maxB = Math.max(1, ...gsum.buckets.map((b) => b.n));
+    const species = Object.keys(greatsFursData);
+    const bySlug = Object.fromEntries(score.perAnimal.map((a) => [a.slug, a]));
+    const speciesGo = {};
+    gos.forEach((g) => { speciesGo[g.animalSlug] = (speciesGo[g.animalSlug] || 0) + 1; });
+
+    host.innerHTML = SEC('fa-dragon', 'Arquivos da Lenda', `${gos.length} capturados · ${gsum.species} espécies`, 'var(--c-great)') + `
+        <div class="rk-tiles">
+            ${tile('fa-bolt', '#00e5ff', 'Recorde rápido', `${fmt(gsum.fastest?.kills || 0)} <small>abates</small>`, gsum.fastest ? gsum.fastest.animalName : '')}
+            ${tile('fa-hourglass-half', '#ff9800', 'Mais longo', `${fmt(gsum.longest?.kills || 0)} <small>abates</small>`, gsum.longest ? gsum.longest.animalName : '')}
+            ${tile('fa-chart-simple', '#b0bec5', 'Média · Mediana', `${fmt(gsum.avg)} <small>· ${fmt(gsum.median)}</small>`, 'abates por Great One')}
+            ${tile('fa-crosshairs', '#78909c', 'Abates até aqui', `${fmt(gsum.totalKills)}`, `${gsum.validCount} great com grind registrado`)}
+            ${tile('fa-gem', '#00bcd4', 'Diamantes no caminho', `${fmt(gsum.diamondsOnTheWay)}`, `+ ${fmt(gsum.raresOnTheWay)} raras de brinde`)}
+            ${tile('fa-star', '#ffd700', 'Pontos de Lenda', `${fmt(gsum.points)}`, `${(gsum.points / Math.max(1, score.total) * 100).toFixed(0)}% da sua pontuação`)}
+            ${tile('fa-trophy', '#e040fb', 'Espécie favorita', gsum.topSpecies ? `${gsum.topSpecies.n}×` : '—', gsum.topSpecies ? gsum.topSpecies.name : '')}
+            ${tile('fa-calendar-check', '#4caf50', 'Último Great One', gsum.last ? fmtDate(gsum.last) : '—', days != null ? (days === 0 ? 'hoje' : `há ${days} dia${days === 1 ? '' : 's'}`) : 'sem data registrada')}
+        </div>
+        <div class="rk-two" style="margin-top:0">
+            <div class="rk-glass rk-box"><h4>Quantos abates até o Great One?</h4><div class="rk-buckets">${gsum.buckets.map((b) => `<div class="rk-bucket"><span>${b.label}</span><div class="bar"><i style="width:${(b.n / maxB) * 100}%"></i></div><b>${b.n}</b></div>`).join('')}</div></div>
+            <div class="rk-glass rk-box"><h4>Cobertura por espécie (variações de Great One)</h4><div class="rk-cover">${species.map((sl) => {
+                const a = bySlug[sl]; const c = a ? a.greats : 0; const t = greatsFursData[sl].length;
+                return `<div class="rk-cv ${c ? 'has' : ''} ${c >= t ? 'full' : ''}">${'<div class="top">' + chainImg(animalImgSrcs(sl), '', animalName(sl)) + `<div class="nm">${esc(animalName(sl))}</div></div>`}<div class="bar"><i style="width:${(c / t) * 100}%"></i></div><div class="t"><span>${c} / ${t}</span><span>${speciesGo[sl] ? speciesGo[sl] + ' troféu' + (speciesGo[sl] > 1 ? 's' : '') : '—'}</span></div></div>`;
+            }).join('')}</div></div>
+        </div>
+        <div class="rk-toolbar">
+            <input class="rk-search grow" id="go-q" placeholder="Buscar Great One…">
+            <select class="rk-search" id="go-sp"><option value="">Todas as espécies</option>${[...new Set(gos.map((g) => g.animalSlug))].sort().map((s) => `<option value="${esc(s)}">${esc(animalName(s))}</option>`).join('')}</select>
+            <select class="rk-search" id="go-so"><option value="recent">Mais recentes</option><option value="fast">Menos abates</option><option value="slow">Mais abates</option><option value="pts">Mais pontos</option></select>
+        </div>
+        <div class="rk-dos" id="go-list"></div>
+        <button class="rk-more" id="go-more" style="display:none"></button>`;
+
+    let limit = 4;
+    const drawList = () => {
+        const q = host.querySelector('#go-q').value.trim().toLowerCase();
+        const sp = host.querySelector('#go-sp').value;
+        const so = host.querySelector('#go-so').value;
+        let list = gos.filter((g) => (!sp || g.animalSlug === sp) && (!q || `${g.animalName} ${g.fur} ${g.variation} ${g.reserveName || ''}`.toLowerCase().includes(q)));
+        if (so === 'fast') list.sort((a, b) => (a.kills || 1e9) - (b.kills || 1e9));
+        else if (so === 'slow') list.sort((a, b) => b.kills - a.kills);
+        else if (so === 'pts') list.sort((a, b) => b.points - a.points || b.time - a.time);
+        else list.sort((a, b) => b.time - a.time);
+        const shown = list.slice(0, limit);
+        host.querySelector('#go-list').innerHTML = shown.map((g) => {
+            const src = SRC[g.source] || SRC.manual;
+            const dc = DIFF_COLOR[g.difficulty.class] || '#78909c';
+            const rate = g.diamonds > 0 && g.kills > 0 ? `1 diamante a cada ${fmt(Math.round(g.kills / g.diamonds))} abates` : '';
+            const game = (g.gameScore || g.gameWeight) ? `<i class="fa-solid fa-gamepad"></i>${g.gameScore ? `Pontuação ${g.gameScore}` : ''}${g.gameScore && g.gameWeight ? ' · ' : ''}${g.gameWeight ? `${g.gameWeight} kg` : ''}` : '';
+            return `<div class="rk-go" style="--sc:${dc}">
+                <div class="vis">${chainImg(furImgSrcs(g.animalSlug, g.fur), '', g.animalName)}<em>${esc(g.fur)}</em></div>
+                <div class="inf">
+                    <div class="hd"><h4>${esc(g.animalName)}</h4>${multChip(g.mult)}<span class="rk-chip" style="--cc:${src[1]}">${src[0]}</span>
+                        ${g.kills ? `<span class="rk-chip" style="--cc:${dc}">${g.difficulty.label}</span>` : ''}</div>
+                    <div class="sub"><i class="fa-solid fa-location-dot"></i>${g.reserveName ? esc(g.reserveName) + (g.reserveGuess ? ' (única reserva do animal)' : '') : 'Reserva não registrada'}${g.variation ? ` · <i class="fa-solid fa-code-branch" style="margin-left:6px"></i>${esc(g.variation)}` : ''}</div>
+                    <div class="stats">
+                        <div class="st"><span>Abates</span><b>${g.kills ? fmt(g.kills) : '—'}</b></div>
+                        <div class="st"><span>Diamantes</span><b class="dia">${g.diamonds || '—'}</b></div>
+                        <div class="st"><span>Raras</span><b class="rare">${g.rares || '—'}</b></div>
+                        <div class="st"><span>Super</span><b class="sup">${g.supers || '—'}</b></div>
+                        ${g.trolls ? `<div class="st"><span>Trolls</span><b>${g.trolls}</b></div>` : ''}
+                        <div class="st"><span>Data</span><b class="dt">${g.date}</b></div>
+                    </div>
+                    ${rate || game ? `<div class="sub" style="margin-top:8px">${rate ? `<i class="fa-solid fa-chart-line"></i>${rate}` : ''}${rate && game ? ' &nbsp;·&nbsp; ' : ''}${game}</div>` : ''}
+                </div>
+                <div class="pts">+${fmt(g.points)} pts</div>
+            </div>`;
+        }).join('') || '<div class="rk-empty">Nenhum resultado.</div>';
+        const more = host.querySelector('#go-more');
+        more.style.display = list.length > limit ? '' : 'none';
+        more.innerHTML = `<i class="fa-solid fa-chevron-down"></i> Acessar arquivo completo (${list.length - limit})`;
+    };
+    host.querySelector('#go-more').addEventListener('click', () => { limit += 8; drawList(); });
+    ['#go-q', '#go-sp', '#go-so'].forEach((s) => host.querySelector(s).addEventListener('input', () => { limit = 4; drawList(); }));
+    drawList();
+}
+
+// ---------------------------------------------------------------------------------- REGISTRO DE OPERAÇÕES
+function renderRegistry(host, grind) {
+    const rows = grind.allSessions;
+    const reserves = [...new Set(rows.map((r) => r.reserveName))].sort();
+    const bestRes = Object.values(grind.byReserve).sort((a, b) => b.kills - a.kills).slice(0, 6);
+    const maxRes = Math.max(1, ...bestRes.map((r) => r.kills));
+    const totalKills = grind.totalGrindKills;
+    host.innerHTML = SEC('fa-list-check', `Registro de Operações`, `${rows.length} grinds`, 'var(--primary-color,#00bcd4)') + `
+        <div class="rk-reg-tiles">
+            <div class="rk-mini"><div class="l">Grinds</div><div class="v">${rows.length}</div></div>
+            <div class="rk-mini"><div class="l">Abates</div><div class="v">${fmt(totalKills)}</div></div>
+            <div class="rk-mini"><div class="l">Diamantes</div><div class="v" style="color:var(--c-dia)">${fmt(grind.totalDiamonds)}</div></div>
+            <div class="rk-mini"><div class="l">Taxa de diamante</div><div class="v">${totalKills ? (grind.totalDiamonds / totalKills * 100).toFixed(2).replace('.', ',') : '0'}<small>%</small></div></div>
+            <div class="rk-mini"><div class="l">Raras</div><div class="v" style="color:var(--c-rare)">${fmt(grind.totalRares)}</div></div>
+            <div class="rk-mini"><div class="l">Great Ones</div><div class="v" style="color:var(--c-great)">${fmt(grind.totalGreats)}</div></div>
+            <div class="rk-mini"><div class="l">Ranks S · A · B · C</div><div class="v" style="font-size:1.25rem">${grind.rankCount.S} · ${grind.rankCount.A} · ${grind.rankCount.B} · ${grind.rankCount.C}</div></div>
+        </div>
+        ${bestRes.length ? `<div class="rk-glass rk-box" style="margin-bottom:14px"><h4>Onde você mais caçou</h4><div class="rk-resbars">${bestRes.map((r) => `<div class="rk-rb"><div class="t"><span>${esc(r.name)}</span><b>${fmt(r.kills)}</b></div><div class="bar"><i style="width:${(r.kills / maxRes) * 100}%"></i></div></div>`).join('')}</div></div>` : ''}
+        <div class="rk-glass" style="padding:14px 16px">
+            <div class="rk-toolbar" style="margin-top:0">
+                <input class="rk-search grow" id="gr-q" placeholder="Buscar grind…">
+                <select class="rk-search" id="gr-res"><option value="">Todas as reservas</option>${reserves.map((r) => `<option>${esc(r)}</option>`).join('')}</select>
+                <select class="rk-search" id="gr-rk"><option value="">Todos os ranks</option><option>S</option><option>A</option><option>B</option><option>C</option></select>
+                <select class="rk-search" id="gr-loot"><option value="">Qualquer saque</option><option value="go">Com Great One</option><option value="dia">Com diamante</option><option value="rare">Com rara</option><option value="none">Sem saque raro</option></select>
+            </div>
+            <div class="rk-tbl-wrap" style="max-height:520px"><table class="rk-tbl" style="min-width:860px"><thead><tr>
+                <th data-k="animalName">Animal</th><th data-k="reserveName">Reserva</th><th data-k="kills" class="on">Abates</th><th>Saque</th><th data-k="rate">Taxa diamante</th><th data-k="rank">Rank</th><th data-k="time">Última atividade</th></tr></thead>
+                <tbody id="gr-body"></tbody></table></div>
+        </div>`;
+
+    let key = 'kills', asc = false;
+    const maxK = Math.max(1, ...rows.map((r) => r.kills));
+    const body = host.querySelector('#gr-body');
+    const ORDER = { S: 4, A: 3, B: 2, C: 1 };
+    const draw = () => {
+        const q = host.querySelector('#gr-q').value.trim().toLowerCase();
+        const res = host.querySelector('#gr-res').value, rk = host.querySelector('#gr-rk').value, lo = host.querySelector('#gr-loot').value;
+        const list = rows.filter((r) => (!q || `${r.animalName} ${r.reserveName}`.toLowerCase().includes(q)) && (!res || r.reserveName === res) && (!rk || r.rank === rk)
+            && (!lo || (lo === 'go' ? r.gos > 0 : lo === 'dia' ? r.dias > 0 : lo === 'rare' ? r.rares > 0 : !(r.gos || r.dias || r.rares || r.supers))))
+            .sort((a, b) => {
+                const A = key === 'rank' ? ORDER[a.rank] : a[key], B = key === 'rank' ? ORDER[b.rank] : b[key];
+                const c = typeof A === 'string' ? A.localeCompare(B) : A - B;
+                return asc ? c : -c;
+            });
+        body.innerHTML = list.map((g) => `<tr>
+            <td><div class="rk-gt">${chainImg(animalImgSrcs(g.animalSlug), '', g.animalName)}<div><b>${esc(g.animalName)}</b><small>${g.mult.toFixed(2).replace('.', ',')}× dificuldade</small></div></div></td>
+            <td>${esc(g.reserveName)}</td>
+            <td><div class="rk-kb"><b>${fmt(g.kills)}</b><div class="bar"><i style="width:${(g.kills / maxK) * 100}%"></i></div></div></td>
+            <td><div class="rk-pills">
+                <span class="rk-pill ${g.gos ? '' : 'off'}" style="--c:#ffd700" title="Great Ones"><i class="fa-solid fa-dragon"></i>${g.gos}</span>
+                <span class="rk-pill ${g.supers ? '' : 'off'}" style="--c:#d500f9" title="Super Raros"><i class="fa-solid fa-crown"></i>${g.supers}</span>
+                <span class="rk-pill ${g.rares ? '' : 'off'}" style="--c:#ff9800" title="Raras"><i class="fa-solid fa-paw"></i>${g.rares}</span>
+                <span class="rk-pill ${g.dias ? '' : 'off'}" style="--c:#00bcd4" title="Diamantes"><i class="fa-solid fa-gem"></i>${g.dias}</span></div></td>
+            <td><div class="rk-rate">${g.kills ? g.rate.toFixed(2).replace('.', ',') + '%' : '—'}<small>${g.dias ? `1 a cada ${fmt(g.killsPerDiamond)}` : 'sem diamante'}</small></div></td>
+            <td><span class="rk-rank ${g.rank}" title="S: Great One ou >1,5% · A: >1% · B: >0,5%">${g.rank}</span></td>
+            <td class="num" style="color:#9aa3ab;font-weight:600">${g.date}</td></tr>`).join('')
+            || '<tr><td colspan="7"><div class="rk-empty">Nenhum grind encontrado.</div></td></tr>';
+    };
+    host.querySelector('thead').addEventListener('click', (e) => {
+        const th = e.target.closest('th[data-k]'); if (!th) return;
+        asc = th.dataset.k === key ? !asc : th.dataset.k === 'animalName' || th.dataset.k === 'reserveName'; key = th.dataset.k;
+        host.querySelectorAll('thead th').forEach((x) => x.classList.toggle('on', x === th));
+        draw();
+    });
+    ['#gr-q', '#gr-res', '#gr-rk', '#gr-loot'].forEach((s) => host.querySelector(s).addEventListener('input', draw));
+    draw();
+}
+
+// ---------------------------------------------------------------------------------- CAMINHO DO PREDADOR
+let achState = { cat: 'all', status: 'all', q: '' };
+function renderAchievements(host, list) {
+    const done = list.filter((a) => a.done).length;
+    const xp = achievementPoints(list);
+    const near = list.filter((a) => !a.done && a.pct >= 35).sort((a, b) => b.pct - a.pct).slice(0, 4);
+    const tiers = TIERS.map((t) => { const l = list.filter((a) => a.tier === t.key); return { ...t, total: l.length, done: l.filter((a) => a.done).length }; });
+    const card = (a, nearCls = '') => {
+        const t = TIERS.find((x) => x.key === a.tier);
+        const prog = a.done ? '' : `<div class="pg"><div class="bar"><i style="width:${a.pct}%"></i></div><span>${fmt(Math.floor(a.raw))} / ${fmt(a.goal)}</span></div>`;
+        return `<div class="rk-ac ${a.done ? 'done' : ''} ${nearCls}" style="--c:${t.color};--p:${a.done ? 100 : a.pct}" title="${esc(a.desc)}">
+            <div class="ring"><i class="fa-solid ${a.icon}"></i></div>
+            <div class="tx"><div class="nm">${esc(a.name)}</div><div class="ds">${esc(a.desc)}</div>${prog}</div>
+            ${a.done ? '<i class="fa-solid fa-circle-check ok"></i>' : ''}</div>`;
+    };
+
+    host.innerHTML = SEC('fa-medal', `Caminho do Predador`, `${done} / ${list.length} conquistas`, '#ffb300') + `
+        <div class="rk-glass rk-pathhead">
+            <div class="rk-pathtop"><div class="big">${done}<small> / ${list.length}</small></div>
+                <div style="flex:1;min-width:180px"><div style="height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden"><div style="height:100%;width:${(done / list.length) * 100}%;background:linear-gradient(90deg,#b8860b,#ffb300);box-shadow:0 0 12px #ffb300"></div></div></div>
+                <div class="xp">Pontos de conquista<b>${fmt(xp)}</b></div></div>
+            <div class="rk-seg">${tiers.map((t) => `<div class="rk-sg" style="--c:${t.color}"><div class="t"><span>${t.label}</span><b>${t.done}/${t.total}</b></div><div class="bar"><i style="width:${(t.done / t.total) * 100}%"></i></div></div>`).join('')}</div>
+            ${near.length ? `<div class="rk-nearh"><i class="fa-solid fa-bullseye" style="color:#ffb300;margin-right:8px"></i>Quase lá</div><div class="rk-near">${near.map((a) => card(a, 'near')).join('')}</div>` : ''}
+        </div>
+        <div class="rk-chips" id="ac-cats">${ACH_CATS.map((c) => { const n = c.key === 'all' ? list.length : list.filter((a) => a.cat === c.key).length; const d = c.key === 'all' ? done : list.filter((a) => a.cat === c.key && a.done).length;
+            return `<button class="rk-fc ${achState.cat === c.key ? 'on' : ''}" data-c="${c.key}"><i class="fa-solid ${c.icon}"></i>${c.label}<em>${d}/${n}</em></button>`; }).join('')}</div>
+        <div class="rk-chips" style="margin-top:2px" id="ac-st">
+            ${[['all', 'Todas'], ['done', 'Conquistadas'], ['prog', 'Em andamento'], ['lock', 'Bloqueadas']].map(([k, l]) => `<button class="rk-fc ${achState.status === k ? 'on' : ''}" data-s="${k}">${l}</button>`).join('')}
+            <input class="rk-search" id="ac-q" placeholder="Buscar conquista…" style="margin-left:auto;width:200px" value="${esc(achState.q)}"></div>
+        <div id="ac-body"></div>`;
+
+    const bodyEl = host.querySelector('#ac-body');
+    const draw = () => {
+        const q = achState.q.trim().toLowerCase();
+        const filt = list.filter((a) => (achState.cat === 'all' || a.cat === achState.cat)
+            && (achState.status === 'all' || (achState.status === 'done' ? a.done : achState.status === 'prog' ? !a.done && a.cur > 0 : !a.done && a.cur <= 0))
+            && (!q || `${a.name} ${a.desc}`.toLowerCase().includes(q)));
+        bodyEl.innerHTML = TIERS.map((t) => {
+            const g = filt.filter((a) => a.tier === t.key);
+            if (!g.length) return '';
+            g.sort((a, b) => Number(b.done) - Number(a.done) || b.pct - a.pct);
+            return `<div class="rk-tier" style="--c:${t.color}"><h5>Nível ${t.label}<span>${g.filter((a) => a.done).length}/${g.length} · ${t.pts} pts cada</span></h5><div class="rk-ag">${g.map((a) => card(a)).join('')}</div></div>`;
+        }).join('') || '<div class="rk-empty">Nenhuma conquista com esses filtros.</div>';
+    };
+    host.querySelector('#ac-cats').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; achState.cat = b.dataset.c; host.querySelectorAll('#ac-cats .rk-fc').forEach((x) => x.classList.toggle('on', x === b)); draw(); });
+    host.querySelector('#ac-st').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (!b) return; achState.status = b.dataset.s; host.querySelectorAll('#ac-st [data-s]').forEach((x) => x.classList.toggle('on', x === b)); draw(); });
+    host.querySelector('#ac-q').addEventListener('input', (e) => { achState.q = e.target.value; draw(); });
+    draw();
 }
