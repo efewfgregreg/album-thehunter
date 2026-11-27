@@ -32,7 +32,7 @@ export function createMultiMountCard(mount, status, onClick) {
         const img = document.createElement('img');
         
         // NOVA LÓGICA: Busca na pasta 'animais' em vez de 'icones'
-        img.src = `animais/${slug}.png`; 
+        img.src = `animais/${slug}.webp`; 
         
         // Se der erro (imagem não existir), usa a pata genérica
         img.onerror = () => { 

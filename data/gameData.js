@@ -485,7 +485,44 @@ export const greatsFursData = {
         { pelagem: "Carvão Lendário", variacao: "Big", combo: "Carvão - Big" }
     ], 
     
-    "onça_pintada": ["Pergaminho Lendário", "Casca de Marfim Lendário", "Porcelana Lendário", "Crepúsculo Dourado Lendário", "Desbotado Sombrio Lendário", "Águas de Rosas Lendário", "Tapete Lendário"] 
+    "onça_pintada": ["Pergaminho Lendário", "Casca de Marfim Lendário", "Porcelana Lendário", "Crepúsculo Dourado Lendário", "Desbotado Sombrio Lendário", "Águas de Rosas Lendário", "Tapete Lendário"],
+
+    "taruca": [
+        // Pelagem: Eclipse
+        { pelagem: "Eclipse", variacao: "Chifre 1", combo: "Eclipse - Chifre 1" },
+        { pelagem: "Eclipse", variacao: "Chifre 2", combo: "Eclipse - Chifre 2" },
+        { pelagem: "Eclipse", variacao: "Chifre 3", combo: "Eclipse - Chifre 3" },
+        { pelagem: "Eclipse", variacao: "Chifre 4", combo: "Eclipse - Chifre 4" },
+        { pelagem: "Eclipse", variacao: "Chifre 5", combo: "Eclipse - Chifre 5" },
+
+        // Pelagem: Cirro
+        { pelagem: "Cirro", variacao: "Chifre 1", combo: "Cirro - Chifre 1" },
+        { pelagem: "Cirro", variacao: "Chifre 2", combo: "Cirro - Chifre 2" },
+        { pelagem: "Cirro", variacao: "Chifre 3", combo: "Cirro - Chifre 3" },
+        { pelagem: "Cirro", variacao: "Chifre 4", combo: "Cirro - Chifre 4" },
+        { pelagem: "Cirro", variacao: "Chifre 5", combo: "Cirro - Chifre 5" },
+
+        // Pelagem: Cardo Estrelado
+        { pelagem: "Cardo Estrelado", variacao: "Chifre 1", combo: "Cardo Estrelado - Chifre 1" },
+        { pelagem: "Cardo Estrelado", variacao: "Chifre 2", combo: "Cardo Estrelado - Chifre 2" },
+        { pelagem: "Cardo Estrelado", variacao: "Chifre 3", combo: "Cardo Estrelado - Chifre 3" },
+        { pelagem: "Cardo Estrelado", variacao: "Chifre 4", combo: "Cardo Estrelado - Chifre 4" },
+        { pelagem: "Cardo Estrelado", variacao: "Chifre 5", combo: "Cardo Estrelado - Chifre 5" },
+
+        // Pelagem: Manto Tempestuoso
+        { pelagem: "Manto Tempestuoso", variacao: "Chifre 1", combo: "Manto Tempestuoso - Chifre 1" },
+        { pelagem: "Manto Tempestuoso", variacao: "Chifre 2", combo: "Manto Tempestuoso - Chifre 2" },
+        { pelagem: "Manto Tempestuoso", variacao: "Chifre 3", combo: "Manto Tempestuoso - Chifre 3" },
+        { pelagem: "Manto Tempestuoso", variacao: "Chifre 4", combo: "Manto Tempestuoso - Chifre 4" },
+        { pelagem: "Manto Tempestuoso", variacao: "Chifre 5", combo: "Manto Tempestuoso - Chifre 5" },
+
+        // Pelagem: Açafrão Brilhante
+        { pelagem: "Açafrão Brilhante", variacao: "Chifre 1", combo: "Açafrão Brilhante - Chifre 1" },
+        { pelagem: "Açafrão Brilhante", variacao: "Chifre 2", combo: "Açafrão Brilhante - Chifre 2" },
+        { pelagem: "Açafrão Brilhante", variacao: "Chifre 3", combo: "Açafrão Brilhante - Chifre 3" },
+        { pelagem: "Açafrão Brilhante", variacao: "Chifre 4", combo: "Açafrão Brilhante - Chifre 4" },
+        { pelagem: "Açafrão Brilhante", variacao: "Chifre 5", combo: "Açafrão Brilhante - Chifre 5" }
+    ]
 };
 
 export const items = ["Alce","Antilocapra","Antílope Negro", "Anta Sul-Americana","Bantengue","Bisão da Floresta","Bisão das Planícies","Bisão Europeu","Búfalo Africano","Búfalo D'Água","Cabra da Montanha","Cabra de Leque","Cabra Selvagem","Capivara","Caititu","Camurça","Canguru-Cinza Oriental", "Chacal Listrado", "Caribu","Caribu da Floresta Boreal","Carneiro Azul","Carneiro Selvagem","Castor Norte-Americano","Cervo Almiscarado","Cervo Canadense","Cervo do Pântano","Cervo de Timor","Cervo Sika","Cervo-porco Indiano","Chital","Codorna-de-restolho","Codorniz da Virgínia","Coelho da Flórida","Coelho Europeu","Coiote","Corça","Crocodilo de Água Salgada","Cudo Menor","Furão Grande","Faisão de Pescoço Anelado","Frisada", "Galinhola Eurasiática", "Galo Lira","Gamo","Ganso Bravo","Ganso Campestre da Tundra","Ganso das Neves","Ganso do Canadá","Ganso Pega","Gnu de Cauda Preta","Guaxinim Comum","Iaque Selvagem","Ibex de Beceite","Ibex de Gredos","Ibex de Ronda","Ibex Espanhol do Sudeste","Jacaré Americano","Javali","Javali Africano", "Jacaré-Açu", "Jaguatirica", "Lebre Europeia", "Lebre-antílope","Lebre-da-cauda-branca","Lebre Da Eurásia","Lebre Nuca Dourada","Lebre Peluda","Leão","Leopardo das Neves","Lince Euroasiática","Lince Pardo do México", "Lince Pardo", "Lobo Cinzento","Lobo Ibérico","Marreca Arrebio","Marreca Carijó","Marrequinha Americana","Marrequinha Comum","Mouflão Ibérico", "Marta Europeia", "Muntíaco Vermelho do Norte","Nilgó","Onça Parda","Onça Pintada", "Órix do Cabo","Pato Carolino","Pato Arlequim","Pato Olho de Ouro","Pato Real","Peru Merriami","Peru Selvagem","Peru Selvagem do Rio Grande","Piadeira","Porco Selvagem", "Quati da Montanha Ocidental","Raposa cinzenta","Raposa tibetana","Raposa Vermelha","Rena da Montanha","Sambar","Tahr", "Texugo Europeu", "Tetraz Azul", "Tetraz Vermelho","Taruca","Tetraz Grande","Tigre-de-Bengala","Urso Cinzento","Urso Negro","Urso Pardo","Urso de Óculos","Veado das Montanhas Rochosas","Veado de Cauda Branca","Veado de Cauda Preta","Veado-Mula", "Vison Americano", "Veado de Roosevelt","Veado Vermelho", "Vicuña","Cão Guaxinim","Lagópode-Branco","Lagópode-Escocês","Galinha-Montês","Zarro-Negrinha","Zarro-castanho"];

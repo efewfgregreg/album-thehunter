@@ -21,7 +21,7 @@ export function createCardElement(name, stats = { diamondsPercentage: 0, isCompl
         
         <div class="animal-icon-container">
             <img 
-                src="animais/${slug.replace(/-/g, '_')}.png" 
+                src="animais/${slug.replace(/-/g, '_')}.webp" 
                 alt="${name}" 
                 loading="lazy"
                 onerror="this.onerror=null; this.src='animais/placeholder.png';"

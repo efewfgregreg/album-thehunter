@@ -22,12 +22,12 @@ export function createAchievementCard(trophy) {
         const gender = trophy.furName.toLowerCase().includes('macho') ? 'macho' : 'femea';
         const pureFurName = trophy.furName.replace(/^(macho|fêmea)\s/i, '').trim();
         const furSlug = slugify(pureFurName);
-        imagePathString = `src="animais/pelagens/${animalSlug}_${furSlug}_${gender}.png" onerror="this.onerror=null; this.src='animais/pelagens/${animalSlug}_${furSlug}.png'; this.onerror=null; this.src='animais/${animalSlug}.png';"`;
+        imagePathString = `src="animais/pelagens/${animalSlug}_${furSlug}_${gender}.webp" onerror="this.onerror=null; this.src='animais/pelagens/${animalSlug}_${furSlug}.webp'; this.onerror=null; this.src='animais/${animalSlug}.webp';"`;
     } else if (trophy.type === 'greatone') {
         const furSlug = slugify(trophy.furName);
-        imagePathString = `src="animais/pelagens/great_${animalSlug}_${furSlug}.png" onerror="this.onerror=null; this.src='animais/${animalSlug}.png';"`;
+        imagePathString = `src="animais/pelagens/great_${animalSlug}_${furSlug}.webp" onerror="this.onerror=null; this.src='animais/${animalSlug}.webp';"`;
     } else {
-        imagePathString = `src="animais/${animalSlug}.png"`;
+        imagePathString = `src="animais/${animalSlug}.webp"`;
     }
 
     // 3. Monta o HTML com loading="lazy"

@@ -33,7 +33,7 @@ export function createGrindCard(session, animalName, onClick) {
 
     card.innerHTML = `
         <div class="grind-card-background">
-            <img src="animais/${safeImageSlug}.png" 
+            <img src="animais/${safeImageSlug}.webp" 
                  alt="${displayAnimalName}" 
                  loading="lazy"
                  onerror="this.onerror=null; this.src='animais/placeholder.png';"> 

@@ -422,9 +422,9 @@ function renderRareFursDetailView(container, name, slug, originReserveKey = null
         filteredFurs.forEach(furInfo => {
             const furSlug = slugify(furInfo.originalName);
             const imgTag = createSafeImgTag(
-                `animais/pelagens/${slug}_${furSlug}_${genderKey}.png`,
-                `animais/pelagens/${slug}_${furSlug}.png`,
-                `animais/${slug}.png`,
+                `animais/pelagens/${slug}_${furSlug}_${genderKey}.webp`,
+                `animais/pelagens/${slug}_${furSlug}.webp`,
+                `animais/${slug}.webp`,
                 furInfo.displayName
             );
 
@@ -524,9 +524,9 @@ function renderDiamondsDetailView(container, name, slug, originReserveKey = null
         filteredFurs.forEach(furInfo => {
             const furSlug = slugify(furInfo.originalName);
             const imgTag = createSafeImgTag(
-                `animais/pelagens/${slug}_${furSlug}_${genderKey}.png`,
-                `animais/pelagens/${slug}_${furSlug}.png`,
-                `animais/${slug}.png`,
+                `animais/pelagens/${slug}_${furSlug}_${genderKey}.webp`,
+                `animais/pelagens/${slug}_${furSlug}.webp`,
+                `animais/${slug}.webp`,
                 furInfo.displayName
             );
 
@@ -618,9 +618,9 @@ function renderSuperRareDetailView(container, name, slug, originReserveKey = nul
         const genderKey = furInfo.gender.toLowerCase();
 
         const imgTag = createSafeImgTag(
-            `animais/pelagens/${animalSlug}_${furSlug}_${genderKey}.png`,
-            `animais/pelagens/${animalSlug}_${furSlug}.png`,
-            `animais/${animalSlug}.png`,
+            `animais/pelagens/${animalSlug}_${furSlug}_${genderKey}.webp`,
+            `animais/pelagens/${animalSlug}_${furSlug}.webp`,
+            `animais/${animalSlug}.webp`,
             furInfo.displayName
         );
 
@@ -1120,8 +1120,8 @@ function openAddEntryModal(animalName, furName, onSave, trophyToEdit = null) {
     });
 
     const furSlug = slugify(baseFurName);
-    const primaryPath = `animais/pelagens/great_${slug}_${furSlug}.png`;
-    const placeholderPath = `animais/${slug}.png`;
+    const primaryPath = `animais/pelagens/great_${slug}_${furSlug}.webp`;
+    const placeholderPath = `animais/${slug}.webp`;
     const imgTag = createSafeImgTag(primaryPath, '', placeholderPath, baseFurName);
 
     const variationHtml = variations.length > 0 ? `

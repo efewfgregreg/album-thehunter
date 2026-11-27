@@ -334,8 +334,8 @@ export function renderHuntingRankingView(container) {
         dossierList.className = 'go-dossier-list';
 
         allGOs.forEach((go, index) => {
-            const imgPath = `animais/pelagens/great_${slugify(go.animalSlug)}_${slugify(go.fur)}.png`;
-            const placeholder = `animais/${slugify(go.animalSlug)}.png`;
+            const imgPath = `animais/pelagens/great_${slugify(go.animalSlug)}_${slugify(go.fur)}.webp`;
+            const placeholder = `animais/${slugify(go.animalSlug)}.webp`;
             const imgTag = createSafeImgTag(imgPath, placeholder, placeholder, go.animalName, 'go-dossier-img');
             const sourceLabel = go.source === 'grind' ? '<span class="go-source-badge source-grind">AUTO</span>' : '<span class="go-source-badge source-manual">MANUAL</span>';
             
@@ -395,7 +395,7 @@ export function renderHuntingRankingView(container) {
                 <tbody id="grind-table-body">${grindStats.allSessions.map(g => {
                     // Correção do mapeamento de assets locais: Converte hífens para sublinhados (underscores) e expurga acentuações do arquivo físico
                     const safeImageSlug = g.animalSlug ? g.animalSlug.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/-/g, '_') : 'placeholder';
-                    return `<tr class="grind-row" data-name="${g.animalName.toLowerCase()}"><td><div class="gt-animal"><img src="animais/${safeImageSlug}.png" onerror="this.onerror=null; this.src='animais/placeholder.png';"> <span>${g.animalName}</span></div></td><td>${g.reserveName}</td><td style="font-weight:bold; color:#fff;">${g.kills}</td><td><div class="gt-stats-micro">${g.gos>0?`<span class="gt-pill go"><i class="fas fa-crown"></i> ${g.gos}</span>`:''}<span class="gt-pill dia"><i class="fas fa-gem"></i> ${g.dias}</span><span class="gt-pill rare"><i class="fas fa-paw"></i> ${g.rares}</span></div></td><td><div class="grind-rank-badge rank-${g.rank}">${g.rank}</div></td><td class="gt-date">${g.date}</td></tr>`;
+                    return `<tr class="grind-row" data-name="${g.animalName.toLowerCase()}"><td><div class="gt-animal"><img src="animais/${safeImageSlug}.webp" onerror="this.onerror=null; this.src='animais/placeholder.png';"> <span>${g.animalName}</span></div></td><td>${g.reserveName}</td><td style="font-weight:bold; color:#fff;">${g.kills}</td><td><div class="gt-stats-micro">${g.gos>0?`<span class="gt-pill go"><i class="fas fa-crown"></i> ${g.gos}</span>`:''}<span class="gt-pill dia"><i class="fas fa-gem"></i> ${g.dias}</span><span class="gt-pill rare"><i class="fas fa-paw"></i> ${g.rares}</span></div></td><td><div class="grind-rank-badge rank-${g.rank}">${g.rank}</div></td><td class="gt-date">${g.date}</td></tr>`;
                 }).join('')}</tbody>
             </table>
         </div>`;

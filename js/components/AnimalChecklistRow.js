@@ -17,7 +17,7 @@ export function createAnimalChecklistRow({ animalName, stats, isGreatOne, onClic
     // HTML limpo com Lazy Loading
     row.innerHTML = `
         <img class="animal-icon" 
-             src="animais/${slug}.png" 
+             src="animais/${slug}.webp" 
              loading="lazy"
              onerror="this.src='animais/placeholder.png'">
         <div class="animal-name">${animalName}</div>

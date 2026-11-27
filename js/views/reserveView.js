@@ -136,7 +136,7 @@ function createTacticalAnimalCard(name, stats) {
 
     const slug = slugify(name);
     const fileSlug = slug.replace(/-/g, '_'); 
-    const imagePath = `animais/${fileSlug}.png`; 
+    const imagePath = `animais/${fileSlug}.webp`; 
 
     const img = document.createElement('img');
     img.src = imagePath;

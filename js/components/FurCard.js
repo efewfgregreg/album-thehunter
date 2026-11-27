@@ -21,9 +21,9 @@ export function createFurCard({
     
     // --- LÓGICA DE IMAGEM CENTRALIZADA ---
     // Define os caminhos de tentativa (Específico -> Genérico -> Placeholder)
-    const primaryPath = `animais/pelagens/${animalSlug}_${furSlug}_${gender}.png`;
-    const fallbackPath = `animais/pelagens/${animalSlug}_${furSlug}.png`;
-    const placeholderPath = `animais/${animalSlug}.png`;
+    const primaryPath = `animais/pelagens/${animalSlug}_${furSlug}_${gender}.webp`;
+    const fallbackPath = `animais/pelagens/${animalSlug}_${furSlug}.webp`;
+    const placeholderPath = `animais/${animalSlug}.webp`;
     
     // Gera a tag IMG segura usando a função do utils.js
     const imgTag = createSafeImgTag(primaryPath, fallbackPath, placeholderPath, furDisplayName);

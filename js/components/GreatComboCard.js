@@ -25,8 +25,8 @@ export function createGreatComboCard({
     const furSlug = slugify(furName);
     
     // Caminhos de imagem táticos (Premium HUD)
-    const primaryPath = `animais/pelagens/great_${animalSlug}_${furSlug}.png`;
-    const placeholderPath = `animais/${animalSlug}.png`;
+    const primaryPath = `animais/pelagens/great_${animalSlug}_${furSlug}.webp`;
+    const placeholderPath = `animais/${animalSlug}.webp`;
     const imgTag = createSafeImgTag(primaryPath, '', placeholderPath, furName);
 
     // Identifica o mapeamento de conquistas no savedData para este animal
@@ -52,9 +52,9 @@ export function createGreatComboCard({
             
             // Define o caminho de imagem único e customizado para a combinação exata de galhada/pelagem
             const comboSlug = slugify(singleCombo.combo);
-            const comboPath = `animais/pelagens/great_${animalSlug}_${comboSlug}.png`;
-            const fallbackPath = `animais/pelagens/great_${animalSlug}_${furSlug}.png`;
-            const placeholderPath = `animais/${animalSlug}.png`;
+            const comboPath = `animais/pelagens/great_${animalSlug}_${comboSlug}.webp`;
+            const fallbackPath = `animais/pelagens/great_${animalSlug}_${furSlug}.webp`;
+            const placeholderPath = `animais/${animalSlug}.webp`;
             dynamicImgTag = createSafeImgTag(comboPath, fallbackPath, placeholderPath, dynamicTitle);
         } else {
             const completedCombosCount = combos.filter(c => userGreats.includes(c.combo)).length;

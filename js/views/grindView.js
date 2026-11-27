@@ -316,7 +316,7 @@ export async function renderGrindCounterView(sessionId) {
     grindContainer.className = 'grind-container';
     grindContainer.innerHTML = `
         <div class="grind-v3-card">
-            <div class="v3-header" style="background-image: url('animais/${animalSlug.replace(/-/g, '_')}.png');">
+            <div class="v3-header" style="background-image: url('animais/${animalSlug.replace(/-/g, '_')}.webp');">
                 <div class="v3-overlay-top">
                     <h2 class="v3-animal-name">${animalName}</h2>
                     <span class="v3-reserve-tag"><i class="fas fa-map-marker-alt"></i> ${reserveName}</span>
@@ -1168,7 +1168,7 @@ function openGrindDetailModal(sessionId, type, killCount) {
         const genderPart = fur.gender === 'macho' ? '_macho' : (fur.gender === 'femea' ? '_femea' : '');
 
         let fileName = type === 'great_ones' ? `great_${animalSlugFixed}_${furSlug}` : `${animalSlugFixed}_${furSlug}${genderPart}`;
-        const imgUrl = `animais/pelagens/${fileName}.png`;
+        const imgUrl = `animais/pelagens/${fileName}.webp`;
 
         const card = document.createElement('div');
         card.className = 'grind-option-card';
@@ -1179,7 +1179,7 @@ function openGrindDetailModal(sessionId, type, killCount) {
         
         const img = new Image();
         img.src = imgUrl;
-        img.onerror = () => { img.src = `animais/${animalSlugFixed}.png`; };
+        img.onerror = () => { img.src = `animais/${animalSlugFixed}.webp`; };
         img.style.cssText = "max-width:100%; max-height:100%; object-fit:contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));";
         imgContainer.appendChild(img);
 

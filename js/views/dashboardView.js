@@ -235,7 +235,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
                 </div>
                 ${activeGrind ? `
                 <div class="active-session-card" id="btn-resume-grind">
-                    <div class="as-full-bg" style="background-image: url('animais/${activeGrind.slug.replace(/-/g, '_')}.png');"></div>
+                    <div class="as-full-bg" style="background-image: url('animais/${activeGrind.slug.replace(/-/g, '_')}.webp');"></div>
                     <div class="as-header">
                         <span class="as-status-tag">Ativa</span>
                         <span class="as-reserve-name">${activeGrind.reserveName}</span>

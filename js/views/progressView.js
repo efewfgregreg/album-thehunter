@@ -153,7 +153,7 @@ export function updateNewProgressPanel(container) {
         topOpportunities.forEach(opp => {
             oppHTML += `
             <div class="opportunity-card" onclick="document.dispatchEvent(new CustomEvent('navToDetail', {detail: {name: '${opp.name}'}}))">
-                <img src="animais/${opp.slug}.png" class="opp-img" onerror="this.src='animais/placeholder.jpg'">
+                <img src="animais/${opp.slug}.webp" class="opp-img" onerror="this.src='animais/placeholder.jpg'">
                 <div class="opp-info">
                     <span class="opp-name">${opp.name}</span>
                     <span class="opp-missing">Faltam apenas <strong>${opp.missing}</strong> pelagens</span>

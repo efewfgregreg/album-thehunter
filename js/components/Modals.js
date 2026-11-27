@@ -64,10 +64,10 @@ export function createGrindFurSelectionContent({ title, animalName, animalSlug, 
         // Tenta montar o caminho da imagem baseado no padrão do seu projeto
         let imgSrc = `animais/pelagens/${animalSlug}_${fur.originalName.toLowerCase().replace(/ /g, '_')}`;
         if (fur.gender) imgSrc += `_${fur.gender}`;
-        imgSrc += '.png';
+        imgSrc += '.webp';
 
         card.innerHTML = `
-            <img src="${imgSrc}" onerror="this.src='animais/${animalSlug}.png'">
+            <img src="${imgSrc}" onerror="this.src='animais/${animalSlug}.webp'">
             <span>${fur.displayName}</span>
         `;
         

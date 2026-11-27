@@ -4,6 +4,7 @@
 import { currentUser, savedData, saveData, showCustomAlert } from '../main.js';
 import { getDefaultDataStructure } from '../services/storageService.js';
 import { setRandomBackground, showToast } from '../utils.js';
+import { renderGameLinkGroup, bindGameLinkSettings } from '../components/GameLinkSettings.js';
 // =================================================================
 // =================== LÓGICA DE RENDERIZAÇÃO ======================
 // =================================================================
@@ -219,6 +220,8 @@ export function renderSettingsView(container) {
                     </div>
                 </div>
 
+                ${renderGameLinkGroup()}
+
                 <div class="settings-group danger-zone" style="border: 1px solid rgba(198, 40, 40, 0.3); background: rgba(198, 40, 40, 0.05); border-radius: 15px; padding: 20px;">
                     <h4 style="color: #ff5252;"><i class="fa-solid fa-triangle-exclamation"></i> Zona de Perigo</h4>
                     
@@ -237,6 +240,7 @@ export function renderSettingsView(container) {
 
     // 2. Configuração dos Event Listeners (Lógica)
     setupSettingsEvents();
+    bindGameLinkSettings();
 }
 /**
  * Configura os eventos dos botões, switches e inputs.
