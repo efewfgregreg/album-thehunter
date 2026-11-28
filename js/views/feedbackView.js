@@ -3,7 +3,7 @@
 // Se o seu ID estiver em ADMIN_UIDS (feedbackService.js), aparece também a "Caixa de entrada" com tudo que chegou.
 import { currentUser } from '../main.js';
 import { showCustomAlert } from '../auth.js';
-import { TYPES, STATUS, MAX_IMAGES, MAX_TEXT, IMG_DAYS, isAdmin, shrinkImage, sendFeedback, myFeedback, inbox, attachments, setStatus, removeFeedback, ms } from '../services/feedbackService.js';
+import { TYPES, STATUS, MAX_IMAGES, MAX_TEXT, IMG_DAYS, isAdmin, shrinkImage, sendFeedback, myFeedback, inbox, attachments, setStatus, removeFeedback, purgeExpired, ms } from '../services/feedbackService.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const when = (ts) => { const t = ms(ts); return t ? new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'agora'; };
@@ -60,6 +60,7 @@ export function renderFeedbackView(container) {
     container.innerHTML = '';
     const user = currentUser;
     const admin = isAdmin(user);
+    if (admin) purgeExpired().catch(() => {});      // limpeza das imagens com mais de 7 dias
     const wrap = document.createElement('div'); wrap.className = 'fb-wrap';
     wrap.innerHTML = `<div class="fb-tabs">
         <button class="fb-tab" data-t="send"><i class="fa-solid fa-paper-plane"></i> Enviar feedback</button>

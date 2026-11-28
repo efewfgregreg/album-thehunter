@@ -1,8 +1,9 @@
 // Arquivo: js/services/feedbackService.js
 // Feedback e reports de erro dos usuários (Firestore).
 //  - "feedback":        o texto do relato (fica guardado).
-//  - "feedback_anexos": as imagens (reduzidas, em base64). Cada uma tem "expiresAt" = 7 dias; uma política TTL do
-//                       Firestore apaga sozinha depois disso (ver regras-firestore-feedback.txt), então não pesa.
+//  - "feedback_anexos": as imagens (reduzidas, em base64). Cada uma tem "expiresAt" = 7 dias. Como a política TTL do
+//                       Firestore exige faturamento, a limpeza é feita pelo app: quando o administrador abre a aba
+//                       Feedback, purgeExpired() apaga as imagens vencidas (ver regras-firestore-feedback.txt).
 import { db, auth } from '../firebase.js';
 
 export const COL = 'feedback';
@@ -12,7 +13,7 @@ export const MAX_IMAGES = 3;
 export const MAX_TEXT = 3000;
 // Coloque aqui o(s) seu(s) ID(s) de usuário (aparece na própria aba de Feedback) para ver a caixa de entrada.
 // Tem que ser o mesmo ID que está nas regras do Firestore (isAdmin).
-export const ADMIN_UIDS = [];
+export const ADMIN_UIDS = [P5T7QO4K48gPrsDCMydw4uOi8WT2];
 
 export const TYPES = {
     bug: { label: 'Erro / bug', icon: 'fa-bug', color: '#ff5252' },
@@ -98,6 +99,15 @@ export async function attachments(fid) {
     const snap = await db.collection(COL_IMG).where('fid', '==', fid).get();
     const now = Date.now();
     return docs(snap).filter((a) => !a.expiresAt || ms(a.expiresAt) > now).sort((a, b) => a.idx - b.idx);
+}
+/** Apaga as imagens vencidas (só o administrador tem permissão). Devolve quantas apagou. */
+export async function purgeExpired(max = 100) {
+    const snap = await db.collection(COL_IMG).where('expiresAt', '<', firebase.firestore.Timestamp.fromMillis(Date.now())).limit(max).get();
+    let n = 0;
+    const jobs = [];
+    snap.forEach((d) => { n++; jobs.push(d.ref.delete()); });
+    await Promise.all(jobs);
+    return n;
 }
 export const setStatus = (id, status) => db.collection(COL).doc(id).update({ status });
 export async function removeFeedback(id, imgCount = 3) {
