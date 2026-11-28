@@ -20,6 +20,7 @@ import { showDetailView } from './views/detailView.js';
 import { renderGrindHubView, renderGrindCounterView } from './views/grindView.js';
 import { renderProgressView } from './views/progressView.js';
 import { renderSettingsView } from './views/settingsView.js';
+import { renderFeedbackView } from './views/feedbackView.js';
 import { renderReservesHub, renderReserveDetails } from './components/ReservesHub.js';
 
 // Serviços
@@ -63,6 +64,10 @@ export function renderMainView(tabKey, addToHistory = true) {
         title = 'Roleta Tática';
     } else if (tabKey === TABS.CONFIGURACOES) {
         title = 'Configurações';
+    } else if (tabKey === 'FEEDBACK') {
+        title = 'Feedback & Reportar Erros';
+    } else if (tabKey === 'OVERLAYS') {
+        title = 'Meus Overlays';
     }
 
     // --- CORREÇÃO: Lógica de Cabeçalho com Suporte a Horário Robusto ---
@@ -100,6 +105,13 @@ export function renderMainView(tabKey, addToHistory = true) {
         renderFeedersView(content);
     } else if (tabKey === 'ROLETA') {
         renderRouletteView(content);
+    } else if (tabKey === 'FEEDBACK') {
+        renderFeedbackView(content);
+    } else if (tabKey === 'OVERLAYS') {
+        // só existe no app de PC (o arquivo vem do pacote do app)
+        import('./components/OverlayProfiles.js')
+            .then((m) => m.renderOverlayProfilesView(content))
+            .catch(() => { content.innerHTML = '<p style="padding:24px;color:#9fb3bd">Os overlays salvos só funcionam no app de PC (Hunter Companion).</p>'; });
     } else if (tabKey === TABS.ROTINA) {
         import('./views/routineHubView.js').then(module => {
             module.renderRoutineHubView(content, (target) => renderMainView(target));

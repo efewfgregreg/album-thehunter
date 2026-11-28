@@ -131,6 +131,9 @@ export function renderDashboardView(container, savedData, navigateCallback) {
         </div>`;
     const img = (f) => `<img src="icones/${f}" alt="">`;
 
+    // Overlays salvos: só existe no app de PC (Hunter Companion)
+    const isDesktopApp = !!(typeof window !== 'undefined' && window.hunterDesktop && window.hunterDesktop.isDesktop);
+
     const dashElement = document.createElement('div');
     dashElement.className = 'app-layout';
     dashElement.innerHTML = `
@@ -141,6 +144,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
                 <div class="nav-item" id="nav-reserves"><i class="fas fa-map"></i> Reservas</div>
                 <div class="nav-item" id="nav-grind"><i class="fas fa-list"></i> Grinds</div>
                 <div class="nav-item" id="nav-progresso"><i class="fas fa-chart-line"></i> Progresso</div>
+                ${isDesktopApp ? '<div class="nav-item" id="nav-overlays"><i class="fas fa-layer-group"></i> Overlays</div>' : ''}
                 <div class="nav-item" id="nav-settings"><i class="fas fa-cog"></i> Ajustes</div>
             </nav>
             <div class="side-foot">theHunter · Call of the Wild</div>
@@ -162,10 +166,12 @@ export function renderDashboardView(container, savedData, navigateCallback) {
                     <section>
                         <h3 class="sec-title">Ferramentas</h3>
                         <div class="card-grid">
+                            ${isDesktopApp ? card('nav-overlays-card', '#26c6da', '<i class="fas fa-layer-group"></i>', 'Meus Overlays', 'Salvar &amp; jogar direto') : ''}
                             ${card('nav-roulette', '#ba68c8', '<i class="fas fa-dice"></i>', 'Roleta Tática', 'Sorteio de caça')}
                             ${card('nav-routine', 'var(--green)', '<i class="fas fa-clock"></i>', 'Rotina Tática', 'População &amp; horários')}
                             ${card('nav-feeders', 'var(--primary-color, #00bcd4)', '<i class="fas fa-utensils"></i>', 'Tratadores', 'Guia de iscas')}
                             ${card('nav-mounts', '#9aa3ab', '<i class="fas fa-shapes"></i>', 'Montagens', 'Taxidermia')}
+                            ${card('nav-feedback', '#ff8a65', '<i class="fas fa-comment-dots"></i>', 'Feedback', 'Erros &amp; sugestões')}
                         </div>
                     </section>
                 </div>
@@ -220,6 +226,9 @@ export function renderDashboardView(container, savedData, navigateCallback) {
     bind('nav-feeders', 'TRATADORES');
     bind('nav-roulette', 'ROLETA');
     bind('nav-routine', TABS.ROTINA);
+    bind('nav-feedback', 'FEEDBACK');
+    bind('nav-overlays', 'OVERLAYS');
+    bind('nav-overlays-card', 'OVERLAYS');
 
     // Emblema do animal: tenta .webp e .png (a pasta animais/ pode ter qualquer um)
     const emblem = dashElement.querySelector('.as-full-bg');
