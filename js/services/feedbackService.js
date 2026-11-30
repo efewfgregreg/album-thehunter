@@ -96,7 +96,11 @@ export async function inbox(limit = 60) {
 }
 /** Imagens de um relato que ainda não expiraram. */
 export async function attachments(fid) {
-    const snap = await db.collection(COL_IMG).where('fid', '==', fid).get();
+    // as regras só deixam cada pessoa ler as próprias imagens (o administrador lê todas): a consulta precisa dizer isso
+    let q = db.collection(COL_IMG).where('fid', '==', fid);
+    const u = auth.currentUser;
+    if (u && !isAdmin(u)) q = q.where('uid', '==', u.uid);
+    const snap = await q.get();
     const now = Date.now();
     return docs(snap).filter((a) => !a.expiresAt || ms(a.expiresAt) > now).sort((a, b) => a.idx - b.idx);
 }
