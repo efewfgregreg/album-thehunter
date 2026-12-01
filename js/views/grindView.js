@@ -505,273 +505,228 @@ export async function renderGrindCounterView(sessionId) {
     };
 
     // Vincular o novo Dossiê Tático V2 ao botão do mapa
-    document.getElementById('btn-view-map').onclick = () => renderPremiumHotspotModal(reserveKey, animalSlug, hotspotInfo);
+    document.getElementById('btn-view-map').onclick = () => renderPremiumHotspotModal(reserveKey, animalSlug, hotspotInfo, session);
     document.getElementById('btn-delete-grind').onclick = async () => { if(await showCustomAlert("Excluir?", "Confirmar", true)) { savedData.grindSessions.splice(savedData.grindSessions.findIndex(s=>s.id===sessionId), 1); saveData(savedData); renderMainView('grind'); }};
 }
 
 /**
- * RECONSTRUTOR DE ELITE V3: renderPremiumHotspotModal (Dossiê Tático V2)
- * Arquitetura de bloco puro para o cabeçalho. Garante o alinhamento e respiros perfeitos de forma automática
- * mesmo se o nome do animal ocupar duas ou mais linhas. Vinculado estritamente à var(--font-headings) mestre do app.
+ * Dossiê do animal (botão MAPA HOTSPOT do contador): mapa de hotspots com zoom e arrastar + ficha do animal.
+ * Lado esquerdo: mapa (roda do mouse / pinça = zoom, arrastar = mover, duplo clique = aproximar/voltar, Esc = fechar).
+ * Lado direito: seu grind, ciclo de 24 h do animal (descanso / comida / bebida), ficha e população.
  */
-function renderPremiumHotspotModal(reserveKey, animalSlug, hotspotInfo) {
-    const reserveName = reservesData[reserveKey]?.name || "Reserva Desconhecida";
-    
-    // 1. Sincronização exata e higienização do Nome de Apresentação Oficial
-    const cleanStringForMatch = (str) => str ? str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "").trim() : "";
-    const targetSlugClean = cleanStringForMatch(animalSlug);
-    const animalName = items.find(item => cleanStringForMatch(item) === targetSlugClean || cleanStringForMatch(slugify(item)) === targetSlugClean) || animalSlug.replace(/[-_]/g, ' ');
+function renderPremiumHotspotModal(reserveKey, animalSlug, hotspotInfo, session) {
+    document.querySelector('.dz-overlay')?.remove();
+    const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const reserveName = reservesData[reserveKey]?.name || 'Reserva desconhecida';
+    const clean = (str) => (str ? String(str).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '') : '');
+    const target = clean(animalSlug);
+    const animalName = items.find((i) => clean(i) === target || clean(slugify(i)) === target) || String(animalSlug).replace(/[-_]/g, ' ');
+    const info = hotspotInfo || {};
+    const pop = info.population || {};
+    const machos = +pop.machos || 0, femeas = +pop.femeas || 0, totalPop = machos + femeas;
+    const pctM = totalPop ? Math.round((machos / totalPop) * 100) : 0;
 
-    const pop = hotspotInfo?.population || { machos: 0, femeas: 0, zonasGrupo: 0, solos: 0 };
-    const totalPop = (pop.machos || 0) + (pop.femeas || 0);
+    // arquivos do mapa
+    const fname = (s) => String(s || '').toLowerCase().replace(/[\s-]/g, '_').trim();
+    const mapSrc = `hotspots/${fname(reserveName)}_${fname(animalName)}_hotspot.jpg`;
+    const fallbackSrc = `mapas/${fname(reserveName)}_mapa.jpg`;
+    const thumbSrc = `animais/${String(animalSlug).replace(/-/g, '_')}.webp`;
 
-    // 2. Mapeamento de Arquivos do Repositório Local
-    const formatToFilename = (str) => {
-        if (!str) return "";
-        return str.toLowerCase().replace(/[\s-]/g, '_').trim();
-    };
-    
-    const reserveFilename = formatToFilename(reserveName);
-    const animalFilename = formatToFilename(animalName);
-    const mapImgSrc = `hotspots/${reserveFilename}_${animalFilename}_hotspot.jpg`;
-    const fallbackMapImgSrc = `mapas/${reserveFilename}_mapa.jpg`;
+    // ---- ciclo de 24 h
+    const TYPES = { drink: { label: 'Bebida', color: '#00e5ff', icon: 'fa-tint' }, eat: { label: 'Alimentação', color: '#81c784', icon: 'fa-leaf' }, feed: { label: 'Alimentação', color: '#81c784', icon: 'fa-leaf' }, rest: { label: 'Descanso', color: '#6b7782', icon: 'fa-bed' } };
+    const T = (t) => TYPES[t] || TYPES.rest;
+    const parse = (str) => { const m = String(str || '').match(/(\d{1,2})(?::(\d{2}))?\s*[-–]\s*(\d{1,2})(?::(\d{2}))?/); if (!m) return null; const a = +m[1] + (+m[2] || 0) / 60; let b = +m[3] + (+m[4] || 0) / 60; if (b <= a) b += 24; return { a, b }; };
+    const sched = (info.schedules || []).map((s) => ({ ...s, p: parse(s.time) })).filter((s) => s.time);
+    const timed = sched.filter((s) => s.p).sort((x, y) => x.p.a - y.p.a);
+    const hasDrink = sched.some((s) => s.type === 'drink');
+    const prio = hasDrink ? 'drink' : 'eat';
+    const bar = timed.map((s) => `<div class="dz-seg" style="flex:${(s.p.b - s.p.a).toFixed(3)};background:${T(s.type).color};opacity:${s.type === 'rest' ? .35 : 1};" title="${esc(T(s.type).label)}: ${esc(s.time)}"></div>`).join('');
+    const ticks = timed.length ? [0, 4, 8, 12, 16, 20, 24].map((h) => `<span style="left:${(h / 24) * 100}%">${String(h).padStart(2, '0')}h</span>`).join('') : '';
+    const windows = ['drink', 'eat', 'feed'].flatMap((t) => sched.filter((s) => s.type === t));
+    const windowsHtml = windows.length ? windows.map((s, i) => `
+        <div class="dz-row ${s.type === prio ? 'main' : ''}" style="--c:${T(s.type).color}">
+            <i class="fas ${T(s.type).icon}"></i><span class="dz-row-l">${T(s.type).label}${s.type === prio ? ' <em>principal</em>' : ''}</span><b>${esc(s.time)}</b>
+        </div>`).join('') : '<div class="dz-empty">Horários ainda não cadastrados para este animal.</div>';
 
-    // 3. Processamento Exclusivo de Horários Táticos
-    const schedules = hotspotInfo?.schedules || [];
-    const drinkZones = schedules.filter(s => s.type === 'drink');
-    const eatZones = schedules.filter(s => s.type === 'eat' || s.type === 'feed');
+    // ---- seu grind (se o modal foi aberto de dentro de um grind)
+    const cnt = session && session.counts ? session.counts : null;
+    const len = (k) => (cnt && Array.isArray(cnt[k]) ? cnt[k].length : 0);
+    const grindHtml = cnt ? `
+        <div class="dz-sec">Seu grind</div>
+        <div class="dz-mini">
+            <div><b>${(+cnt.total || 0).toLocaleString('pt-BR')}</b><span>Abates</span></div>
+            <div><b style="color:#00e5ff">${len('diamonds')}</b><span>Diamantes</span></div>
+            <div><b style="color:#ff9800">${len('rares')}</b><span>Raros</span></div>
+            <div><b style="color:#b0bec5">${len('trolls')}</b><span>Trolls</span></div>
+        </div>` : '';
 
-    let scheduleCardsHtml = '';
+    const wt = String(info.maxWeightEstimate || '').replace(/\s*kg\s*$/i, '').trim();
+    const level = info.maxLevel ? String(info.maxLevel) : '';
+    const levelNum = (level.match(/^\s*(\d+)/) || [])[1] || '';
+    const levelTxt = level.replace(/^\s*\d+\s*/, '').replace(/[()]/g, '').trim();
 
-    if (drinkZones.length > 0) {
-        drinkZones.forEach((z, idx) => {
-            scheduleCardsHtml += `
-                <div class="hud-v2-card highlight drink-theme">
-                    <div class="h2-c-icon" style="color: #00e5ff; background: rgba(0, 229, 255, 0.1);"><i class="fas fa-tint"></i></div>
-                    <div class="h2-c-data">
-                        <span class="h2-c-label">Horário de Bebida ${drinkZones.length > 1 ? `#${idx + 1}` : 'Principal'}</span>
-                        <span class="h2-c-val" style="color: #00e5ff;">${z.time}</span>
-                    </div>
-                </div>
-            `;
-        });
-    } else if (eatZones.length > 0) {
-        eatZones.forEach((z, idx) => {
-            scheduleCardsHtml += `
-                <div class="hud-v2-card highlight eat-theme">
-                    <div class="h2-c-icon" style="color: #81c784; background: rgba(129, 199, 132, 0.1);"><i class="fas fa-leaf"></i></div>
-                    <div class="h2-c-data">
-                        <span class="h2-c-label">Horário de Alimentação ${eatZones.length > 1 ? `#${idx + 1}` : 'Principal'}</span>
-                        <span class="h2-c-val" style="color: #81c784;">${z.time}</span>
-                    </div>
-                </div>
-            `;
-        });
-    } else {
-        scheduleCardsHtml += `
-            <div class="hud-v2-card highlight empty-theme">
-                <div class="h2-c-icon" style="color: #ff5252; background: rgba(255, 82, 82, 0.1);"><i class="fas fa-clock"></i></div>
-                <div class="h2-c-data">
-                    <span class="h2-c-label">Zonas Ativas</span>
-                    <span class="h2-c-val" style="color: #ff5252; font-size: 1.2rem;">Horários Indisponíveis</span>
-                </div>
-            </div>
-        `;
-    }
-
-    // 4. PURGA DE CACHE E INJEÇÃO DO DESIGN ADAPTATIVO FLUIDO
-    const oldStyles = document.getElementById('premium-dossier-v2-styles');
-    if (oldStyles) oldStyles.remove();
-
-    const style = document.createElement('style');
-    style.id = 'premium-dossier-v2-styles';
+    document.getElementById('premium-dossier-v2-styles')?.remove();
+    document.getElementById('dz-styles')?.remove();
+    const style = document.createElement('style'); style.id = 'dz-styles';
     style.textContent = `
-        .hud-v2-overlay {
-            position: fixed; inset: 0; background: rgba(4, 4, 6, 0.93);
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 20px;
-        }
-        .hud-v2-wrapper {
-            display: grid; grid-template-columns: 1fr 390px;
-            width: 96vw; max-width: 1300px; height: 85vh; min-height: 580px;
-            background: rgba(14, 14, 18, 0.88); border: 1px solid rgba(0, 188, 212, 0.3);
-            border-radius: 16px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,0.95);
-        }
-        .hud-v2-map-canvas {
-            background: #050507; position: relative; display: flex; align-items: center; justify-content: center;
-            padding: 25px; overflow: hidden; border-right: 1px solid rgba(255,255,255,0.05);
-        }
-        .hud-v2-map-canvas img {
-            max-width: 100%; max-height: 100%; object-fit: contain;
-            border-radius: 10px; box-shadow: 0 0 40px rgba(0,0,0,0.9);
-            border: 1px solid rgba(255,255,255,0.03);
-        }
-        .hud-v2-close-floating {
-            position: absolute; top: 20px; left: 20px; z-index: 10;
-            background: rgba(15, 15, 20, 0.85); border: 1px solid rgba(0, 188, 212, 0.4);
-            color: #fff; padding: 10px 20px; border-radius: 30px; font-family: 'Montserrat', sans-serif;
-            font-size: 0.85rem; font-weight: 700; letter-spacing: 1px; cursor: pointer; transition: all 0.25s;
-            display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-        }
-        .hud-v2-close-floating:hover {
-            background: #c62828; border-color: #ff5252; box-shadow: 0 0 20px rgba(198,40,40,0.5);
-            transform: translateY(-1px);
-        }
-        .hud-v2-panel {
-            background: linear-gradient(180deg, rgba(20, 20, 24, 0.98) 0%, rgba(10, 10, 12, 1) 100%);
-            padding: 30px 24px; display: flex; flex-direction: column; overflow-y: auto; height: 100%; box-sizing: border-box;
-        }
-        .hud-v2-panel::-webkit-scrollbar { width: 6px; }
-        .hud-v2-panel::-webkit-scrollbar-track { background: transparent; }
-        .hud-v2-panel::-webkit-scrollbar-thumb { background: rgba(0, 188, 212, 0.25); border-radius: 3px; }
-        
-        /* SOLUÇÃO DE BLOCO DINÂMICO: Garante auto-organização natural baseada no conteúdo */
-        .hud-v2-header { 
-            display: block !important;
-            width: 100% !important;
-            height: auto !important; /* Força o cálculo dinâmico da altura bloqueando restrições externas */
-            max-height: none !important;
-            position: relative !important;
-            margin: 0 0 25px 0 !important; 
-            border-bottom: 2px solid var(--primary-color) !important; 
-            padding: 0 0 22px 0 !important; /* Espaço confortável mestre até a linha divisória */
-            box-sizing: border-box !important;
-            flex-shrink: 0 !important;
-        }
-        
-        /* UNIFICAÇÃO TIPOGRÁFICA DE ELITE (Mesmo padrão das telas principais e h2) */
-        .hud-v2-title { 
-            font-family: var(--font-headings, 'Bebas Neue', sans-serif) !important; 
-            font-size: 2.5rem !important; 
-            font-weight: 800 !important;
-            color: #ffffff !important; 
-            margin: 0 0 8px 0 !important; /* Margem inferior controlada para o respiro perfeito */
-            line-height: 1.2 !important; /* Respiro vertical perfeito para as acentuações nativas */
-            text-transform: uppercase !important; 
-            letter-spacing: 1px !important;
-            display: block !important;
-            width: 100% !important;
-            height: auto !important; /* Evita aprisionamento de caixas de texto multilinha */
-            white-space: normal !important;
-            word-wrap: break-word !important;
-            overflow-wrap: break-word !important;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5) !important;
-        }
-        
-        /* INDICADOR SECUNDÁRIO SUBORDINADO (Reserva) */
-        .hud-v2-loc { 
-            font-family: 'Montserrat', sans-serif !important;
-            font-size: 0.85rem !important; 
-            font-weight: 600 !important; 
-            color: #888888 !important; 
-            text-transform: uppercase !important; 
-            letter-spacing: 1.5px !important; 
-            display: flex !important; 
-            align-items: center !important; 
-            gap: 6px !important;
-            margin: 0 !important;
-            padding: 0 !important;
-        }
-        .hud-v2-loc i {
-            color: var(--primary-color) !important;
-            font-size: 0.9rem !important;
-        }
-
-        .hud-v2-grid { display: flex; flex-direction: column; gap: 12px; }
-        .hud-v2-section-title { font-family: var(--font-headings, sans-serif); font-size: 1.1rem; color: #555; letter-spacing: 1.5px; text-transform: uppercase; margin: 15px 0 2px 0; border-bottom: 1px solid rgba(255,255,255,0.03); padding-bottom: 4px;}
-        
-        .hud-v2-card {
-            background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.04);
-            border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; gap: 14px;
-            backdrop-filter: blur(5px); transition: all 0.25s ease;
-        }
-        .hud-v2-card:hover { border-color: rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.02); }
-        .hud-v2-card.highlight {
-            border-left: 4px solid var(--primary-color); background: rgba(0, 188, 212, 0.02);
-        }
-        .hud-v2-card.highlight.drink-theme { border-left-color: #00e5ff; }
-        .hud-v2-card.highlight.eat-theme { border-left-color: #81c784; }
-
-        .h2-c-icon { width: 38px; height: 38px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; color: #777; flex-shrink: 0; }
-        .h2-c-data { display: flex; flex-direction: column; }
-        .h2-c-label { font-size: 0.65rem; color: #555; text-transform: uppercase; font-weight: 700; letter-spacing: 0.8px; }
-        .h2-c-val { font-family: var(--font-headings, sans-serif); font-size: 1.45rem; color: #eee; line-height: 1.2; margin-top: 2px; letter-spacing: 0.5px; }
-        .h2-c-val small { font-size: 0.85rem; color: #666; margin-left: 4px; font-weight: normal; }
-        
-        @media (max-width: 900px) {
-            .hud-v2-wrapper { grid-template-columns: 1fr; height: 90vh; }
-            .hud-v2-map-canvas { height: 42vh; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.05); padding: 15px; }
-            .hud-v2-panel { height: 48vh; padding: 20px 15px; }
-            .hud-v2-close-floating { top: 15px; left: 15px; padding: 7px 14px; font-size: 0.9rem; }
-        }
+        .dz-overlay{position:fixed;inset:0;background:rgba(3,4,6,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;animation:dzin .18s ease-out}
+        @keyframes dzin{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+        .dz-wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;width:min(1400px,97vw);height:min(90vh,860px);min-height:520px;background:#0d0f13;border:1px solid rgba(0,188,212,.28);border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.9)}
+        .dz-map{position:relative;background:radial-gradient(ellipse at center,#10151b 0%,#050608 75%);min-width:0;border-right:1px solid rgba(255,255,255,.06)}
+        .dz-vp{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+        .dz-vp.drag{cursor:grabbing}
+        .dz-pan{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+        .dz-pan img{display:block;width:100%;height:100%;border-radius:10px;box-shadow:0 0 50px rgba(0,0,0,.85);pointer-events:none;-webkit-user-drag:none;opacity:0;transition:opacity .25s}
+        .dz-pan img.ok{opacity:1}
+        .dz-close{position:absolute;top:16px;left:16px;z-index:5;display:flex;align-items:center;gap:8px;background:rgba(14,16,21,.88);border:1px solid rgba(0,188,212,.4);color:#fff;padding:9px 18px;border-radius:30px;font:700 .8rem Montserrat,sans-serif;letter-spacing:1px;cursor:pointer;transition:.2s}
+        .dz-close:hover{background:#c62828;border-color:#ff5252}
+        .dz-tag{position:absolute;top:16px;right:16px;z-index:5;max-width:55%;background:rgba(14,16,21,.8);border:1px solid rgba(255,255,255,.08);color:#9fb3bd;padding:8px 14px;border-radius:30px;font:600 .72rem Montserrat,sans-serif;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .dz-tools{position:absolute;right:16px;bottom:16px;z-index:5;display:flex;align-items:center;gap:6px;background:rgba(14,16,21,.88);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:6px}
+        .dz-tools button,.dz-tools a{all:unset;box-sizing:border-box;width:36px;height:36px;display:grid;place-items:center;border-radius:9px;color:#cfe9ee;cursor:pointer;font-size:.95rem}
+        .dz-tools button:hover,.dz-tools a:hover{background:rgba(0,188,212,.2);color:#fff}
+        .dz-zoom{min-width:48px;text-align:center;font:700 .78rem Montserrat,sans-serif;color:#9fb3bd}
+        .dz-hint{position:absolute;left:16px;bottom:22px;max-width:calc(100% - 250px);overflow:hidden;text-overflow:ellipsis;z-index:4;background:rgba(14,16,21,.8);border:1px solid rgba(255,255,255,.07);color:#9fb3bd;padding:7px 14px;border-radius:20px;font:600 .72rem Montserrat,sans-serif;transition:opacity .5s;pointer-events:none;white-space:nowrap}
+        .dz-hint.off{opacity:0}
+        .dz-state{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#9fb3bd;font:600 .9rem Montserrat,sans-serif;text-align:center;padding:30px}
+        .dz-state i{font-size:2rem;color:#00bcd4}
+        .dz-note{position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:4;background:rgba(255,152,0,.12);border:1px solid rgba(255,152,0,.4);color:#ffcc80;padding:6px 14px;border-radius:20px;font:600 .72rem Montserrat,sans-serif;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+        .dz-panel{display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:24px 22px 18px;background:linear-gradient(180deg,#14171c 0%,#0b0c0f 100%)}
+        .dz-panel>*{flex-shrink:0}
+        .dz-panel::-webkit-scrollbar{width:6px}.dz-panel::-webkit-scrollbar-thumb{background:rgba(0,188,212,.25);border-radius:3px}
+        .dz-head{height:auto;margin:0;background:none;position:static;display:flex;gap:14px;align-items:center;padding-bottom:16px;border-bottom:2px solid var(--primary-color,#00bcd4)}
+        .dz-thumb{width:64px;height:64px;flex:none;border-radius:12px;background:#0a0c10 center/cover no-repeat;border:1px solid rgba(255,255,255,.08)}
+        .dz-title{font-family:var(--font-headings,'Bebas Neue',sans-serif);font-size:2.1rem;line-height:1.05;color:#fff;text-transform:uppercase;letter-spacing:1px;margin:0;overflow-wrap:anywhere}
+        .dz-loc{margin-top:5px;font:600 .74rem Montserrat,sans-serif;color:#8a96a0;text-transform:uppercase;letter-spacing:1.2px;display:flex;gap:6px;align-items:center}
+        .dz-loc i{color:var(--primary-color,#00bcd4)}
+        .dz-sec{font-family:var(--font-headings,sans-serif);font-size:1rem;letter-spacing:1.6px;text-transform:uppercase;color:#6d7882;margin:20px 0 9px;display:flex;align-items:center;gap:10px}
+        .dz-sec::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.06)}
+        .dz-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+        .dz-mini div{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);border-radius:10px;padding:9px 6px;text-align:center}
+        .dz-mini b{display:block;font-family:var(--font-headings,sans-serif);font-size:1.35rem;color:#fff;line-height:1.1}
+        .dz-mini span{font:600 .58rem Montserrat,sans-serif;color:#7b8691;text-transform:uppercase;letter-spacing:.7px}
+        .dz-bar{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:2px;background:#0a0c10}
+        .dz-seg{min-width:2px}
+        .dz-ticks{position:relative;height:16px;margin-top:5px;font:600 .6rem Montserrat,sans-serif;color:#6d7882}
+        .dz-ticks span{position:absolute;transform:translateX(-50%)}.dz-ticks span:first-child{transform:none}.dz-ticks span:last-child{transform:translateX(-100%)}
+        .dz-legend{display:flex;gap:14px;margin:6px 0 10px;font:600 .68rem Montserrat,sans-serif;color:#8a96a0}
+        .dz-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+        .dz-row{display:flex;align-items:center;gap:11px;padding:10px 13px;margin-top:7px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-left:3px solid var(--c);border-radius:10px}
+        .dz-row.main{background:color-mix(in srgb,var(--c) 10%,transparent)}
+        .dz-row i{color:var(--c);width:18px;text-align:center}
+        .dz-row-l{flex:1;font:600 .78rem Montserrat,sans-serif;color:#b7c1c9}.dz-row-l em{font-style:normal;color:var(--c);font-size:.62rem;letter-spacing:.8px;text-transform:uppercase;margin-left:6px}
+        .dz-row b{font-family:var(--font-headings,sans-serif);font-size:1.3rem;color:#fff;letter-spacing:.5px;font-weight:400}
+        .dz-empty{color:#7b8691;font:600 .8rem Montserrat,sans-serif;padding:8px 2px}
+        .dz-tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+        .dz-tile{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:11px;padding:11px 13px}
+        .dz-tile span{display:flex;gap:7px;align-items:center;font:700 .6rem Montserrat,sans-serif;color:#7b8691;text-transform:uppercase;letter-spacing:.8px}
+        .dz-tile b{display:block;margin-top:4px;font-family:var(--font-headings,sans-serif);font-size:1.5rem;color:#fff;font-weight:400;line-height:1.1}
+        .dz-tile small{font:600 .62rem Montserrat,sans-serif;color:#7b8691;margin-left:5px;letter-spacing:.5px}
+        .dz-pop-top{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+        .dz-pop-top b{font-family:var(--font-headings,sans-serif);font-size:1.9rem;color:#fff;font-weight:400}
+        .dz-pop-top span{font:600 .72rem Montserrat,sans-serif;color:#7b8691}
+        .dz-sx{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#0a0c10}
+        .dz-sx div:first-child{background:#42a5f5}.dz-sx div:last-child{background:#ec407a}
+        .dz-sxl{display:flex;justify-content:space-between;margin-top:6px;font:700 .7rem Montserrat,sans-serif}
+        .dz-chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+        .dz-chip{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:5px 12px;font:600 .7rem Montserrat,sans-serif;color:#b7c1c9}
+        .dz-chip b{color:#fff;margin-left:4px}
+        @media(max-width:900px){.dz-wrap{grid-template-columns:1fr;grid-template-rows:46% 1fr;height:94vh}.dz-map{border-right:0;border-bottom:1px solid rgba(255,255,255,.06)}.dz-tag,.dz-hint{display:none}.dz-title{font-size:1.7rem}}
     `;
     document.head.appendChild(style);
 
-    // 5. RENDERIZAÇÃO COERENTE DO MODAL
-    const modalElement = document.createElement('div');
-    modalElement.className = 'hud-v2-overlay';
-    modalElement.innerHTML = `
-        <div class="hud-v2-wrapper">
-            <div class="hud-v2-map-canvas">
-                <button class="hud-v2-close-floating" id="btn-close-hud-v2">
-                    <i class="fas fa-times"></i> FECHAR
-                </button>
-                <img src="${mapImgSrc}" alt="Dossiê de Hotspots" onerror="this.onerror=null; this.src='${fallbackMapImgSrc}';">
-            </div>
-            <div class="hud-v2-panel">
-                <header class="hud-v2-header">
-                    <h2 class="hud-v2-title">${animalName.replace(/-/g, ' ')}</h2>
-                    <div class="hud-v2-loc"><i class="fas fa-map-marker-alt"></i> ${reserveName}</div>
-                </header>
-                <div class="hud-v2-grid">
-                    <div class="hud-v2-section-title">Horários de Bedida ou Comida</div>
-                    ${scheduleCardsHtml}
-                    
-                    <div class="hud-v2-section-title">Parâmetros Biométricos</div>
-                    <div class="hud-v2-card">
-                        <div class="h2-c-icon" style="color:#e0e0e0;"><i class="fas fa-shield-alt"></i></div>
-                        <div class="h2-c-data">
-                            <span class="h2-c-label">Classe Animal</span>
-                            <span class="h2-c-val">${hotspotInfo?.animalClass || 'Não listada'}</span>
-                        </div>
-                    </div>
-                    <div class="hud-v2-card">
-                        <div class="h2-c-icon" style="color:#e0e0e0;"><i class="fas fa-weight-hanging"></i></div>
-                        <div class="h2-c-data">
-                            <span class="h2-c-label">Estimativa de Peso Máximo</span>
-                            <span class="h2-c-val">${hotspotInfo?.maxWeightEstimate || '??'} <small>KG</small></span>
-                        </div>
-                    </div>
-                    <div class="hud-v2-card">
-                        <div class="h2-c-icon" style="color:#ffd700; background:rgba(255,215,0,0.03);"><i class="fas fa-trophy"></i></div>
-                        <div class="h2-c-data">
-                            <span class="h2-c-label">Trofél Máximo Estimado</span>
-                            <span class="h2-c-val">${hotspotInfo?.maxScore || '0.00'} <small style="color:rgba(255,215,0,0.5);">RATING</small></span>
-                        </div>
-                    </div>
-                    <div class="hud-v2-card">
-                        <div class="h2-c-icon" style="color:#42a5f5;"><i class="fas fa-users"></i></div>
-                        <div class="h2-c-data">
-                            <span class="h2-c-label">População Estimada na Reserva</span>
-                            <span class="h2-c-val">${totalPop} <small>M:${pop.machos || 0} | F:${pop.femeas || 0}</small></span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    const tile = (icon, label, value, small, color) => `<div class="dz-tile"><span><i class="fas ${icon}" style="color:${color || '#9fb3bd'}"></i>${label}</span><b>${value}${small ? `<small>${small}</small>` : ''}</b></div>`;
+    const modal = document.createElement('div');
+    modal.className = 'dz-overlay'; modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', `Mapa de hotspots: ${animalName}`);
+    modal.innerHTML = `
+      <div class="dz-wrap">
+        <div class="dz-map">
+          <div class="dz-vp"><div class="dz-pan"><img alt="Mapa de hotspots de ${esc(animalName)}" draggable="false"></div></div>
+          <div class="dz-state" id="dz-load"><i class="fas fa-circle-notch fa-spin"></i>Carregando o mapa…</div>
+          <button class="dz-close" id="dz-close" type="button"><i class="fas fa-times"></i> FECHAR</button>
+          <div class="dz-tag"><i class="fas fa-crosshairs"></i> Mapa de hotspots · ${esc(String(animalName).replace(/-/g, ' '))}</div>
+          <div class="dz-hint" id="dz-hint">Role para ampliar · arraste para mover · duplo clique aproxima</div>
+          <div class="dz-tools">
+            <button id="dz-out" type="button" title="Diminuir (−)"><i class="fas fa-minus"></i></button>
+            <span class="dz-zoom" id="dz-zoom">100%</span>
+            <button id="dz-in" type="button" title="Ampliar (+)"><i class="fas fa-plus"></i></button>
+            <button id="dz-fit" type="button" title="Ajustar à tela (0)"><i class="fas fa-expand"></i></button>
+            <a id="dz-open" href="#" target="_blank" rel="noopener" title="Abrir a imagem em outra aba"><i class="fas fa-arrow-up-right-from-square"></i></a>
+          </div>
         </div>
-    `;
+        <aside class="dz-panel">
+          <div class="dz-head">
+            <div class="dz-thumb" style="background-image:url('${esc(thumbSrc)}')"></div>
+            <div><div class="dz-title" role="heading" aria-level="2">${esc(String(animalName).replace(/-/g, ' '))}</div><div class="dz-loc"><i class="fas fa-map-marker-alt"></i> ${esc(reserveName)}</div></div>
+          </div>
+          ${grindHtml}
+          <div class="dz-sec">Ciclo do dia (24 h)</div>
+          ${timed.length ? `<div class="dz-bar">${bar}</div><div class="dz-ticks">${ticks}</div>
+          <div class="dz-legend"><span><i style="background:#00e5ff"></i>Bebida</span><span><i style="background:#81c784"></i>Alimentação</span><span><i style="background:#6b7782;opacity:.5"></i>Descanso</span></div>` : ''}
+          ${windowsHtml}
+          <div class="dz-sec">Ficha do animal</div>
+          <div class="dz-tiles">
+            ${tile('fa-shield-alt', 'Classe', esc(info.animalClass || '?'), '', '#e0e0e0')}
+            ${tile('fa-weight-hanging', 'Peso máximo', esc(wt || '??'), 'KG', '#e0e0e0')}
+            ${tile('fa-trophy', 'Troféu máximo', esc(info.maxScore || '0.00'), 'RATING', '#ffd700')}
+            ${tile('fa-signal', 'Nível', esc(levelNum || '?'), esc(levelTxt), '#ff9800')}
+          </div>
+          <div class="dz-sec">População na reserva</div>
+          <div class="dz-pop-top"><b>${totalPop.toLocaleString('pt-BR')}</b><span>animais estimados</span></div>
+          <div class="dz-sx" title="Machos e fêmeas"><div style="width:${pctM}%"></div><div style="width:${totalPop ? 100 - pctM : 0}%"></div></div>
+          <div class="dz-sxl"><span style="color:#42a5f5"><i class="fas fa-mars"></i> Machos ${machos} (${pctM}%)</span><span style="color:#ec407a">Fêmeas ${femeas} (${totalPop ? 100 - pctM : 0}%) <i class="fas fa-venus"></i></span></div>
+          ${pop.zonasGrupo || pop.solos ? `<div class="dz-chips"><span class="dz-chip">Grupos<b>${+pop.zonasGrupo || 0}</b></span><span class="dz-chip">Solos<b>${+pop.solos || 0}</b></span></div>` : ''}
+        </aside>
+      </div>`;
 
-    const destroyModal = () => {
-        document.body.removeChild(modalElement);
+    // ---------------- mapa: zoom e arrastar
+    const vp = modal.querySelector('.dz-vp'), pan = modal.querySelector('.dz-pan'), img = pan.querySelector('img');
+    const $ = (id) => modal.querySelector('#' + id);
+    let nw = 0, nh = 0, bw = 0, bh = 0, s = 1, x = 0, y = 0, usedFallback = false, failed = false;
+    const MAX = 8;
+    const box = () => vp.getBoundingClientRect();
+    const clampXY = () => { const r = box(), W = bw * s, H = bh * s; x = W <= r.width ? (r.width - W) / 2 : Math.min(0, Math.max(r.width - W, x)); y = H <= r.height ? (r.height - H) / 2 : Math.min(0, Math.max(r.height - H, y)); };
+    const apply = () => { if (!bw) return; clampXY(); pan.style.transform = `translate(${x}px,${y}px) scale(${s})`; $('dz-zoom').textContent = Math.round(s * 100) + '%'; };
+    const fit = () => { if (!nw) return; const r = box(), pad = 22; const f = Math.min((r.width - pad * 2) / nw, (r.height - pad * 2) / nh); bw = Math.max(50, nw * f); bh = Math.max(50, nh * f); pan.style.width = bw + 'px'; pan.style.height = bh + 'px'; s = 1; apply(); };
+    const zoomAt = (px, py, ns) => { ns = Math.min(MAX, Math.max(1, ns)); const k = ns / s; x = px - (px - x) * k; y = py - (py - y) * k; s = ns; apply(); hint(); };
+    const zoomCenter = (f) => { const r = box(); zoomAt(r.width / 2, r.height / 2, s * f); };
+    const hint = () => $('dz-hint').classList.add('off');
+    img.onload = () => { nw = img.naturalWidth; nh = img.naturalHeight; $('dz-load').style.display = 'none'; img.classList.add('ok'); fit(); setTimeout(hint, 5000); };
+    img.onerror = () => {
+        if (!usedFallback) { usedFallback = true; img.src = fallbackSrc; $('dz-open').href = fallbackSrc; const n = document.createElement('div'); n.className = 'dz-note'; n.textContent = 'Ainda não há mapa específico deste animal: mostrando o mapa geral da reserva'; $('dz-load').after(n); return; }
+        failed = true; modal.querySelector('.dz-note')?.remove(); $('dz-hint').style.display = 'none'; modal.querySelector('.dz-tools').style.display = 'none';
+        const st = $('dz-load'); st.style.display = 'flex'; st.innerHTML = '<i class="fas fa-map-location-dot"></i>Mapa ainda não disponível para este animal.<br><small style="font-weight:500">As informações ao lado continuam valendo.</small>';
     };
+    img.src = mapSrc; $('dz-open').href = mapSrc;
+    vp.addEventListener('wheel', (e) => { e.preventDefault(); const r = box(); zoomAt(e.clientX - r.left, e.clientY - r.top, s * (e.deltaY < 0 ? 1.18 : 1 / 1.18)); }, { passive: false });
+    const ptr = new Map(); let last = null, pinch = 0;
+    vp.addEventListener('pointerdown', (e) => { vp.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = { x: e.clientX, y: e.clientY }; vp.classList.add('drag'); if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } });
+    vp.addEventListener('pointermove', (e) => {
+        if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (ptr.size === 2) { const [a, b] = [...ptr.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) { const r = box(); zoomAt((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, s * d / pinch); } pinch = d; return; }
+        if (last && s > 1) { x += e.clientX - last.x; y += e.clientY - last.y; apply(); hint(); }
+        last = { x: e.clientX, y: e.clientY };
+    });
+    const up = (e) => { ptr.delete(e.pointerId); pinch = 0; last = ptr.size ? { ...[...ptr.values()][0] } : null; if (!ptr.size) vp.classList.remove('drag'); };
+    vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+    vp.addEventListener('dblclick', (e) => { const r = box(); if (s > 1.05) { s = 1; apply(); } else zoomAt(e.clientX - r.left, e.clientY - r.top, 2.6); });
+    $('dz-in').onclick = () => zoomCenter(1.4); $('dz-out').onclick = () => zoomCenter(1 / 1.4); $('dz-fit').onclick = () => fit();
 
-    modalElement.querySelector('#btn-close-hud-v2').onclick = destroyModal;
-    modalElement.onclick = (e) => {
-        if (e.target === modalElement) destroyModal();
+    // ---------------- fechar (botão, clique fora, Esc) e teclas
+    const prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    const onKey = (e) => {
+        if (e.key === 'Escape') { close(); return; }
+        if (e.key === '+' || e.key === '=') zoomCenter(1.3); else if (e.key === '-' || e.key === '_') zoomCenter(1 / 1.3); else if (e.key === '0') fit();
     };
-
-    document.body.appendChild(modalElement);
+    const onResize = () => fit();
+    function close() { window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); document.body.style.overflow = prevOverflow; modal.remove(); }
+    window.addEventListener('keydown', onKey); window.addEventListener('resize', onResize);
+    $('dz-close').onclick = close;
+    modal.addEventListener('pointerdown', (e) => { if (e.target === modal) modal.dataset.out = '1'; else delete modal.dataset.out; });
+    modal.addEventListener('click', (e) => { if (e.target === modal && modal.dataset.out) close(); });
+    document.body.appendChild(modal);
+    $('dz-close').focus({ preventScroll: true });
 }
+
 export function renderTacticalMapDedicatedView(sessionId) {
     const session = savedData.grindSessions.find(s => s.id === sessionId);
     if (!session) return renderGrindCounterView(sessionId);
