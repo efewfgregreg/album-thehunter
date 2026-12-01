@@ -312,7 +312,7 @@ function injectGrindHeaderStyles() {
     const st = document.createElement('style'); st.id = 'ga-header-styles';
     st.textContent = `
         .page-header.ga-header{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important;height:auto!important;min-height:66px;padding:10px 20px!important;margin:0 0 16px!important;
-            border-bottom:1px solid rgba(0,188,212,.35)!important;background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.35))!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);position:sticky!important;top:0;z-index:60}
+            border-bottom:1px solid rgba(0,188,212,.35)!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;position:relative!important}
         .page-header.ga-header h2{grid-column:2!important;grid-row:1!important;justify-self:center!important;display:flex!important;flex-direction:column;align-items:center;gap:4px;margin:0!important;text-align:center;line-height:1!important;font-size:1.55rem!important;letter-spacing:2px}
         .ga-header .ga-title{text-transform:uppercase}
         .ga-header .ga-sub{font:600 .68rem Montserrat,sans-serif;letter-spacing:1.4px;color:#8fa3ad;text-transform:uppercase;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
