@@ -116,6 +116,7 @@ export function renderGrindHubView(container) {
 
     const mainContent = container.closest('.main-content');
     if (mainContent) {
+        clearGrindHeader(mainContent);
         const headerTitle = mainContent.querySelector('.page-header h2');
         const backButton = mainContent.querySelector('.page-header .back-button');
         if (headerTitle) headerTitle.textContent = 'MEUS GRINDS';
@@ -211,6 +212,7 @@ export function renderGrindHubView(container) {
 
 function renderNewGrindAnimalSelection(container) {
     const mainContent = container.closest('.main-content');
+    clearGrindHeader(mainContent);
     const header = mainContent.querySelector('.page-header h2');
     const backButton = mainContent.querySelector('.page-header .back-button');
 
@@ -275,6 +277,7 @@ function renderNewGrindAnimalSelection(container) {
 
 async function renderReserveSelectionForGrind(container, animalSlug) {
     const mainContent = container.closest('.main-content');
+    clearGrindHeader(mainContent);
     const header = mainContent.querySelector('.page-header h2');
     const animalName = items.find(item => slugify(item) === animalSlug);
 
@@ -300,6 +303,42 @@ async function renderReserveSelectionForGrind(container, animalSlug) {
         });
         grid.appendChild(card);
     });
+}
+
+// ------------------------------------------------------------------ cabeçalho do Grind Ativo
+// [← MEUS GRINDS]      GRIND ATIVO      (animal · reserva embaixo do título). O botão voltar era criado vazio e por isso não aparecia.
+function injectGrindHeaderStyles() {
+    if (document.getElementById('ga-header-styles')) return;
+    const st = document.createElement('style'); st.id = 'ga-header-styles';
+    st.textContent = `
+        .page-header.ga-header{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important;height:auto!important;min-height:66px;padding:10px 20px!important;margin:0 0 16px!important;
+            border-bottom:1px solid rgba(0,188,212,.35)!important;background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.35))!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);position:sticky!important;top:0;z-index:60}
+        .page-header.ga-header h2{grid-column:2!important;grid-row:1!important;justify-self:center!important;display:flex!important;flex-direction:column;align-items:center;gap:4px;margin:0!important;text-align:center;line-height:1!important;font-size:1.55rem!important;letter-spacing:2px}
+        .ga-header .ga-title{text-transform:uppercase}
+        .ga-header .ga-sub{font:600 .68rem Montserrat,sans-serif;letter-spacing:1.4px;color:#8fa3ad;text-transform:uppercase;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .page-header.ga-header .back-button{grid-column:1!important;grid-row:1!important;justify-self:start!important;align-self:center!important;position:static!important;display:inline-flex!important;align-items:center;gap:9px;
+            padding:9px 16px!important;border-radius:22px!important;background:rgba(0,188,212,.12)!important;border:1px solid rgba(0,188,212,.5)!important;color:#7fe9f8!important;box-shadow:none!important;
+            font:700 .78rem Montserrat,sans-serif!important;letter-spacing:1px;text-transform:uppercase;cursor:pointer;white-space:nowrap;transform:none!important}
+        .page-header.ga-header .back-button:hover{background:var(--primary-color,#00bcd4)!important;color:#001417!important;border-color:var(--primary-color,#00bcd4)!important}
+        .page-header.ga-header .back-button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+        @media(max-width:560px){.page-header.ga-header{padding:8px 12px!important}.ga-header .back-button span{display:none}.page-header.ga-header .back-button{padding:11px 14px!important}.ga-header .ga-sub{max-width:52vw}.page-header.ga-header h2{font-size:1.25rem!important}}
+    `;
+    document.head.appendChild(st);
+}
+function setGrindHeader(mainContent, { title, sub, back, backTitle, onBack }) {
+    const ph = mainContent && mainContent.querySelector('.page-header'); if (!ph) return;
+    injectGrindHeaderStyles();
+    const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    ph.classList.add('ga-header');
+    const h2 = ph.querySelector('h2'); if (h2) h2.innerHTML = `<span class="ga-title">${esc(title)}</span>${sub ? `<span class="ga-sub">${esc(sub)}</span>` : ''}`;
+    const btn = ph.querySelector('.back-button');
+    if (btn) { btn.innerHTML = `<i class="fas fa-arrow-left"></i><span>${esc(back)}</span>`; btn.title = backTitle || back; btn.setAttribute('aria-label', backTitle || back); btn.onclick = onBack; }
+}
+/** As outras telas do grind usam o mesmo cabeçalho do jeito antigo: tira o visual novo ao sair do Grind Ativo. */
+function clearGrindHeader(mainContent) {
+    const ph = mainContent && mainContent.querySelector('.page-header'); if (!ph || !ph.classList.contains('ga-header')) return;
+    ph.classList.remove('ga-header');
+    const h2 = ph.querySelector('h2'); if (h2) h2.textContent = h2.textContent;
 }
 
 export async function renderGrindCounterView(sessionId) {
@@ -344,8 +383,7 @@ export async function renderGrindCounterView(sessionId) {
     
     const mainContent = document.querySelector('.main-content');
     const container = mainContent.querySelector('.content-container');
-    mainContent.querySelector('.page-header h2').textContent = `Grind Ativo`;
-    mainContent.querySelector('.page-header .back-button').onclick = () => renderMainView('grind');
+    setGrindHeader(mainContent, { title: 'Grind ativo', sub: `${animalName} · ${reserveName}`, back: 'Meus grinds', backTitle: 'Voltar para Meus Grinds', onBack: () => renderMainView('grind') });
 
     container.innerHTML = '';
     const totalKills = session.counts.total || 0;
@@ -732,6 +770,7 @@ export function renderTacticalMapDedicatedView(sessionId) {
     if (!session) return renderGrindCounterView(sessionId);
 
     const mainContent = document.querySelector('.main-content');
+    clearGrindHeader(mainContent);
     const container = mainContent.querySelector('.content-container');
     
     // Header
