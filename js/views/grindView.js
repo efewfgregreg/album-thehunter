@@ -358,6 +358,9 @@ function injectGvStyles(){
     .grind-v3-card .gv-menu[hidden]{display:none!important}
     .grind-v3-card .gv-menu button{width:100%;text-align:left;background:transparent;border:none;color:#ff6b6b;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600}
     .grind-v3-card .gv-menu button:hover{background:rgba(255,82,82,.12)}
+    .grind-v3-card .gv-menu button.gv-mn-neutral{color:#dfe7ec}
+    .grind-v3-card .gv-menu button.gv-mn-neutral:hover{background:rgba(0,188,212,.14)}
+    .grind-v3-card .gv-menu{min-width:220px}
     .grind-v3-card .gv-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 16px 0}
     .grind-v3-card .gv-stats span{display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.04);border-radius:10px;padding:8px 6px;text-align:center}
     .grind-v3-card .gv-stats em{font-style:normal;font-size:.6rem;text-transform:uppercase;letter-spacing:1px;color:#8b94a0}
@@ -375,6 +378,122 @@ function injectGvStyles(){
     @media(max-width:520px){.grind-v3-card .gv-stats{grid-template-columns:repeat(2,1fr)}.grind-v3-card .gv-actions{grid-template-columns:1fr}}
     `;
     document.head.appendChild(st);
+}
+
+// =================================================================
+// ===== PENDÊNCIAS (Great One / pelagem rara com variação a escolher depois) + ZERAR CONTADORES =====
+// =================================================================
+const pendList = () => { if (!Array.isArray(savedData.pendingPicks)) savedData.pendingPicks = []; return savedData.pendingPicks; };
+const pendChanged = () => { try { window.dispatchEvent(new Event('hc-pending-changed')); } catch (e) {} };
+export function listPending(sessionId) {
+    const l = Array.isArray(savedData.pendingPicks) ? savedData.pendingPicks : [];
+    return sessionId == null ? l.slice() : l.filter(p => String(p.sessionId) === String(sessionId));
+}
+export function addPending(p) {
+    const l = pendList();
+    if (p.entryId != null && l.some(x => x.kind === p.kind && x.entryId === p.entryId)) return;
+    l.push({ id: Date.now() * 100 + Math.floor(Math.random() * 100), at: Date.now(), ...p });
+    saveData(savedData); pendChanged();
+}
+function dropPending(id) {
+    const l = pendList(), i = l.findIndex(x => x.id === id);
+    if (i >= 0) l.splice(i, 1);
+    pendChanged();
+}
+export function dropPendingByEntry(entryId) {
+    const l = pendList(); let n = 0;
+    for (let i = l.length - 1; i >= 0; i--) if (l[i].entryId === entryId) { l.splice(i, 1); n++; }
+    if (n) { saveData(savedData); pendChanged(); }
+}
+const redrawIfCounter = (sessionId) => { if (document.getElementById('gv-menu')) renderGrindCounterView(sessionId); };
+
+function openRarePendingPicker(p, session, onDone) {
+    const sl = session.animalSlug, gk = p.sx === 'Macho' ? 'macho' : 'femea';
+    const animalName = items.find(i => String(i).toLowerCase().replace(/[^a-z0-9]/g, '') === String(sl).toLowerCase().replace(/[^a-z0-9]/g, '')) || String(sl).replace(/[-_]/g, ' ');
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:100000;display:flex;align-items:center;justify-content:center;padding:12px;';
+    const card = document.createElement('div');
+    card.style.cssText = 'width:min(760px,100%);max-height:90vh;overflow:auto;background:#161b20;border:1px solid rgba(0,188,212,.4);border-radius:16px;padding:18px;color:#fff;';
+    card.innerHTML = `<h3 style="margin:0 0 4px;color:var(--primary-color);letter-spacing:1px;">QUAL VARIAÇÃO? — ${String(animalName).toUpperCase()} (${p.list === 'super_raros' ? 'SUPER RARO' : 'RARO'})</h3>
+        <p style="margin:0 0 12px;color:#9fb3bd;font-size:.8rem;">Escolha o card igual ao animal que você abateu (${p.sx}).</p>
+        <div class="fur-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;"></div>
+        <div style="text-align:right;margin-top:14px;"><button class="btn-action" id="pp-later" style="cursor:pointer;">DECIDIR DEPOIS</button></div>`;
+    wrap.appendChild(card); document.body.appendChild(wrap);
+    card.querySelector('#pp-later').onclick = () => wrap.remove();
+    const grid = card.querySelector('.fur-grid');
+    (p.cands || []).forEach((name) => {
+        const fs = slugify(name);
+        const b = document.createElement('div');
+        b.className = 'fur-card incomplete'; b.style.cursor = 'pointer';
+        b.innerHTML = createSafeImgTag(`animais/pelagens/${sl}_${fs}_${gk}.png`, `animais/pelagens/${sl}_${fs}.png`, `animais/${sl}.png`, name) + `<div class="fur-name" style="font-weight:700;text-align:center;margin-top:6px;text-transform:uppercase;font-size:.8rem;">${p.sx} ${name}</div>`;
+        b.onclick = () => {
+            const furName = `${p.sx} ${name}`;
+            const e = (session.counts[p.list] || []).find(x => x.id === p.entryId);
+            if (e) e.furName = furName;
+            const bag = p.list === 'rares' ? 'pelagens' : 'super_raros';
+            if (!savedData[bag]) savedData[bag] = {};
+            if (!savedData[bag][sl]) savedData[bag][sl] = {};
+            savedData[bag][sl][furName] = true;
+            dropPending(p.id); saveData(savedData);
+            wrap.remove(); showToast(`Marcado: ${furName}`);
+            window.dispatchEvent(new CustomEvent('hc-session-changed', { detail: { id: session.id } }));
+            redrawIfCounter(session.id);
+            if (onDone) onDone();
+        };
+        grid.appendChild(b);
+    });
+}
+export function resolvePending(id, onDone) {
+    const p = pendList().find(x => x.id === id); if (!p) { if (onDone) onDone(); return; }
+    const s = (savedData.grindSessions || []).find(x => String(x.id) === String(p.sessionId));
+    if (!s) { dropPending(id); saveData(savedData); if (onDone) onDone(); return; }      // o grind foi excluído
+    if (p.kind === 'great') openGrindDetailModal(s.id, 'great_ones', 0, { pendingId: id, onDone });
+    else openRarePendingPicker(p, s, onDone);
+}
+// abre uma pendência atrás da outra; para quando a pessoa fecha uma janela sem escolher
+export function resolveNextPending(sessionId) {
+    const p = listPending(sessionId)[0]; if (!p) return;
+    resolvePending(p.id, () => setTimeout(() => resolveNextPending(sessionId), 250));
+}
+export function resetSessionCounters(sessionId) {
+    const s = (savedData.grindSessions || []).find(x => x.id === sessionId); if (!s) return;
+    const c = s.counts, arr = (k) => Array.isArray(c[k]) ? c[k] : [];
+    s.lastReset = { at: Date.now(), total: c.total || 0, diamonds: arr('diamonds'), trolls: arr('trolls'), rares: arr('rares'), super_raros: arr('super_raros') };
+    s.resets = [...(s.resets || []), { at: s.lastReset.at, total: s.lastReset.total, diamonds: s.lastReset.diamonds.length, trolls: s.lastReset.trolls.length, rares: s.lastReset.rares.length, super_raros: s.lastReset.super_raros.length }].slice(-30);
+    c.total = 0; c.diamonds = []; c.trolls = []; c.rares = []; c.super_raros = [];      // Great One e as marcações do álbum ficam
+    if (s.auto) s.auto.startedAt = Date.now();
+    saveData(savedData);
+    window.dispatchEvent(new CustomEvent('hc-session-changed', { detail: { id: s.id } }));
+}
+export function undoResetCounters(sessionId) {
+    const s = (savedData.grindSessions || []).find(x => x.id === sessionId); if (!s || !s.lastReset) return false;
+    const r = s.lastReset, c = s.counts, arr = (k) => Array.isArray(c[k]) ? c[k] : [];
+    c.total = (r.total || 0) + (c.total || 0);
+    ['diamonds', 'trolls', 'rares', 'super_raros'].forEach(k => { c[k] = [...(r[k] || []), ...arr(k)]; });
+    s.lastReset = null; saveData(savedData);
+    window.dispatchEvent(new CustomEvent('hc-session-changed', { detail: { id: s.id } }));
+    return true;
+}
+function drawPendingBanner(sessionId) {
+    const old = document.getElementById('gv-pending'); if (old) old.remove();
+    const host = document.querySelector('.grind-v3-card .gv-actions'); if (!host) return;
+    const list = listPending(sessionId); if (!list.length) return;
+    if (!document.getElementById('gv-pend-style')) {
+        const st = document.createElement('style'); st.id = 'gv-pend-style';
+        st.textContent = `.gv-pending{margin:0 15px 10px;padding:10px 12px;border-radius:12px;background:rgba(255,179,0,.10);border:1px solid rgba(255,179,0,.45);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+        .gv-pending .gp-tx{flex:1;min-width:180px;font-size:.82rem;color:#ffd47a;line-height:1.3}.gv-pending .gp-tx b{color:#fff}
+        .gv-pending .gp-btn{background:#ffb300;color:#241800;border:0;border-radius:8px;padding:9px 14px;font-weight:800;letter-spacing:.5px;cursor:pointer}`;
+        document.head.appendChild(st);
+    }
+    const g = list.filter(p => p.kind === 'great').length, r = list.length - g;
+    const parts = []; if (g) parts.push(`<b>${g}</b> Great One${g > 1 ? 's' : ''} sem pelagem`); if (r) parts.push(`<b>${r}</b> pelagem${r > 1 ? 's' : ''} rara${r > 1 ? 's' : ''} sem variação`);
+    const box = document.createElement('div'); box.id = 'gv-pending'; box.className = 'gv-pending';
+    box.innerHTML = `<i class="fas fa-bell" style="color:#ffb300"></i><div class="gp-tx">Falta escolher: ${parts.join(' · ')}.</div><button class="gp-btn">ESCOLHER AGORA</button>`;
+    box.querySelector('.gp-btn').onclick = () => resolveNextPending(sessionId);
+    host.parentNode.insertBefore(box, host);
+}
+if (typeof window !== 'undefined') {
+    window.hcPending = { list: listPending, add: addPending, drop: dropPending, dropByEntry: dropPendingByEntry, resolve: resolvePending, resolveNext: resolveNextPending };
 }
 
 export async function renderGrindCounterView(sessionId) {
@@ -455,6 +574,8 @@ export async function renderGrindCounterView(sessionId) {
                 <div class="gv-more">
                     <button class="gv-more-btn" id="btn-more" title="Mais opções" aria-label="Mais opções"><i class="fas fa-ellipsis-h"></i></button>
                     <div class="gv-menu" id="gv-menu" hidden>
+                        <button id="btn-reset-counters" class="gv-mn-neutral"><i class="fas fa-rotate-left"></i> Zerar contadores</button>
+                        ${session.lastReset ? '<button id="btn-undo-reset" class="gv-mn-neutral"><i class="fas fa-clock-rotate-left"></i> Desfazer última zeragem</button>' : ''}
                         <button id="btn-delete-grind"><i class="fas fa-trash"></i> Excluir grind</button>
                     </div>
                 </div>
@@ -600,6 +721,19 @@ export async function renderGrindCounterView(sessionId) {
         };
         const tm = setInterval(upd, 700);
         upd();
+    }
+    drawPendingBanner(sessionId);
+    {
+        const onPend = () => { if (!document.getElementById('gv-menu')) { window.removeEventListener('hc-pending-changed', onPend); return; } drawPendingBanner(sessionId); };
+        window.addEventListener('hc-pending-changed', onPend);
+        document.getElementById('btn-reset-counters').onclick = async () => {
+            document.getElementById('gv-menu').hidden = true;
+            const ok = await showCustomAlert('Zera abates, diamantes, trolls, raros, super raros e as médias deste grind. Great One, pendências e o que já está marcado no álbum continuam. Dá para desfazer depois.', 'Zerar contadores?', true);
+            if (!ok) return;
+            resetSessionCounters(sessionId); renderGrindCounterView(sessionId); showToast('Contadores zerados.');
+        };
+        const ub = document.getElementById('btn-undo-reset');
+        if (ub) ub.onclick = () => { if (undoResetCounters(sessionId)) { renderGrindCounterView(sessionId); showToast('Zeragem desfeita.'); } };
     }
     document.getElementById('btn-delete-grind').onclick = async () => { if(await showCustomAlert("Excluir?", "Confirmar", true)) { savedData.grindSessions.splice(savedData.grindSessions.findIndex(s=>s.id===sessionId), 1); saveData(savedData); renderMainView('grind'); }};
 }
@@ -1179,9 +1313,10 @@ export function renderTacticalMapDedicatedView(sessionId) {
     renderZoneManager(zoneManagerContainer, session, true, () => saveData(savedData), `mapas/${reserveFilename}_mapa.jpg`, handlePinSelection, handleTextSelection, handleShapeSelection);
 }
 // FIM DO ARQUIVO
-function openGrindDetailModal(sessionId, type, killCount) {
+function openGrindDetailModal(sessionId, type, killCount, opts = {}) {
     const session = savedData.grindSessions.find(s => s.id === sessionId);
     if (!session) return;
+    const saved = { v: false };
 
     const { animalSlug } = session;
     
@@ -1328,22 +1463,25 @@ function openGrindDetailModal(sessionId, type, killCount) {
                     if (!savedData.greats[animalSlug].trophies) savedData.greats[animalSlug].trophies = [];
 
                     // Cria o log preenchendo automaticamente as informações do Grind atual!
+                    // (pendência: usa o dia e os números do momento em que o Great foi pego)
+                    const pend = opts.pendingId ? pendList().find(x => x.id === opts.pendingId) : null;
+                    const nowStats = {
+                        kills: session.counts.total || 0,
+                        diamonds: session.counts.diamonds?.length || 0,
+                        trolls: session.counts.trolls?.length || 0,
+                        rares: session.counts.rares?.length || 0,
+                        super_raros: session.counts.super_raros?.length || 0
+                    };
                     const newTrophyEntry = {
                         id: Date.now(),
-                        date: new Date().toISOString(),
+                        date: pend ? new Date(pend.at).toISOString() : new Date().toISOString(),
                         furName: baseFurName,
                         variation: selectedVariation || null,
                         fromGrind: true,                              // veio do contador (aparece como "Do contador")
                         reserve: session.reserveKey || null,
                         startedAt: session.startDate || null,         // início do grind: o histórico mostra a duração
                         grindId: session.id,
-                        stats: {
-                            kills: session.counts.total || 0,
-                            diamonds: session.counts.diamonds?.length || 0,
-                            trolls: session.counts.trolls?.length || 0,
-                            rares: session.counts.rares?.length || 0,
-                            super_raros: session.counts.super_raros?.length || 0
-                        }
+                        stats: pend && pend.snapshot ? pend.snapshot : nowStats
                     };
                     savedData.greats[animalSlug].trophies.push(newTrophyEntry);
 
@@ -1369,13 +1507,21 @@ function openGrindDetailModal(sessionId, type, killCount) {
                     }
 
                     // Incrementa o contador local do grind ativo
-                    session.counts.great_ones.push({ id: Date.now(), furName: baseFurName, variation: selectedVariation || null });
-                    session.counts.total++;
+                    const pendEntry = pend ? session.counts.great_ones.find(e => e.id === pend.entryId) : null;
+                    if (pendEntry) { pendEntry.furName = baseFurName; pendEntry.variation = selectedVariation || null; delete pendEntry.pending; }   // já estava contado: só completa
+                    else {
+                        session.counts.great_ones.push({ id: Date.now(), furName: baseFurName, variation: selectedVariation || null });
+                        if (!pend) session.counts.total++;
+                    }
+                    if (pend) dropPending(pend.id);
+                    saved.v = true;
 
                     saveData(savedData);
                     closeModal('form-modal');
-                    renderGrindCounterView(sessionId);
+                    window.dispatchEvent(new CustomEvent('hc-session-changed', { detail: { id: session.id } }));
+                    redrawIfCounter(sessionId);
                     showToast(`GREAT ONE: ${baseFurName.toUpperCase()} REGISTRADO!`, 'success');
+                    if (opts.onDone) opts.onDone();
                 };
 
                 // Se houver combos, apresenta o menu tático de botões imediatos
@@ -1436,6 +1582,9 @@ function openGrindDetailModal(sessionId, type, killCount) {
     modal.appendChild(modalContent);
     modalContent.querySelector('#btn-cancel-select').onclick = () => closeModal('form-modal');
     modal.style.display = 'flex';
+    if (opts.onCancel) {           // janela fechada sem escolher: quem abriu decide o que fazer (ex.: deixar pendente)
+        const w = setInterval(() => { if (!document.body.contains(modalContent) || modal.style.display === 'none' || !modal.contains(modalContent)) { clearInterval(w); if (!saved.v) opts.onCancel(); } }, 400);
+    }
 }
 
 function renderGreatOneHistoryView(container, animalName, slug, furName, originReserveKey) {

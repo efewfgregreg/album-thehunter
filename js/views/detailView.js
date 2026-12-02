@@ -1473,6 +1473,19 @@ function renderGreatsDetailView(container, animalName, slug, originReserveKey = 
     };
     const rawFursData = getSpeciesDataFlexibly(greatsFursData, slug);
     if (!rawFursData) return;
+    // Great One pego pelo contador e ainda sem pelagem: avisa e deixa escolher aqui mesmo
+    {
+        const pl = (window.hcPending ? window.hcPending.list() : []).filter(p => p.kind === 'great' && String(p.slug || '').toLowerCase().replace(/[^a-z0-9]/g, '') === String(slug || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
+        if (pl.length) {
+            const bn = document.createElement('div');
+            bn.style.cssText = 'margin:0 0 14px;padding:12px 14px;border-radius:12px;background:rgba(255,179,0,.10);border:1px solid rgba(255,179,0,.45);display:flex;align-items:center;gap:12px;flex-wrap:wrap;';
+            bn.innerHTML = `<i class="fas fa-bell" style="color:#ffb300"></i><div style="flex:1;min-width:200px;color:#ffd47a;font-size:.85rem;line-height:1.3;"><b style="color:#fff">${pl.length}</b> Great One${pl.length > 1 ? 's' : ''} pego${pl.length > 1 ? 's' : ''} no contador, ainda sem pelagem. Escolha a pelagem para entrar no histórico.</div><button style="background:#ffb300;color:#241800;border:0;border-radius:8px;padding:9px 14px;font-weight:800;cursor:pointer;">ESCOLHER AGORA</button>`;
+            const again = () => renderGreatsDetailView(container, animalName, slug, originReserveKey, filter);
+            const step = (list) => { if (!list.length) return again(); window.hcPending.resolve(list[0].id, () => setTimeout(() => step(list.slice(1)), 250)); };
+            bn.querySelector('button').onclick = () => step(pl);
+            container.appendChild(bn);
+        }
+    }
 
     const globalFilters = document.querySelector('.main-content > .filter-toggle-container');
     if (globalFilters) globalFilters.style.display = 'none';

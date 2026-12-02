@@ -14,6 +14,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
     // 1. LÓGICA DE DADOS
     const activeGrind = getMostRecentGrind(savedData);
     const stats = getCollectionStats(savedData);
+    const pendCount = activeGrind && window.hcPending ? window.hcPending.list(activeGrind.id).length : 0;
 
     const bgKey = activeGrind?.reserveKey?.toLowerCase().replace(/\s+/g, '_') || 'main';
     const bgImage = `backgrounds/${bgKey}.jpg`;
@@ -41,6 +42,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
         .dash-inner { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 34px 44px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 32px; row-gap: 26px; }
 
         .dash-left { min-width: 0; display: flex; flex-direction: column; gap: 26px; }
+        .as-pend { margin-top: 10px; align-self: center; font-size: .72rem; font-weight: 800; letter-spacing: .5px; color: #241800; background: #ffb300; border-radius: 999px; padding: 5px 12px; position: relative; z-index: 2; }
         .dash-right { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 24px; align-self: start; }
 
         .sec-title { display: flex; align-items: center; gap: 12px; font-size: .7rem; font-weight: 800; letter-spacing: 3px; color: #8a9096; text-transform: uppercase; margin: 0 0 12px; }
@@ -164,6 +166,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
                         <div class="as-divider"></div>
                         <span class="as-kills-value">${activeGrind.kills}</span>
                         <span class="as-label">Abates</span>
+                        ${pendCount ? `<span class="as-pend"><i class="fas fa-bell"></i> ${pendCount} escolha${pendCount > 1 ? 's' : ''} pendente${pendCount > 1 ? 's' : ''}</span>` : ''}
                     </div>` : `
                     <div class="active-session-card no-grind" id="nav-grind-empty">
                         <span class="as-status-tag" style="color:#7fe9f7;border-color:rgba(0,188,212,.5);background:rgba(0,188,212,.12);">Sem grind ativo</span>
