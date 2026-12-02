@@ -365,7 +365,7 @@ function injectGvStyles(){
     .grind-v3-card .tile-avg{display:flex!important;flex-direction:column;justify-content:center;gap:8px;padding:12px 14px!important}
     .grind-v3-card .tile-avg .av-row{display:flex;align-items:center;gap:10px}
     .grind-v3-card .tile-avg .av-row+.av-row{border-top:1px solid rgba(255,255,255,.06);padding-top:8px}
-    .grind-v3-card .tile-avg .av-ic{width:26px;text-align:center;font-size:1.05rem}
+    .grind-v3-card .tile-avg .av-ic{width:30px;height:30px;object-fit:contain;flex:0 0 30px}
     .grind-v3-card .tile-avg .av-tx{display:flex;flex-direction:column;line-height:1.15;min-width:0}
     .grind-v3-card .tile-avg .av-tx em{font-style:normal;font-size:.62rem;letter-spacing:1px;text-transform:uppercase;color:#8b94a0}
     .grind-v3-card .tile-avg .av-tx b{font-size:1.05rem;color:#fff;font-weight:700}
@@ -540,8 +540,8 @@ export async function renderGrindCounterView(sessionId) {
     const avgTile = document.createElement('div');
     avgTile.className = 'v5-control-tile tile-avg';
     avgTile.innerHTML = `
-        <div class="av-row"><i class="fas fa-gem av-ic" style="color:#4fc3f7"></i><div class="av-tx"><em>Média diamante</em><b id="gv-avg-dia">—</b></div></div>
-        <div class="av-row"><i class="fas fa-paw av-ic" style="color:#ffb300"></i><div class="av-tx"><em>Média raros</em><b id="gv-avg-rare">—</b></div></div>
+        <div class="av-row"><img src="icones/diamante_save_icon.png" class="av-ic" alt="" onerror="this.onerror=null;this.src='icones/diamante_icon.png'"><div class="av-tx"><em>Média diamante</em><b id="gv-avg-dia">—</b></div></div>
+        <div class="av-row"><img src="icones/raro_save_icon.png" class="av-ic" alt="" onerror="this.onerror=null;this.src='icones/pata_icon.png'"><div class="av-tx"><em>Média raros</em><b id="gv-avg-rare">—</b></div></div>
     `;
     gridContainer.appendChild(avgTile);
 
