@@ -362,8 +362,13 @@ function injectGvStyles(){
     .grind-v3-card .gv-stats span{display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.04);border-radius:10px;padding:8px 6px;text-align:center}
     .grind-v3-card .gv-stats em{font-style:normal;font-size:.6rem;text-transform:uppercase;letter-spacing:1px;color:#8b94a0}
     .grind-v3-card .gv-stats b{font-size:.95rem;color:#fff}
-    .grind-v3-card .gv-per-dia{margin-top:8px;font-size:.78rem;color:#9aa3ad}
-    .grind-v3-card .gv-per-dia i{color:#00e5ff}
+    .grind-v3-card .tile-avg{display:flex!important;flex-direction:column;justify-content:center;gap:8px;padding:12px 14px!important}
+    .grind-v3-card .tile-avg .av-row{display:flex;align-items:center;gap:10px}
+    .grind-v3-card .tile-avg .av-row+.av-row{border-top:1px solid rgba(255,255,255,.06);padding-top:8px}
+    .grind-v3-card .tile-avg .av-ic{width:26px;text-align:center;font-size:1.05rem}
+    .grind-v3-card .tile-avg .av-tx{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+    .grind-v3-card .tile-avg .av-tx em{font-style:normal;font-size:.62rem;letter-spacing:1px;text-transform:uppercase;color:#8b94a0}
+    .grind-v3-card .tile-avg .av-tx b{font-size:1.05rem;color:#fff;font-weight:700}
     .grind-v3-card .gv-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 15px 8px}
     .grind-v3-card .gv-actions button{padding:12px 6px;background:#1d2026;border:1px solid rgba(255,255,255,.1);color:var(--primary-color);font-weight:700;border-radius:10px;cursor:pointer;font-size:.82rem;text-transform:uppercase;letter-spacing:.5px}
     .grind-v3-card .gv-actions button:hover{border-color:var(--primary-color);background:rgba(0,188,212,.1)}
@@ -467,7 +472,6 @@ export async function renderGrindCounterView(sessionId) {
                 <div class="v3-display-box" style="text-align: center; flex: 1;">
                     <div class="v3-sub-label" style="font-size: 0.6rem; color: #888; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 5px;">Total de Abates</div>
                     <input type="number" class="v3-input-number" id="v3-kill-input" value="${totalKills}" style="background: transparent; border: none; color: #fff; font-size: 2.5rem; font-weight: 700; width: 100%; text-align: center; font-family: 'Bebas Neue', sans-serif;">
-                    <div class="gv-per-dia" id="gv-per-dia"><i class="fas fa-gem"></i> <span id="gv-per-dia-v">—</span></div>
                 </div>
                 
                 <button class="btn-circle-action act-plus" id="btn-inc-main" style="width: 45px; height: 45px; border-radius: 50%; background: var(--primary-color); border: none; color: #000; cursor: pointer; font-weight: bold;"><i class="fas fa-plus"></i></button>
@@ -530,6 +534,15 @@ export async function renderGrindCounterView(sessionId) {
 
     specials.forEach(s => gridContainer.appendChild(createControlTile(s.type, s.label, s.icon, s.css, !!s.modal)));
 
+    // Card de médias (preenche o espaço ao lado do Troll)
+    const avgTile = document.createElement('div');
+    avgTile.className = 'v5-control-tile tile-avg';
+    avgTile.innerHTML = `
+        <div class="av-row"><i class="fas fa-gem av-ic" style="color:#4fc3f7"></i><div class="av-tx"><em>Média diamante</em><b id="gv-avg-dia">—</b></div></div>
+        <div class="av-row"><i class="fas fa-paw av-ic" style="color:#ffb300"></i><div class="av-tx"><em>Média raros</em><b id="gv-avg-rare">—</b></div></div>
+    `;
+    gridContainer.appendChild(avgTile);
+
 
 
 // Referência ao input de contagem
@@ -573,12 +586,15 @@ export async function renderGrindCounterView(sessionId) {
             if (!menu.contains(e.target)) menu.hidden = true;
         };
         document.addEventListener('click', closeMenu);
-        const perDia = document.getElementById('gv-per-dia-v');
+        const elDia = document.getElementById('gv-avg-dia'), elRare = document.getElementById('gv-avg-rare');
+        const fmt = (n) => n.toLocaleString('pt-BR');
         const upd = () => {
-            if (!document.body.contains(perDia)) { clearInterval(tm); return; }
-            const d = (session.counts.diamonds || []).length;
+            if (!document.body.contains(elDia)) { clearInterval(tm); return; }
+            const len = (k) => Array.isArray(session.counts[k]) ? session.counts[k].length : 0;
             const tot = parseInt(session.counts.total) || 0;
-            perDia.textContent = d > 0 ? `${Math.round(tot / d).toLocaleString('pt-BR')} abates por diamante` : 'sem diamantes ainda';
+            const dt = len('diamonds') + len('trolls'), r = len('rares');
+            elDia.textContent = dt > 0 ? `1 a cada ${fmt(Math.round(tot / dt))}` : '—';
+            elRare.textContent = r > 0 ? `1 a cada ${fmt(Math.round(tot / r))}` : '—';
         };
         const tm = setInterval(upd, 700);
         upd();
