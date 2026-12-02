@@ -66,7 +66,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
         .trophy-card-big::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--c); box-shadow: 0 0 12px var(--c); }
         .trophy-card-big:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 12px 28px rgba(0,0,0,.55), 0 0 0 1px color-mix(in srgb, var(--c) 25%, transparent); }
         .tc-icon-box { width: 54px; height: 54px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--c) 14%, #0b0c0d); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
-        .tc-icon-box img { width: 32px; height: 32px; object-fit: contain; }
+        .tc-icon-box img { width: 40px; height: 40px; object-fit: contain; }
         .tc-icon-box i { font-size: 1.4rem; color: var(--c); }
         .tc-info { display: flex; flex-direction: column; justify-content: center; min-width: 0; flex: 1; }
         .tc-name { font-family: 'Bebas Neue', cursive; font-size: 1.65rem; color: #fff; line-height: 1; letter-spacing: .5px; }
@@ -129,7 +129,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
             <div class="tc-info"><span class="tc-name">${name}</span><span class="tc-sub">${sub}</span></div>
             <i class="fas fa-chevron-right tc-arrow"></i>
         </div>`;
-    const img = (f) => `<img src="icones/${f}" alt="">`;
+    const img = (f, fb) => `<img src="icones/${f}" alt=""${fb ? ` onerror="this.onerror=null;this.src='icones/${fb}'"` : ''}>`;
 
     // Overlays salvos: só existe no app de PC (Hunter Companion)
     const isDesktopApp = !!(typeof window !== 'undefined' && window.hunterDesktop && window.hunterDesktop.isDesktop);
@@ -157,10 +157,10 @@ export function renderDashboardView(container, savedData, navigateCallback) {
                     <section>
                         <h3 class="sec-title">Coleções</h3>
                         <div class="card-grid">
-                            ${card('nav-greats', 'var(--yellow)', img('greatone_icon.png'), 'Great Ones', `Lendas · <b>${stats.greats}</b> marcados`)}
-                            ${card('nav-diamonds', 'var(--cyan)', img('diamante_icon.png'), 'Diamantes', `Elite · <b>${stats.diamonds}</b> de ${stats.diamondsTotal}`)}
-                            ${card('nav-rares', 'var(--orange)', img('pata_icon.png'), 'Pelagens Raras', `Raros · <b>${stats.rares}</b> de ${stats.raresTotal}`)}
-                            ${card('nav-super', 'var(--magenta)', img('coroa_icon.png'), 'Super Raros', `Únicos · <b>${stats.supers}</b> de ${stats.supersTotal}`)}
+                            ${card('nav-greats', 'var(--yellow)', img('greatone_save_icon.png', 'greatone_icon.png'), 'Great Ones', `Lendas · <b>${stats.greats}</b> marcados`)}
+                            ${card('nav-diamonds', 'var(--cyan)', img('diamante_save_icon.png', 'diamante_icon.png'), 'Diamantes', `Elite · <b>${stats.diamonds}</b> de ${stats.diamondsTotal}`)}
+                            ${card('nav-rares', 'var(--orange)', img('raro_save_icon.png', 'pata_icon.png'), 'Pelagens Raras', `Raros · <b>${stats.rares}</b> de ${stats.raresTotal}`)}
+                            ${card('nav-super', 'var(--magenta)', img('superaro_save_icon.png', 'coroa_icon.png'), 'Super Raros', `Únicos · <b>${stats.supers}</b> de ${stats.supersTotal}`)}
                         </div>
                     </section>
                     <section>
