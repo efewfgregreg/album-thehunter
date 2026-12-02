@@ -5,7 +5,7 @@
 import { renderLoginForm, setupLogoutButton, closeModal, showCustomAlert } from './auth.js';
 import { auth } from './firebase.js';
 import { runDataValidation } from './dataValidator.js';
-import { setRandomBackground } from './utils.js';
+import { initBackground, rotateBackground } from './utils.js';
 import { TABS, categorias } from './constants.js';
 import { createPageHeader } from './components/PageHeader.js';
 import { items, reservesData } from '../data/gameData.js';
@@ -35,7 +35,7 @@ export const tabScrollPositions = {};
 let appContainer; 
 
 export function renderNavigationHub(addToHistory = true) {
-    if (addToHistory) pushHistory({ view: 'hub' });
+    if (addToHistory) { pushHistory({ view: 'hub' }); rotateBackground(); }
     appContainer.innerHTML = '';
     const dashboardWrapper = document.createElement('div');
     dashboardWrapper.style.width = '100%';
@@ -47,7 +47,7 @@ export function renderNavigationHub(addToHistory = true) {
 }
 
 export function renderMainView(tabKey, addToHistory = true) {
-    if (addToHistory) pushHistory({ view: 'category', tabKey: tabKey });
+    if (addToHistory) { pushHistory({ view: 'category', tabKey: tabKey }); rotateBackground(); }   // entrou numa aba: troca o fundo
 
     appContainer.innerHTML = '';
     const mainWrapper = document.createElement('div');
@@ -295,7 +295,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     initRouter();
-    setRandomBackground();
+    initBackground();
     appContainer = document.getElementById('app-container');
 
     auth.onAuthStateChanged(async (user) => {

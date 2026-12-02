@@ -3,7 +3,7 @@
 // =================================================================
 import { currentUser, savedData, saveData, showCustomAlert } from '../main.js';
 import { getDefaultDataStructure } from '../services/storageService.js';
-import { setRandomBackground, showToast } from '../utils.js';
+import { setRandomBackground, showToast, setBackgroundBrightness, getBackgroundBrightness } from '../utils.js';
 import { renderGameLinkGroup, bindGameLinkSettings } from '../components/GameLinkSettings.js';
 // =================================================================
 // =================== LÓGICA DE RENDERIZAÇÃO ======================
@@ -20,6 +20,10 @@ export function renderSettingsView(container) {
     
     // Recupera a cor salva ou usa o padrão (Cyan #00bcd4)
     const storedColor = localStorage.getItem('customThemeColor') || '#00bcd4';
+
+    // No app de PC (pago) não mostramos o card de apoio com o QR Code; no navegador (grátis) ele continua.
+    const isDesktopApp = !!(window.hunterDesktop && window.hunterDesktop.isDesktop);
+    const bgBright = Math.round(getBackgroundBrightness() * 100);
 
    // 1. Estrutura Base HTML (Grid Layout) com Injeção de CSS Específico
     container.innerHTML = `
@@ -143,6 +147,7 @@ export function renderSettingsView(container) {
                     </div>
                 </div>
 
+                ${isDesktopApp ? '' : `
                 <div class="donation-card">
                     <h4><i class="fa-solid fa-heart"></i> Apoie o Projeto</h4>
                     <p class="donation-desc">Ajude a manter as atualizações e os servidores do Hunter Companion ativos.</p>
@@ -156,6 +161,7 @@ export function renderSettingsView(container) {
                         </button>
                     </div>
                 </div>
+                `}
             </div>
 
             <div class="settings-content">
@@ -192,6 +198,17 @@ export function renderSettingsView(container) {
                         <button id="change-bg-btn" class="btn-action">
                             <i class="fa-solid fa-image"></i> Trocar Agora
                         </button>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span class="setting-title">Brilho do Fundo</span>
+                            <span class="setting-desc">O fundo troca sozinho de tempos em tempos. Aqui você deixa as imagens mais claras ou mais escuras.</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;min-width:170px;">
+                            <input type="range" id="bg-brightness" min="40" max="120" step="5" value="${bgBright}" style="flex:1;accent-color:var(--primary-color);cursor:pointer;">
+                            <span id="bg-brightness-val" style="min-width:42px;text-align:right;font-weight:700;">${bgBright}%</span>
+                        </div>
                     </div>
                 </div>
 
@@ -309,6 +326,16 @@ function setupSettingsEvents() {
     const bgBtn = document.getElementById('change-bg-btn');
     if (bgBtn) {
         bgBtn.addEventListener('click', () => setRandomBackground());
+    }
+
+    // --- Brilho do fundo ---
+    const bgRange = document.getElementById('bg-brightness');
+    const bgVal = document.getElementById('bg-brightness-val');
+    if (bgRange) {
+        bgRange.addEventListener('input', () => {
+            const n = setBackgroundBrightness(bgRange.value / 100);
+            if (bgVal) bgVal.textContent = Math.round(n * 100) + '%';
+        });
     }
 
     // --- Lógica de Backup (Exportar) ---

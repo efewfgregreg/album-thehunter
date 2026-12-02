@@ -34,20 +34,101 @@ export function showToast(message) {
     }, 3000);
 }
 
-/**
- * Define o fundo aleatório.
- */
-export function setRandomBackground() {
-    const totalBackgrounds = 40;
-    let lastBg = localStorage.getItem('lastBg');
-    let randomNumber;
-    do {
-        randomNumber = Math.floor(Math.random() * totalBackgrounds) + 1;
-    } while (randomNumber == lastBg);
-    localStorage.setItem('lastBg', randomNumber);
-    const imageUrl = `background/background_${randomNumber}.png`;
-    document.body.style.backgroundImage = `url('${imageUrl}')`;
+// ---------------------------------------------------------------
+// FUNDO ANIMADO: troca sozinho a cada ~25 s (e ao entrar nas abas), com transição suave.
+//  - sorteia em "sacola": só repete uma imagem depois de passar por todas as outras;
+//  - carrega a próxima imagem ANTES de mostrar (sem piscar / sem tela vazia);
+//  - duas camadas empilhadas fazem o "fade" entre as imagens;
+//  - o brilho pode ser ajustado nas Configurações (--bg-brightness).
+// ---------------------------------------------------------------
+const BG_TOTAL = 40;
+const BG_EVERY_MS = 25000;       // troca automática
+const BG_MIN_GAP_MS = 4000;      // mínimo entre duas trocas (evita trocar a cada clique rápido)
+const bgUrl = (n) => `background/background_${n}.png`;
+let bgBag = [], bgLast = null, bgA = null, bgB = null, bgFront = null, bgBusy = false, bgStamp = 0, bgTimer = null;
+
+function bgNextNumber() {
+    if (!bgBag.length) {
+        bgBag = Array.from({ length: BG_TOTAL }, (_, i) => i + 1);
+        for (let i = bgBag.length - 1; i > 0; i--) {                    // embaralha (Fisher-Yates)
+            const j = Math.floor(Math.random() * (i + 1));
+            [bgBag[i], bgBag[j]] = [bgBag[j], bgBag[i]];
+        }
+        if (bgBag[bgBag.length - 1] === bgLast) [bgBag[0], bgBag[bgBag.length - 1]] = [bgBag[bgBag.length - 1], bgBag[0]];
+    }
+    return bgBag.pop();
 }
+
+function bgPreload(url) {
+    return new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).then(resolve, resolve); };
+        im.onerror = reject;
+        im.src = url;
+    });
+}
+
+function bgEnsureLayers() {
+    if (bgA) return;
+    const mk = () => {
+        const d = document.createElement('div');
+        d.className = 'hc-bg-layer';
+        d.style.cssText = 'position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center;opacity:0;pointer-events:none;'
+            + 'transition:opacity 1.4s ease-in-out;will-change:opacity;filter:brightness(var(--bg-brightness,1));';
+        document.body.prepend(d);
+        return d;
+    };
+    bgA = mk(); bgB = mk(); bgFront = bgB;
+}
+
+/** Brilho do fundo (0.4 a 1.2). Guarda a escolha e aplica na hora. */
+export function setBackgroundBrightness(v, save = true) {
+    const n = Math.min(1.2, Math.max(0.4, Number(v) || 1));
+    document.documentElement.style.setProperty('--bg-brightness', String(n));
+    if (save) { try { localStorage.setItem('bgBrightness', String(n)); } catch (e) { /* ignore */ } }
+    return n;
+}
+export function getBackgroundBrightness() {
+    try { return Number(localStorage.getItem('bgBrightness')) || 1; } catch (e) { return 1; }
+}
+
+/** Troca a imagem de fundo agora (com fade). force=true ignora o intervalo mínimo. */
+export async function rotateBackground({ force = false } = {}) {
+    if (typeof document === 'undefined' || !document.body) return false;
+    if (bgBusy) return false;
+    if (!force && Date.now() - bgStamp < BG_MIN_GAP_MS) return false;
+    bgBusy = true;
+    try {
+        bgEnsureLayers();
+        for (let tries = 0; tries < 4; tries++) {                       // imagem que falhar: pula para a próxima
+            const n = bgNextNumber();
+            try { await bgPreload(bgUrl(n)); } catch (e) { continue; }
+            const incoming = bgFront === bgA ? bgB : bgA, outgoing = bgFront;
+            incoming.style.backgroundImage = `url('${bgUrl(n)}')`;
+            incoming.style.zIndex = '-1';
+            outgoing.style.zIndex = '-2';
+            incoming.style.opacity = '1';
+            setTimeout(() => { if (bgFront === incoming) outgoing.style.opacity = '0'; }, 1500);
+            bgFront = incoming; bgLast = n; bgStamp = Date.now();
+            try { localStorage.setItem('lastBg', String(n)); } catch (e) { /* ignore */ }
+            return true;
+        }
+        return false;
+    } finally { bgBusy = false; }
+}
+
+/** Liga o fundo animado (chamar uma vez ao abrir o app). */
+export function initBackground() {
+    if (typeof document === 'undefined') return;
+    try { bgLast = Number(localStorage.getItem('lastBg')) || null; } catch (e) { /* ignore */ }
+    setBackgroundBrightness(getBackgroundBrightness(), false);
+    rotateBackground({ force: true });
+    if (bgTimer) clearInterval(bgTimer);
+    bgTimer = setInterval(() => { if (!document.hidden) rotateBackground({ force: true }); }, BG_EVERY_MS);
+}
+
+/** Botão "Trocar agora" das Configurações (nome antigo mantido). */
+export function setRandomBackground() { return rotateBackground({ force: true }); }
 
 /**
  * Verifica intervalos de tempo.
