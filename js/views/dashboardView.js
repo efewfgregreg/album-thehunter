@@ -1,19 +1,18 @@
-import { items, reservesData, rareFursData } from '../../data/gameData.js';
+import { items, reservesData } from '../../data/gameData.js';
 import { slugify } from '../utils.js';
 import { TABS } from '../constants.js';
 import { calcularProgressoDetalhado } from '../progressLogic.js';
 
 /**
- * Dashboard V68 - "Painel organizado"
- * - Cabeçalho com resumo da coleção, seções "Coleções" e "Ferramentas" e Grind Ativo em destaque.
- * - Mesmos ids e navegação de antes (nada muda no funcionamento).
+ * Dashboard V69 - "Sem menu lateral"
+ * - Nome do app centralizado no topo; seções "Principal", "Coleções" e "Ferramentas" em cards; Grind Ativo em destaque.
+ * - Removidos: menu lateral, card "Status de coleção" e atalhos de Overlays.
  */
 export function renderDashboardView(container, savedData, navigateCallback) {
     container.innerHTML = '';
 
     // 1. LÓGICA DE DADOS
     const activeGrind = getMostRecentGrind(savedData);
-    const collectionGoal = findSmartCollectionGoal(savedData);
     const stats = getCollectionStats(savedData);
 
     const bgKey = activeGrind?.reserveKey?.toLowerCase().replace(/\s+/g, '_') || 'main';
@@ -25,23 +24,16 @@ export function renderDashboardView(container, savedData, navigateCallback) {
         .app-layout {
             display: flex; height: 100vh; background: #000; color: #e0e0e0;
             font-family: 'Montserrat', sans-serif; overflow: hidden;
-            --sidebar-w: 250px; --cyan: #00bcd4; --magenta: #d500f9; --yellow: #ffd700; --orange: #ff9800; --green: #4caf50;
+            --cyan: #00bcd4; --magenta: #d500f9; --yellow: #ffd700; --orange: #ff9800; --green: #4caf50;
             --card-bg: rgba(20, 22, 25, 0.88); --border: 1px solid rgba(255, 255, 255, 0.08);
             --glass: blur(14px);
         }
 
-        /* ---------- MENU LATERAL ---------- */
-        .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: linear-gradient(180deg, #0d0f11, #080909); border-right: var(--border); display: flex; flex-direction: column; padding: 34px 22px 24px; z-index: 20; }
-        .brand h1 { font-family: 'Bebas Neue', cursive; font-size: 2.7rem; margin: 0; line-height: 0.88; color: #fff; letter-spacing: 1px; }
-        .brand h1 span { color: var(--cyan); }
-        .brand-line { width: 44px; height: 3px; background: var(--cyan); border-radius: 2px; margin: 14px 0 0; box-shadow: 0 0 12px rgba(0,188,212,.6); }
-        .nav-list { display: flex; flex-direction: column; gap: 6px; margin-top: 34px; }
-        .nav-item { display: flex; align-items: center; gap: 14px; padding: 11px 14px; border-radius: 10px; color: #8a9096; cursor: pointer; transition: .25s ease; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; border: 1px solid transparent; }
-        .nav-item i { width: 18px; text-align: center; font-size: .95rem; }
-        .nav-item:hover { background: rgba(255,255,255,0.04); color: #fff; }
-        .nav-item.active { background: rgba(0, 188, 212, 0.1); color: #fff; border-color: rgba(0,188,212,.35); box-shadow: inset 3px 0 0 var(--cyan); }
-        .nav-item.active i { color: var(--cyan); }
-        .side-foot { margin-top: auto; font-size: .62rem; color: #50565c; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; }
+        /* ---------- TOPO ---------- */
+        .top-brand { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; padding: 2px 0 6px; }
+        .top-brand h1 { font-family: 'Bebas Neue', cursive; font-size: 3.2rem; margin: 0; line-height: 1; color: #fff; letter-spacing: 3px; text-align: center; }
+        .top-brand h1 span { color: var(--cyan); }
+        .brand-line { width: 56px; height: 3px; background: var(--cyan); border-radius: 2px; margin: 12px 0 0; box-shadow: 0 0 12px rgba(0,188,212,.6); }
 
         /* ---------- ÁREA PRINCIPAL ---------- */
         .content-area { flex: 1; overflow-y: auto; position: relative; background-size: cover; background-position: center; }
@@ -49,12 +41,13 @@ export function renderDashboardView(container, savedData, navigateCallback) {
         .dash-inner { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 34px 44px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 32px; row-gap: 26px; }
 
         .dash-left { min-width: 0; display: flex; flex-direction: column; gap: 26px; }
-        .dash-right { display: flex; flex-direction: column; gap: 20px; }
+        .dash-right { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 24px; align-self: start; }
 
         .sec-title { display: flex; align-items: center; gap: 12px; font-size: .7rem; font-weight: 800; letter-spacing: 3px; color: #8a9096; text-transform: uppercase; margin: 0 0 12px; }
         .sec-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,.14), transparent); }
 
         .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .card-grid .wide { grid-column: 1 / -1; }
 
         /* Card padrão */
         .trophy-card-big {
@@ -97,63 +90,47 @@ export function renderDashboardView(container, savedData, navigateCallback) {
         .no-grind .as-cta { background: rgba(0,188,212,.2); border-color: rgba(0,188,212,.5); }
         .no-grind:hover .as-cta { background: var(--cyan); color: #001014; }
 
-        .goal-box { background: var(--card-bg); border: var(--border); border-radius: 16px; padding: 22px; border-top: 3px solid var(--accent); backdrop-filter: var(--glass); }
-        .gb-label { font-size: .64rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; display: block; }
-        .gb-target-name { font-family: 'Bebas Neue', cursive; font-size: 1.55rem; color: #fff; line-height: 1.05; margin-bottom: 10px; display: block; }
-        .gb-pct { font-family: 'Bebas Neue', cursive; font-size: 3.8rem; color: #fff; line-height: 1; margin-bottom: 8px; display: block; }
-        .gb-bar { width: 100%; height: 7px; background: rgba(255,255,255,0.09); border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
-        .gb-fill { height: 100%; background: var(--accent); box-shadow: 0 0 14px var(--accent); transition: width 1s ease; border-radius: 4px; }
-        .gb-desc { font-size: .82rem; color: #a9afb5; line-height: 1.4; margin: 0; }
 
         /* ---------- CELULAR / TELAS ESTREITAS ---------- */
         @media (max-width: 1100px) {
             .dash-inner { grid-template-columns: minmax(0, 1fr); padding: 24px 18px 40px; }
-            .dash-right { order: -1; }
+            .dash-right { order: -1; position: static; }
         }
         @media (max-width: 720px) {
             .app-layout { height: auto; min-height: 100vh; flex-direction: column; overflow: visible; }
-            .sidebar { width: 100%; flex-direction: row; align-items: center; padding: 12px 14px; overflow-x: auto; gap: 10px; border-right: 0; border-bottom: var(--border); }
-            .brand h1 { font-size: 1.5rem; } .brand h1 br, .brand-line, .side-foot { display: none; }
-            .nav-list { flex-direction: row; margin: 0 0 0 8px; gap: 4px; }
-            .nav-item { padding: 9px 11px; white-space: nowrap; font-size: .7rem; }
-            .nav-item i { margin-right: -6px; }
+            .top-brand h1 { font-size: 2.2rem; letter-spacing: 2px; }
             .content-area { overflow: visible; }
             .card-grid { grid-template-columns: minmax(0, 1fr); }
         }
     `;
     container.appendChild(style);
 
-    const card = (id, color, icon, name, sub) => `
-        <div class="trophy-card-big" id="${id}" style="--c: ${color}">
+    const card = (id, color, icon, name, sub, cls = '') => `
+        <div class="trophy-card-big ${cls}" id="${id}" style="--c: ${color}">
             <div class="tc-icon-box">${icon}</div>
             <div class="tc-info"><span class="tc-name">${name}</span><span class="tc-sub">${sub}</span></div>
             <i class="fas fa-chevron-right tc-arrow"></i>
         </div>`;
     const img = (f, fb) => `<img src="icones/${f}" alt=""${fb ? ` onerror="this.onerror=null;this.src='icones/${fb}'"` : ''}>`;
 
-    // Overlays salvos: só existe no app de PC (Hunter Companion)
-    const isDesktopApp = !!(typeof window !== 'undefined' && window.hunterDesktop && window.hunterDesktop.isDesktop);
-
     const dashElement = document.createElement('div');
     dashElement.className = 'app-layout';
     dashElement.innerHTML = `
-        <aside class="sidebar">
-            <div class="brand"><h1>HUNTER<br><span>COMPANION</span></h1><div class="brand-line"></div></div>
-            <nav class="nav-list">
-                <div class="nav-item active"><i class="fas fa-home"></i> Início</div>
-                <div class="nav-item" id="nav-reserves"><i class="fas fa-map"></i> Reservas</div>
-                <div class="nav-item" id="nav-grind"><i class="fas fa-list"></i> Grinds</div>
-                <div class="nav-item" id="nav-progresso"><i class="fas fa-chart-line"></i> Progresso</div>
-                ${isDesktopApp ? '<div class="nav-item" id="nav-overlays"><i class="fas fa-layer-group"></i> Overlays</div>' : ''}
-                <div class="nav-item" id="nav-settings"><i class="fas fa-cog"></i> Ajustes</div>
-            </nav>
-            <div class="side-foot">theHunter · Call of the Wild</div>
-        </aside>
         <main class="content-area" style="background-image: url('${bgImage}');">
             <div class="content-overlay"></div>
             <div class="dash-inner">
+                <div class="top-brand"><h1>HUNTER <span>COMPANION</span></h1><div class="brand-line"></div></div>
 
                 <div class="dash-left">
+                    <section>
+                        <h3 class="sec-title">Principal</h3>
+                        <div class="card-grid">
+                            ${card('nav-reserves', '#26c6da', '<i class="fas fa-map"></i>', 'Reservas', 'Mapas &amp; animais')}
+                            ${card('nav-grind', '#e040fb', '<i class="fas fa-list"></i>', 'Grinds', 'Contador de abates')}
+                            ${card('nav-progresso', '#66bb6a', '<i class="fas fa-chart-line"></i>', 'Progresso', 'Seu avanço no álbum')}
+                            ${card('nav-settings', '#9aa3ab', '<i class="fas fa-cog"></i>', 'Ajustes', 'Conta &amp; jogo')}
+                        </div>
+                    </section>
                     <section>
                         <h3 class="sec-title">Coleções</h3>
                         <div class="card-grid">
@@ -166,12 +143,11 @@ export function renderDashboardView(container, savedData, navigateCallback) {
                     <section>
                         <h3 class="sec-title">Ferramentas</h3>
                         <div class="card-grid">
-                            ${isDesktopApp ? card('nav-overlays-card', '#26c6da', '<i class="fas fa-layer-group"></i>', 'Meus Overlays', 'Salvar &amp; jogar direto') : ''}
                             ${card('nav-roulette', '#ba68c8', '<i class="fas fa-dice"></i>', 'Roleta Tática', 'Sorteio de caça')}
                             ${card('nav-routine', 'var(--green)', '<i class="fas fa-clock"></i>', 'Rotina Tática', 'População &amp; horários')}
                             ${card('nav-feeders', 'var(--primary-color, #00bcd4)', '<i class="fas fa-utensils"></i>', 'Tratadores', 'Guia de iscas')}
                             ${card('nav-mounts', '#9aa3ab', '<i class="fas fa-shapes"></i>', 'Montagens', 'Taxidermia')}
-                            ${card('nav-feedback', '#ff8a65', '<i class="fas fa-comment-dots"></i>', 'Feedback', 'Erros &amp; sugestões')}
+                            ${card('nav-feedback', '#ff8a65', '<i class="fas fa-comment-dots"></i>', 'Feedback', 'Erros &amp; sugestões', 'wide')}
                         </div>
                     </section>
                 </div>
@@ -195,13 +171,6 @@ export function renderDashboardView(container, savedData, navigateCallback) {
                         <span class="as-label" style="margin-top:8px;">Conte seus abates e raros</span>
                         <span class="as-cta">Novo grind <i class="fas fa-arrow-right"></i></span>
                     </div>`}
-                    <div class="goal-box" style="--accent: ${collectionGoal.color}">
-                        <span class="gb-label">Status de coleção</span>
-                        <span class="gb-target-name">${collectionGoal.name}</span>
-                        <span class="gb-pct">${collectionGoal.percent}%</span>
-                        <div class="gb-bar"><div class="gb-fill" style="width:${collectionGoal.percent}%"></div></div>
-                        <p class="gb-desc">${collectionGoal.text}</p>
-                    </div>
                 </aside>
             </div>
         </main>
@@ -227,8 +196,6 @@ export function renderDashboardView(container, savedData, navigateCallback) {
     bind('nav-roulette', 'ROLETA');
     bind('nav-routine', TABS.ROTINA);
     bind('nav-feedback', 'FEEDBACK');
-    bind('nav-overlays', 'OVERLAYS');
-    bind('nav-overlays-card', 'OVERLAYS');
 
     // Emblema do animal: tenta .webp e .png (a pasta animais/ pode ter qualquer um)
     const emblem = dashElement.querySelector('.as-full-bg');
@@ -306,33 +273,6 @@ function getAnimalPresentationName(slug, itemsList) {
     return slug
         .replace(/[-_]/g, ' ')
         .replace(/\b\w/g, l => l.toUpperCase());
-}
-
-function findSmartCollectionGoal(data) {
-    let goals = [];
-    if (data.diamantes) {
-        Object.entries(data.diamantes).forEach(([slug, list]) => {
-            const current = Array.isArray(list) ? list.length : 0;
-            const target = rareFursData[slug] ? (Array.isArray(rareFursData[slug]) ? rareFursData[slug].length : Object.keys(rareFursData[slug]).length) : 5;
-            if (current > 0 && current < target) {
-                const animalName = getAnimalPresentationName(slug, items);
-                goals.push({ name: `${animalName} Diamante`, percent: Math.round((current/target)*100), text: `Faltam <strong>${target - current}</strong> para completar o álbum.`, color: '#00bcd4' });
-            }
-        });
-    }
-    if (data.pelagens) {
-        Object.entries(data.pelagens).forEach(([slug, userRares]) => {
-            const current = Object.keys(userRares).length;
-            const target = rareFursData[slug] ? (Array.isArray(rareFursData[slug]) ? rareFursData[slug].length : Object.keys(rareFursData[slug]).length) : 5;
-            if (current > 0 && current < target) {
-                const animalName = getAnimalPresentationName(slug, items);
-                goals.push({ name: `${animalName} Raros`, percent: Math.round((current/target)*100), text: `Falta <strong>${target - current}</strong> variação para fechar a coleção.`, color: '#ff9800' });
-            }
-        });
-    }
-    if (goals.length === 0) return { name: "Nova Jornada", percent: 0, text: "Comece a coletar!", color: '#ffd700' };
-    const randomIndex = Math.floor(Math.random() * goals.length);
-    return goals[randomIndex];
 }
 
 function getMostRecentGrind(data) {
