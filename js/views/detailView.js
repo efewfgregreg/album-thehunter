@@ -841,6 +841,115 @@ export function migrateGreatOnesSaveData(slug) {
 // ============ HISTÓRICO / ARQUIVO TÁTICO DE ABATES ==============
 // =================================================================
 
+
+// ---------- Great One: histórico (V2) — helpers visuais ----------
+const GO_ICON = {
+    great:  ['greatone_save_icon.png', 'greatone_icon.png'],
+    dia:    ['diamante_save_icon.png', 'diamante_icon.png'],
+    rare:   ['raro_save_icon.png', 'pata_icon.png'],
+    super:  ['superaro_save_icon.png', 'coroa_icon.png'],
+    troll:  ['troll_save_icon.png', 'fantasma_icon.png'],
+};
+const goImg = (k, cls = 'go3-ic') => `<img class="${cls}" src="icones/${GO_ICON[k][0]}" alt="" onerror="this.onerror=null;this.src='icones/${GO_ICON[k][1]}'">`;
+const goNum = (n) => (Number(n) || 0).toLocaleString('pt-BR');
+const goAvg = (kills, n) => (kills > 0 && n > 0) ? `1 a cada ${goNum(Math.round(kills / n))}` : '—';
+const goEsc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Datas salvas só com o dia (meia-noite UTC) não podem "voltar um dia" no Brasil: mostra em UTC. Com horário: mostra local.
+function goFmtDate(iso) {
+    if (!iso) return '--/--/----';
+    const d = new Date(iso);
+    if (isNaN(d)) return '--/--/----';
+    const dayOnly = /T00:00:00(\.0+)?Z$/.test(String(iso));
+    return d.toLocaleDateString('pt-BR', dayOnly ? { timeZone: 'UTC' } : undefined);
+}
+function goFmtDuration(ms) {
+    if (!ms || ms < 60000) return null;
+    const min = Math.floor(ms / 60000), d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
+    if (d > 0) return `${d}d ${h}h`;
+    if (h > 0) return `${h}h ${String(m).padStart(2, '0')}min`;
+    return `${m}min`;
+}
+function goReserveName(key) { return key && reservesData[key] ? reservesData[key].name : null; }
+
+function injectGoStyles() {
+    if (document.getElementById('go3-styles')) return;
+    const st = document.createElement('style'); st.id = 'go3-styles';
+    st.textContent = `
+    .go-history-view-container .go3-hero{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0 4px}
+    .go-history-view-container .go3-hero .go3-great{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 0 12px rgba(255,193,7,.45))}
+    .go-history-view-container .go3-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:760px;margin:14px auto 0}
+    .go-history-view-container .go3-sum>div{background:rgba(20,14,28,.75);border:1px solid rgba(163,51,200,.28);border-radius:12px;padding:10px 8px;text-align:center}
+    .go-history-view-container .go3-sum em{display:block;font-style:normal;font-size:.62rem;letter-spacing:1.4px;text-transform:uppercase;color:#9b8fa8;margin-bottom:3px}
+    .go-history-view-container .go3-sum b{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;color:#fff;letter-spacing:.5px;font-weight:400;line-height:1}
+    .go-history-view-container .go3-sum small{display:block;font-size:.62rem;color:#7d7390;margin-top:2px}
+    .go-history-view-container .go-history-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))!important;gap:18px!important;align-items:start}
+    .go3-card{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px;background:linear-gradient(160deg,rgba(32,20,44,.92),rgba(14,10,20,.96));border:1px solid rgba(163,51,200,.4);box-shadow:0 8px 24px rgba(0,0,0,.45);overflow:hidden}
+    .go3-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#ffc107,#a333c8)}
+    .go3-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .go3-date{display:flex;align-items:center;gap:7px;font-size:.78rem;color:#b8aec6;letter-spacing:.4px}
+    .go3-src{font-size:.58rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:99px;border:1px solid rgba(255,255,255,.14);color:#c9c0d6;background:rgba(255,255,255,.04)}
+    .go3-src.game{color:#7fe3f2;border-color:rgba(0,188,212,.45);background:rgba(0,188,212,.08)}
+    .go3-src.grind{color:#e6a8ff;border-color:rgba(163,51,200,.55);background:rgba(163,51,200,.12)}
+    .go3-acts{display:flex;gap:6px}
+    .go3-acts button{width:30px;height:30px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .go3-edit{background:rgba(255,193,7,.1);border:1px solid rgba(255,193,7,.3);color:#ffc107}
+    .go3-del{background:rgba(255,82,82,.1);border:1px solid rgba(255,82,82,.3);color:#ff5252}
+    .go3-kills{text-align:center;line-height:1}
+    .go3-kills b{display:block;font-family:'Bebas Neue',sans-serif;font-size:3.6rem;color:#fff;font-weight:400;letter-spacing:1px;text-shadow:0 0 22px rgba(163,51,200,.45)}
+    .go3-kills span{font-size:.64rem;letter-spacing:2px;color:#8f84a0;text-transform:uppercase}
+    .go3-var{display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.8px;color:#ffc107;background:rgba(255,193,7,.07);border:1px solid rgba(255,193,7,.2);border-radius:8px;padding:5px 8px;text-align:center}
+    .go3-var.none{color:#8f84a0;background:rgba(255,255,255,.02);border:1px dashed rgba(255,255,255,.12)}
+    .go3-var img{width:20px;height:20px;object-fit:contain}
+    .go3-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .go3-pill{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);opacity:.55}
+    .go3-pill.on{opacity:1;background:rgba(163,51,200,.1);border-color:rgba(163,51,200,.35)}
+    .go3-pill .go3-ic{width:26px;height:26px;object-fit:contain}
+    .go3-pill span{font-size:.95rem;font-weight:700;color:#fff}
+    .go3-avgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .go3-avgs div{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.05)}
+    .go3-avgs .go3-ic{width:22px;height:22px;object-fit:contain;flex:0 0 22px}
+    .go3-avgs em{display:block;font-style:normal;font-size:.55rem;letter-spacing:1.2px;text-transform:uppercase;color:#8f84a0}
+    .go3-avgs b{font-size:.82rem;color:#fff;white-space:nowrap}
+    .go3-meta{display:flex;flex-wrap:wrap;gap:6px}
+    .go3-meta span{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;color:#cfc6dc;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:99px;padding:3px 10px}
+    .go3-meta i{color:#a333c8}
+    .go3-note{font-size:.78rem;line-height:1.4;color:#b8aec6;font-style:italic;border-left:2px solid rgba(255,193,7,.4);padding-left:10px;white-space:pre-wrap;word-break:break-word}
+    @media(max-width:560px){.go-history-view-container .go3-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+    /* ---------- modal de registro ---------- */
+    .gm3 .gm3-sec{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06)}
+    .gm3 .gm3-sec>h4{margin:0;font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1.6px;color:#c9a8e6;font-weight:400;display:flex;align-items:center;gap:8px}
+    .gm3 .gm3-sec>h4 img{width:20px;height:20px;object-fit:contain}
+    .gm3 .gm3-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .gm3 .gm3-f{display:flex;flex-direction:column;gap:5px;min-width:0}
+    .gm3 .gm3-f label{font-size:.66rem;letter-spacing:1.2px;text-transform:uppercase;color:#8f84a0}
+    .gm3 .gm3-in{width:100%!important;box-sizing:border-box!important;min-width:0!important;background:rgba(10,7,15,.85)!important;border:1px solid rgba(163,51,200,.35)!important;color:#fff!important;border-radius:9px!important;padding:10px 12px!important;font-size:.95rem!important;outline:none!important;font-family:inherit}
+    .gm3 select.gm3-in{appearance:auto;-webkit-appearance:auto;text-overflow:ellipsis;cursor:pointer}
+    .gm3 .gm3-in:focus{border-color:#a333c8!important;box-shadow:0 0 0 2px rgba(163,51,200,.25)}
+    .gm3 textarea.gm3-in{resize:vertical;min-height:62px}
+    .gm3 .gm3-prev{display:flex;justify-content:center;align-items:center;height:110px;border-radius:12px;background:rgba(5,5,5,.55);border:1px solid rgba(163,51,200,.2);box-shadow:inset 0 0 25px rgba(0,0,0,.9)}
+    .gm3 .gm3-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .gm3 .gm3-st{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;border-radius:11px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06)}
+    .gm3 .gm3-st.wide{grid-column:1/-1;flex-direction:row;justify-content:center;gap:14px}
+    .gm3 .gm3-st .lab{display:flex;align-items:center;gap:7px;font-size:.66rem;letter-spacing:1.3px;text-transform:uppercase;color:#b8aec6}
+    .gm3 .gm3-st .lab img{width:24px;height:24px;object-fit:contain}
+    .gm3 .gm3-step{display:flex;align-items:center;gap:8px;width:100%;justify-content:center}
+    .gm3,.gm3 *{box-sizing:border-box}
+    .gm3{overflow-x:hidden!important}
+    .gm3 .gm3-step button{width:32px!important;min-width:32px!important;max-width:32px!important;height:32px!important;padding:0!important;margin:0!important;flex:0 0 32px;border-radius:50%!important;border:1px solid rgba(163,51,200,.6)!important;background:rgba(163,51,200,.12)!important;color:#e6a8ff!important;font-size:1.1rem!important;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center}
+    .gm3 .gm3-step button:hover{background:#a333c8;color:#fff}
+    .gm3 .gm3-step input{width:64px!important;min-width:0!important;background:transparent;border:none;border-bottom:2px solid rgba(163,51,200,.45);color:#fff;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.8rem;outline:none;padding:0}
+    .gm3 .gm3-step input::-webkit-outer-spin-button,.gm3 .gm3-step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+    .gm3 .gm3-step input{-moz-appearance:textfield}
+    .gm3 .gm3-calc{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.78rem;color:#cfc6dc}
+    .gm3 .gm3-calc div{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:7px 10px;display:flex;align-items:center;gap:8px}
+    .gm3 .gm3-calc img{width:20px;height:20px;object-fit:contain}
+    .gm3 .gm3-calc b{color:#fff}
+    `;
+    document.head.appendChild(st);
+}
+
+
 export function renderGreatOneHistoryView(container, animalName, slug, furName, originReserveKey) {
     migrateGreatOnesSaveData(slug);
 
@@ -909,18 +1018,28 @@ export function renderGreatOneHistoryView(container, animalName, slug, furName, 
         };
     }
     
+    injectGoStyles();
+    const goKillsList = trophies.map(t => Number(t.stats && t.stats.kills) || 0);
+    const goTotalKills = goKillsList.reduce((a, b) => a + b, 0);
+    const goWithKills = goKillsList.filter(k => k > 0);
+    const goAvgKills = goWithKills.length ? Math.round(goWithKills.reduce((a, b) => a + b, 0) / goWithKills.length) : 0;
+    const goBest = goWithKills.length ? Math.min(...goWithKills) : 0;
+    const goTotDia = trophies.reduce((n, t) => n + (Number(t.stats && t.stats.diamonds) || 0) + (Number(t.stats && t.stats.trolls) || 0), 0);
+
     const headerHtml = `
         <div class="go-history-header centered-layout">
-            <div class="go-header-details">
-                <h2>${animalName}</h2>
-                <div class="go-fur-tag" style="background: rgba(163, 51, 200, 0.15) !important; border: 1px solid #a333c8 !important; color: #fff !important;"><i class="fas fa-crown" style="color: #ffc107;"></i> ${baseFurName.toUpperCase()}</div>
-            </div>
-            
-            <div class="go-header-stats-row">
-                <div class="go-stat-badge">
-                    <span class="lbl">REGISTROS</span>
-                    <span class="val">${trophies.length}</span>
+            <div class="go3-hero">
+                ${goImg('great', 'go3-great')}
+                <div class="go-header-details">
+                    <h2>${animalName}</h2>
+                    <div class="go-fur-tag" style="background: rgba(163, 51, 200, 0.15) !important; border: 1px solid #a333c8 !important; color: #fff !important;">${goEsc(baseFurName.toUpperCase())}</div>
                 </div>
+            </div>
+            <div class="go3-sum">
+                <div><em>Registros</em><b>${trophies.length}</b></div>
+                <div><em>Abates somados</em><b>${goNum(goTotalKills)}</b></div>
+                <div><em>Média por Great</em><b>${goAvgKills ? goNum(goAvgKills) : '—'}</b><small>abates</small></div>
+                <div><em>Mais rápido</em><b>${goBest ? goNum(goBest) : '—'}</b><small>abates</small></div>
             </div>
         </div>
         
@@ -928,7 +1047,7 @@ export function renderGreatOneHistoryView(container, animalName, slug, furName, 
             <button id="btn-add-entry" class="action-btn-primary" style="background: #a333c8 !important; border-color: #a333c8 !important; box-shadow: 0 0 15px rgba(163,51,200,0.4) !important;">
                 <i class="fas fa-plus"></i> NOVO REGISTRO
             </button>
-            <p class="info-text-centered"><i class="fas fa-info-circle"></i> Gerencie seus abates individuais abaixo.</p>
+            <p class="info-text-centered"><i class="fas fa-info-circle"></i> Registros feitos pelo contador entram aqui sozinhos. Você também pode adicionar à mão.</p>
         </div>
     `;
     
@@ -948,55 +1067,59 @@ export function renderGreatOneHistoryView(container, animalName, slug, furName, 
         sortedTrophies.forEach((t) => {
             const globalIndex = allTrophies.indexOf(t);
             const stats = t.stats || { kills: 0, diamonds: 0, trolls: 0, rares: 0 };
-            const dateStr = t.date ? new Date(t.date).toLocaleDateString() : '--/--';
-            
+            const kills = Number(stats.kills) || 0, nDia = Number(stats.diamonds) || 0, nRare = Number(stats.rares) || 0,
+                  nSuper = Number(stats.super_raros) || 0, nTroll = Number(stats.trolls) || 0;
+            const srcKind = t.fromGame ? 'game' : (t.fromGrind ? 'grind' : 'manual');
+            const srcLabel = { game: 'Do jogo', grind: 'Do contador', manual: 'Manual' }[srcKind];
+            const reserveName = goReserveName(t.reserve);
+            const dur = (t.startedAt && t.date) ? goFmtDuration(new Date(t.date) - new Date(t.startedAt)) : null;
+            const metaBits = [
+                t.gameScore ? `<span><i class="fas fa-ranking-star"></i> ${goNum(Math.round(t.gameScore * 100) / 100)} pts</span>` : '',
+                t.gameWeight ? `<span><i class="fas fa-weight-hanging"></i> ${goNum(Math.round(t.gameWeight * 10) / 10)} kg</span>` : '',
+                reserveName ? `<span><i class="fas fa-map-marker-alt"></i> ${goEsc(reserveName)}</span>` : '',
+                dur ? `<span><i class="far fa-clock"></i> ${dur}</span>` : '',
+            ].filter(Boolean).join('');
+
             const cardElement = document.createElement('div');
-            cardElement.className = 'go-history-item-card v2';
-            
+            cardElement.className = 'go3-card';
+
             cardElement.innerHTML = `
-                <div class="card-top-bar">
-                    <div class="card-date"><i class="far fa-calendar-alt"></i> ${dateStr}</div>
-                    <div style="display: flex; gap: 8px;">
-                        <button class="btn-edit-item" title="Editar Galhada/Métricas" style="background: rgba(255,193,7,0.1); border: 1px solid rgba(255,193,7,0.3); color: #ffc107; padding: 4px 8px; border-radius: 4px; cursor: pointer; transition: all 0.2s;"><i class="fas fa-edit"></i></button>
-                        <button class="btn-delete-item" title="Excluir" style="background: rgba(255,82,82,0.1); border: 1px solid rgba(255,82,82,0.3); color: #ff5252; padding: 4px 8px; border-radius: 4px; cursor: pointer; transition: all 0.2s;"><i class="fas fa-trash-alt"></i></button>
+                <div class="go3-top">
+                    <div class="go3-date"><i class="far fa-calendar-alt"></i> ${goFmtDate(t.date)} <span class="go3-src ${srcKind}">${srcLabel}</span></div>
+                    <div class="go3-acts">
+                        <button class="btn-edit-item go3-edit" title="Editar registro"><i class="fas fa-edit"></i></button>
+                        <button class="btn-delete-item go3-del" title="Excluir"><i class="fas fa-trash-alt"></i></button>
                     </div>
-                </div>
-                
-                <div class="card-main-stat">
-                    <span class="stat-value-big">${stats.kills}</span>
-                    <span class="stat-label-big">ABATES</span>
                 </div>
 
-                ${t.variation ? `
-                    <div class="card-variation-badge" style="margin: -5px 0 10px 0; font-family:'Bebas Neue', sans-serif; font-size:0.9rem; color:#ffc107; text-align:center; background:rgba(255,193,7,0.06); padding:4px; border-radius:4px; border:1px solid rgba(255,193,7,0.15); letter-spacing:0.5px;">
-                        <i class="fas fa-crown"></i> ${t.variation.toUpperCase()}
-                    </div>
-                ` : `
-                    <div class="card-variation-badge legacy-pending" style="margin: -5px 0 10px 0; font-family:'Bebas Neue', sans-serif; font-size:0.85rem; color:#888; text-align:center; background:rgba(255,255,255,0.02); padding:4px; border-radius:4px; border:1px solid rgba(255,255,255,0.05); letter-spacing:0.5px; border-style: dashed;">
-                        <i class="fas fa-exclamation-triangle"></i> GALHADA NÃO INFORMADA
-                    </div>
-                `}
+                <div class="go3-kills"><b>${goNum(kills)}</b><span>abates</span></div>
 
-                <div class="card-footer-grid">
-                    <div class="stat-pill dia ${stats.diamonds > 0 ? 'active' : ''}">
-                        <i class="fas fa-gem"></i> <span>${stats.diamonds}</span>
-                    </div>
-                    <div class="stat-pill rare ${stats.rares > 0 ? 'active' : ''}">
-                        <i class="fas fa-paw"></i> <span>${stats.rares}</span>
-                    </div>
-                    <div class="stat-pill troll ${stats.trolls > 0 ? 'active' : ''}">
-                        <i class="fas fa-ghost"></i> <span>${stats.trolls}</span>
-                    </div>
+                ${t.variation
+                    ? `<div class="go3-var">${goImg('great', 'go3-ic')} ${goEsc(t.variation.toUpperCase())}</div>`
+                    : `<div class="go3-var none"><i class="fas fa-exclamation-triangle"></i> GALHADA NÃO INFORMADA</div>`}
+
+                <div class="go3-pills">
+                    <div class="go3-pill ${nDia > 0 ? 'on' : ''}" title="Diamantes">${goImg('dia')}<span>${nDia}</span></div>
+                    <div class="go3-pill ${nRare > 0 ? 'on' : ''}" title="Raros">${goImg('rare')}<span>${nRare}</span></div>
+                    <div class="go3-pill ${nSuper > 0 ? 'on' : ''}" title="Super raros">${goImg('super')}<span>${nSuper}</span></div>
+                    <div class="go3-pill ${nTroll > 0 ? 'on' : ''}" title="Trolls">${goImg('troll')}<span>${nTroll}</span></div>
                 </div>
+
+                ${kills > 0 ? `
+                <div class="go3-avgs">
+                    <div>${goImg('dia')}<span><em>Média diamante</em><b>${goAvg(kills, nDia + nTroll)}</b></span></div>
+                    <div>${goImg('rare')}<span><em>Média raros</em><b>${goAvg(kills, nRare)}</b></span></div>
+                </div>` : ''}
+
+                ${metaBits ? `<div class="go3-meta">${metaBits}</div>` : ''}
+                ${t.notes ? `<div class="go3-note">${goEsc(t.notes)}</div>` : ''}
             `;
             
             // Evento de Clique para Editar o Registro Existente
             cardElement.querySelector('.btn-edit-item').onclick = () => {
                 openAddEntryModal(animalName, baseFurName, (updatedData) => {
                     // Mescla as atualizações de forma cirúrgica na referência original da memória
-                    t.date = updatedData.date;
-                    t.variation = updatedData.variation;
-                    t.stats = updatedData.stats;
+                    Object.assign(t, updatedData);
 
                     // Atualização Cruzada Inteligente: Sincroniza retroativamente os cards das abas
                     if (t.variation) {
@@ -1084,18 +1207,25 @@ export function renderGreatOneHistoryView(container, animalName, slug, furName, 
  * Versão AAA HUD Premium - Polimórfica com suporte a Retrocompatibilidade
  */
 function openAddEntryModal(animalName, furName, onSave, trophyToEdit = null) {
+    injectGoStyles();
     const modal = document.getElementById('form-modal');
     modal.className = 'modal-overlay form-modal'; 
     const slug = slugify(animalName);
     const baseFurName = furName.split(' - ')[0].split(' (')[0].trim();
+    const editing = !!trophyToEdit;
+    const ts = (trophyToEdit && trophyToEdit.stats) || {};
 
-    // Valores padrão ou herdados do objeto em edição para preenchimento automático
-    const initialDate = trophyToEdit ? trophyToEdit.date.split('T')[0] : new Date().toISOString().split('T')[0];
-    const initialKills = trophyToEdit ? trophyToEdit.stats.kills : '';
-    const initialDiamonds = trophyToEdit ? trophyToEdit.stats.diamonds : '';
-    const initialRares = trophyToEdit ? trophyToEdit.stats.rares : '';
-    const initialTrolls = trophyToEdit ? trophyToEdit.stats.trolls : '';
+    // Valores padrão ou herdados do objeto em edição
+    const initialDate = trophyToEdit && trophyToEdit.date ? trophyToEdit.date.split('T')[0] : new Date().toISOString().split('T')[0];
+    const initial = {
+        kills: Number(ts.kills) || 0, diamonds: Number(ts.diamonds) || 0, rares: Number(ts.rares) || 0,
+        supers: Number(ts.super_raros) || 0, trolls: Number(ts.trolls) || 0,
+    };
     const initialVariation = trophyToEdit ? trophyToEdit.variation : '';
+    const initialReserve = trophyToEdit ? (trophyToEdit.reserve || '') : '';
+    const initialScore = trophyToEdit && trophyToEdit.gameScore ? trophyToEdit.gameScore : '';
+    const initialWeight = trophyToEdit && trophyToEdit.gameWeight ? trophyToEdit.gameWeight : '';
+    const initialNotes = trophyToEdit && trophyToEdit.notes ? trophyToEdit.notes : '';
 
     const getSpeciesDataFlexibly = (dataSource, currentSlug) => {
         if (!dataSource) return [];
@@ -1108,7 +1238,7 @@ function openAddEntryModal(animalName, furName, onSave, trophyToEdit = null) {
     const rawFursData = getSpeciesDataFlexibly(greatsFursData, slug);
     const variations = [];
     
-    const normalize = (str) => str ? str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim() : "";
+    const normalize = (str) => str ? str.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim() : "";
     const targetNormalized = normalize(baseFurName);
 
     rawFursData.forEach(item => {
@@ -1128,79 +1258,84 @@ function openAddEntryModal(animalName, furName, onSave, trophyToEdit = null) {
     const placeholderPath = `animais/${slug}.webp`;
     const imgTag = createSafeImgTag(primaryPath, '', placeholderPath, baseFurName);
 
+    const accent = editing ? '#ffc107' : '#a333c8';
+    const reserveOptions = Object.entries(reservesData || {})
+        .map(([k, r]) => ({ k, n: (r && r.name) || k })).sort((a, b) => a.n.localeCompare(b.n, 'pt-BR'))
+        .map(o => `<option value="${goEsc(o.k)}" ${o.k === initialReserve ? 'selected' : ''}>${goEsc(o.n)}</option>`).join('');
+
     const variationHtml = variations.length > 0 ? `
-        <div class="date-section" style="margin-top: 4px; width: 100%; box-sizing: border-box;">
-            <label style="font-family:'Bebas Neue', sans-serif; font-size: 0.95rem; color: #ffc107; letter-spacing: 1.2px; display: block; margin-bottom: 6px;"><i class="fas fa-crown"></i> REGISTRAR MODELO DE GALHADA / PRESA (OPCIONAL)</label>
-            <div style="position: relative; width: 100%;">
-                <select id="input-variation" class="tactical-date-input" style="width: 100%; background: rgba(25, 18, 32, 0.85) url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23ffc107\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'6 9 12 15 18 9\'></polyline></svg>') no-repeat right 15px center; background-size: 16px; border: 1px solid rgba(163, 51, 200, 0.4); color: #fff; padding: 12px 40px 12px 15px; border-radius: 8px; font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.8px; outline: none; cursor: pointer; transition: all 0.3s; appearance: none; -webkit-appearance: none; -moz-appearance: none; box-sizing: border-box; box-shadow: inset 0 0 10px rgba(0,0,0,0.5);">
-                    <option value="" style="background: #100c16; color: #888;">-- NÃO ESPECIFICADO / APENAS PELAGEM --</option>
-                    ${variations.map(v => `<option value="${v}" style="background: #100c16; color: #fff;" ${normalize(v) === normalize(initialVariation) ? 'selected' : ''}>${v.toUpperCase()}</option>`).join('')}
-                </select>
+        <div class="gm3-f">
+            <label>Modelo de galhada / presa</label>
+            <select id="input-variation" class="gm3-in">
+                <option value="">Só a pelagem (sem galhada)</option>
+                ${variations.map(v => `<option value="${goEsc(v)}" ${normalize(v) === normalize(initialVariation) ? 'selected' : ''}>${goEsc(v.toUpperCase())}</option>`).join('')}
+            </select>
+        </div>` : '';
+
+    const stat = (id, key, label, val, wide = false) => `
+        <div class="gm3-st ${wide ? 'wide' : ''}">
+            <div class="lab">${key === 'skull' ? '<i class="fas fa-skull" style="color:#ff4d4d;font-size:1.2rem"></i>' : goImg(key, '')} ${label}</div>
+            <div class="gm3-step">
+                <button type="button" data-t="${id}" data-d="-1" aria-label="menos">−</button>
+                <input type="number" id="${id}" min="0" placeholder="0" value="${val || ''}">
+                <button type="button" data-t="${id}" data-d="1" aria-label="mais">+</button>
             </div>
-        </div>
-    ` : '';
+        </div>`;
 
     modal.innerHTML = `
-        <div class="modal-content-box go-dossier-modal input-mode" style="max-width: 480px; width: 92%; max-height: 90vh; overflow-y: auto; background: rgba(14, 10, 20, 0.98); border: 2px solid ${trophyToEdit ? '#ffc107' : '#a333c8'}; box-shadow: 0 0 40px ${trophyToEdit ? 'rgba(255,193,7,0.35)' : 'rgba(163,51,200,0.45)'}, inset 0 0 20px rgba(0,0,0,0.6); border-radius: 16px; padding: 30px 25px; backdrop-filter: blur(30px); position: relative; box-sizing: border-box; display: flex; flex-direction: column; gap: 0;">
-            
-            <div class="card-glint" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(255,255,255,0.02) 0%, transparent 50%); pointer-events: none;"></div>
+        <div class="modal-content-box go-dossier-modal gm3 input-mode" style="max-width: 500px; width: 94%; max-height: 92vh; overflow-y: auto; background: rgba(14, 10, 20, 0.98); border: 2px solid ${accent}; box-shadow: 0 0 40px ${editing ? 'rgba(255,193,7,0.35)' : 'rgba(163,51,200,0.45)'}, inset 0 0 20px rgba(0,0,0,0.6); border-radius: 16px; padding: 26px 22px !important; backdrop-filter: blur(30px); position: relative; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px;">
 
-            <div class="go-modal-header centered" style="text-align: center; margin-bottom: 20px; border-bottom: 1px solid rgba(163, 51, 200, 0.25); padding-bottom: 14px; width: 100%; box-sizing: border-box;">
-                <span class="dossier-label" style="font-family:'Bebas Neue', sans-serif; font-size: 0.85rem; color: ${trophyToEdit ? '#ffc107' : '#a333c8'}; letter-spacing: 2px; font-weight: bold; display: block; margin-bottom: 3px;">${trophyToEdit ? 'ATUALIZAR ARQUIVO HISTÓRICO' : 'NOVO REGISTRO TÁTICO'}</span>
-                <h3 style="font-family:'Bebas Neue', sans-serif; font-size: 2.6rem; color: #fff; letter-spacing: 1px; margin: 0; text-transform: uppercase; line-height: 1.1;">${animalName}</h3>
-                <div class="go-fur-tag" style="display: inline-flex; align-items: center; gap: 6px; background: rgba(163, 51, 200, 0.15); border: 1px solid #a333c8; color: #fff; padding: 5px 16px; border-radius: 20px; font-family:'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.5px; margin-top: 10px; box-shadow: 0 0 12px rgba(163,51,200,0.25);"><i class="fas fa-trophy" style="color: #ffc107;"></i> ${baseFurName.toUpperCase()}</div>
+            <div class="go-modal-header centered" style="text-align: center; border-bottom: 1px solid rgba(163, 51, 200, 0.25); padding-bottom: 12px; width: 100%; box-sizing: border-box;">
+                <span class="dossier-label" style="font-family:'Bebas Neue', sans-serif; font-size: 0.85rem; color: ${accent}; letter-spacing: 2px; font-weight: bold; display: block; margin-bottom: 3px;">${editing ? 'ATUALIZAR REGISTRO' : 'NOVO REGISTRO MANUAL'}</span>
+                <h3 style="font-family:'Bebas Neue', sans-serif; font-size: 2.4rem; color: #fff; letter-spacing: 1px; margin: 0; text-transform: uppercase; line-height: 1.1;">${goEsc(animalName)}</h3>
+                <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(163, 51, 200, 0.15); border: 1px solid #a333c8; color: #fff; padding: 4px 16px 4px 10px; border-radius: 20px; font-family:'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.5px; margin-top: 8px;">${goImg('great', 'go3-ic').replace('class="go3-ic"', 'style="width:22px;height:22px;object-fit:contain"')} ${goEsc(baseFurName.toUpperCase())}</div>
             </div>
-            
-            <div class="go-form-body" style="display: flex; flex-direction: column; gap: 16px; width: 100%; box-sizing: border-box;">
-                
-                <div class="modal-image-preview-container" style="width: 100%; height: 120px; display: flex; justify-content: center; align-items: center; background: rgba(5, 5, 5, 0.5); border-radius: 12px; padding: 12px; border: 1px solid rgba(163, 51, 200, 0.2); overflow: hidden; box-shadow: inset 0 0 25px rgba(0,0,0,0.95); box-sizing: border-box;">
-                    <div style="width: 100%; height: 100%; display: flex; justify-content: center; align-items: center;">
-                        ${imgTag.replace('<img', '<img style="max-width: 100%; max-height: 100%; object-fit: contain !important; filter: drop-shadow(0 0 10px rgba(163,51,200,0.5)); transform: scale(1.05);"' )}
-                    </div>
-                </div>
 
-                <div class="date-section" style="width: 100%; box-sizing: border-box;">
-                    <label style="font-family:'Bebas Neue', sans-serif; font-size: 0.95rem; color: #888; letter-spacing: 1.2px; display: block; margin-bottom: 6px;">DATA DA CAPTURA</label>
-                    <input type="date" id="input-date" value="${initialDate}" class="tactical-date-input" style="width: 100%; background: rgba(25, 20, 32, 0.6); border: 1px solid rgba(163, 51, 200, 0.3); color: #fff; padding: 12px; border-radius: 8px; font-family: sans-serif; font-size: 1rem; outline: none; transition: all 0.3s; box-sizing: border-box; box-shadow: inset 0 0 10px rgba(0,0,0,0.3);">
+            <section class="gm3-sec">
+                <h4>${goImg('great', '').replace('<img', '<img style="width:20px;height:20px"')} TROFÉU</h4>
+                <div class="gm3-prev">
+                    ${imgTag.replace('<img', '<img style="max-width: 90%; max-height: 92px; object-fit: contain !important; filter: drop-shadow(0 0 10px rgba(163,51,200,0.5));"' )}
                 </div>
-
                 ${variationHtml}
+                <div class="gm3-row">
+                    <div class="gm3-f"><label>Pontuação (opcional)</label><input type="number" step="0.01" min="0" id="input-score" class="gm3-in" placeholder="ex.: 212.4" value="${initialScore}"></div>
+                    <div class="gm3-f"><label>Peso em kg (opcional)</label><input type="number" step="0.1" min="0" id="input-weight" class="gm3-in" placeholder="ex.: 540" value="${initialWeight}"></div>
+                </div>
+            </section>
 
-                <div style="width: 100%; box-sizing: border-box;">
-                    <label style="font-family:'Bebas Neue', sans-serif; font-size: 0.95rem; color: #888; letter-spacing: 1.2px; display: block; margin-top: 2px; margin-bottom: 8px;">MÉTRICAS COLETADAS DO GRIND</label>
-                    <div class="tactical-input-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; width: 100%; box-sizing: border-box;">
-                        
-                        <div class="stat-input-cell kills" style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); padding: 12px 10px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; position: relative; transition: all 0.25s; box-sizing: border-box;">
-                            <div class="cell-icon" style="color: #ff4d4d; font-size: 1.2rem; margin-bottom: 3px;"><i class="fas fa-skull"></i></div>
-                            <label style="font-family:'Bebas Neue', sans-serif; font-size: 0.85rem; color: #aaa; letter-spacing: 0.5px;">ABATES</label>
-                            <input type="number" id="input-kills" placeholder="0" min="0" value="${initialKills}" style="width: 80%; background: transparent; border: none; border-bottom: 2px solid rgba(255,77,77,0.3); color: #fff; text-align: center; font-family:'Bebas Neue', sans-serif; font-size: 1.7rem; outline: none; margin-top: 5px; padding: 2px 0;">
-                        </div>
-
-                        <div class="stat-input-cell diamonds" style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); padding: 12px 10px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; position: relative; transition: all 0.25s; box-sizing: border-box;">
-                            <div class="cell-icon" style="color: #00bcd4; font-size: 1.2rem; margin-bottom: 3px;"><i class="fas fa-gem"></i></div>
-                            <label style="font-family:'Bebas Neue', sans-serif; font-size: 0.85rem; color: #aaa; letter-spacing: 0.5px;">DIAMANTES</label>
-                            <input type="number" id="input-diamonds" placeholder="0" min="0" value="${initialDiamonds}" style="width: 80%; background: transparent; border: none; border-bottom: 2px solid rgba(0,188,212,0.3); color: #fff; text-align: center; font-family:'Bebas Neue', sans-serif; font-size: 1.7rem; outline: none; margin-top: 5px; padding: 2px 0;">
-                        </div>
-
-                        <div class="stat-input-cell rares" style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); padding: 12px 10px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; position: relative; transition: all 0.25s; box-sizing: border-box;">
-                            <div class="cell-icon" style="color: #ff9800; font-size: 1.2rem; margin-bottom: 3px;"><i class="fas fa-paw"></i></div>
-                            <label style="font-family:'Bebas Neue', sans-serif; font-size: 0.85rem; color: #aaa; letter-spacing: 0.5px;">RAROS</label>
-                            <input type="number" id="input-rares" placeholder="0" min="0" value="${initialRares}" style="width: 80%; background: transparent; border: none; border-bottom: 2px solid rgba(255,152,0,0.3); color: #fff; text-align: center; font-family:'Bebas Neue', sans-serif; font-size: 1.7rem; outline: none; margin-top: 5px; padding: 2px 0;">
-                        </div>
-
-                        <div class="stat-input-cell trolls" style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); padding: 12px 10px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; position: relative; transition: all 0.25s; box-sizing: border-box;">
-                            <div class="cell-icon" style="color: #00e5ff; font-size: 1.2rem; margin-bottom: 3px;"><i class="fas fa-ghost"></i></div>
-                            <label style="font-family:'Bebas Neue', sans-serif; font-size: 0.85rem; color: #aaa; letter-spacing: 0.5px;">TROLLS</label>
-                            <input type="number" id="input-trolls" placeholder="0" min="0" value="${initialTrolls}" style="width: 80%; background: transparent; border: none; border-bottom: 2px solid rgba(0,229,255,0.3); color: #fff; text-align: center; font-family:'Bebas Neue', sans-serif; font-size: 1.7rem; outline: none; margin-top: 5px; padding: 2px 0;">
-                        </div>
-                        
+            <section class="gm3-sec">
+                <h4><i class="far fa-calendar-alt"></i> QUANDO E ONDE</h4>
+                <div class="gm3-row">
+                    <div class="gm3-f"><label>Data da captura</label><input type="date" id="input-date" value="${initialDate}" class="gm3-in"></div>
+                    <div class="gm3-f"><label>Reserva (opcional)</label>
+                        <select id="input-reserve" class="gm3-in"><option value="">Não informada</option>${reserveOptions}</select>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <div class="go-btn-group" style="display: flex; gap: 14px; margin-top: 25px; border-top: 1px solid rgba(163, 51, 200, 0.25); padding-top: 20px; width: 100%; box-sizing: border-box;">
-                <button id="btn-cancel-add" class="go-btn go-btn-secondary" style="flex: 1; padding: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: #bbb; border-radius: 8px; font-family:'Bebas Neue', sans-serif; font-size: 1.25rem; letter-spacing: 1.2px; cursor: pointer; transition: all 0.2s; box-sizing: border-box;">CANCELAR</button>
-                <button id="btn-confirm-add" class="go-btn go-btn-primary" style="flex: 1; padding: 14px; background: ${trophyToEdit ? '#ffc107' : '#a333c8'}; border: 1px solid ${trophyToEdit ? '#ffc107' : '#a333c8'}; color: ${trophyToEdit ? '#111' : '#fff'}; border-radius: 8px; font-family:'Bebas Neue', sans-serif; font-size: 1.25rem; letter-spacing: 1.2px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 15px rgba(163,51,200,0.4); font-weight: bold; box-sizing: border-box;">${trophyToEdit ? 'SALVAR ALTERAÇÕES' : 'SALVAR REGISTRO'}</button>
+            <section class="gm3-sec">
+                <h4><i class="fas fa-chart-bar"></i> MÉTRICAS DO GRIND</h4>
+                <div class="gm3-stats">
+                    ${stat('input-kills', 'skull', 'Abates', initial.kills, true)}
+                    ${stat('input-diamonds', 'dia', 'Diamantes', initial.diamonds)}
+                    ${stat('input-rares', 'rare', 'Raros', initial.rares)}
+                    ${stat('input-supers', 'super', 'Super raros', initial.supers)}
+                    ${stat('input-trolls', 'troll', 'Trolls', initial.trolls)}
+                </div>
+                <div class="gm3-calc">
+                    <div>${goImg('dia', '')}<span>Média diamante<br><b id="calc-dia">—</b></span></div>
+                    <div>${goImg('rare', '')}<span>Média raros<br><b id="calc-rare">—</b></span></div>
+                </div>
+            </section>
+
+            <section class="gm3-sec">
+                <h4><i class="far fa-sticky-note"></i> ANOTAÇÃO (OPCIONAL)</h4>
+                <textarea id="input-notes" class="gm3-in" maxlength="400" placeholder="Ex.: encontrado no fim da tarde, perto do lago...">${goEsc(initialNotes)}</textarea>
+            </section>
+
+            <div class="go-btn-group" style="display: flex; gap: 14px; border-top: 1px solid rgba(163, 51, 200, 0.25); padding-top: 16px; width: 100%; box-sizing: border-box;">
+                <button id="btn-cancel-add" class="go-btn go-btn-secondary" style="flex: 1; padding: 13px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: #bbb; border-radius: 8px; font-family:'Bebas Neue', sans-serif; font-size: 1.25rem; letter-spacing: 1.2px; cursor: pointer; box-sizing: border-box;">CANCELAR</button>
+                <button id="btn-confirm-add" class="go-btn go-btn-primary" style="flex: 1; padding: 13px; background: ${accent}; border: 1px solid ${accent}; color: ${editing ? '#111' : '#fff'}; border-radius: 8px; font-family:'Bebas Neue', sans-serif; font-size: 1.25rem; letter-spacing: 1.2px; cursor: pointer; box-shadow: 0 4px 15px rgba(163,51,200,0.4); font-weight: bold; box-sizing: border-box;">${editing ? 'SALVAR ALTERAÇÕES' : 'SALVAR REGISTRO'}</button>
             </div>
         </div>`;
 
@@ -1217,27 +1352,30 @@ function openAddEntryModal(animalName, furName, onSave, trophyToEdit = null) {
         document.head.appendChild(styleTag);
     }
 
-    modal.querySelectorAll('.tactical-input-grid input').forEach(input => {
-        input.addEventListener('focus', () => {
-            input.parentElement.style.background = 'rgba(163, 51, 200, 0.08)';
-            input.parentElement.style.borderColor = 'rgba(163, 51, 200, 0.4)';
-            input.parentElement.style.transform = 'translateY(-2px)';
-        });
-        input.addEventListener('blur', () => {
-            input.parentElement.style.background = 'rgba(255, 255, 255, 0.01)';
-            input.parentElement.style.borderColor = 'rgba(255, 255, 255, 0.05)';
-            input.parentElement.style.transform = 'translateY(0)';
-        });
+    const num = (id) => Math.max(0, parseInt(modal.querySelector('#' + id).value, 10) || 0);
+    const recalc = () => {
+        const k = num('input-kills');
+        modal.querySelector('#calc-dia').textContent = goAvg(k, num('input-diamonds') + num('input-trolls'));
+        modal.querySelector('#calc-rare').textContent = goAvg(k, num('input-rares'));
+    };
+    modal.querySelectorAll('.gm3-step button').forEach(b => {
+        b.onclick = () => {
+            const inp = modal.querySelector('#' + b.dataset.t);
+            inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) + Number(b.dataset.d));
+            recalc();
+        };
     });
+    modal.querySelectorAll('.gm3-step input').forEach(i => i.addEventListener('input', recalc));
+    recalc();
 
     modal.style.display = 'flex';
-    setTimeout(() => document.getElementById('input-kills').focus(), 100);
+    setTimeout(() => modal.querySelector('#input-kills').focus(), 100);
 
     modal.querySelector('#btn-cancel-add').onclick = () => closeModal('form-modal');
     
     modal.querySelector('#btn-confirm-add').onclick = () => {
-        const selectedDate = document.getElementById('input-date').value;
-        const selectedVariation = document.getElementById('input-variation')?.value || null;
+        const selectedDate = modal.querySelector('#input-date').value;
+        const selectedVariation = modal.querySelector('#input-variation')?.value || null;
         
         if (!selectedDate) {
             alert("Por favor, selecione uma data.");
@@ -1245,15 +1383,22 @@ function openAddEntryModal(animalName, furName, onSave, trophyToEdit = null) {
         }
 
         const payloadData = {
-            date: selectedDate ? new Date(selectedDate).toISOString() : new Date().toISOString(),
+            date: new Date(selectedDate).toISOString(),
             variation: selectedVariation,
             stats: {
-                kills: parseInt(document.getElementById('input-kills').value) || 0,
-                diamonds: parseInt(document.getElementById('input-diamonds').value) || 0,
-                trolls: parseInt(document.getElementById('input-trolls').value) || 0,
-                rares: parseInt(document.getElementById('input-rares').value) || 0
-            }
+                kills: num('input-kills'),
+                diamonds: num('input-diamonds'),
+                trolls: num('input-trolls'),
+                rares: num('input-rares'),
+                super_raros: num('input-supers')
+            },
+            reserve: modal.querySelector('#input-reserve').value || null,
+            notes: modal.querySelector('#input-notes').value.trim() || null,
         };
+        const sc = parseFloat(modal.querySelector('#input-score').value), wt = parseFloat(modal.querySelector('#input-weight').value);
+        if (sc > 0) payloadData.gameScore = sc; else if (editing) payloadData.gameScore = null;
+        if (wt > 0) payloadData.gameWeight = wt; else if (editing) payloadData.gameWeight = null;
+        if (!editing) payloadData.source = 'manual';
         
         closeModal('form-modal');
         if (onSave) onSave(payloadData);

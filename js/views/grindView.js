@@ -1329,14 +1329,20 @@ function openGrindDetailModal(sessionId, type, killCount) {
 
                     // Cria o log preenchendo automaticamente as informações do Grind atual!
                     const newTrophyEntry = {
+                        id: Date.now(),
                         date: new Date().toISOString(),
                         furName: baseFurName,
                         variation: selectedVariation || null,
+                        fromGrind: true,                              // veio do contador (aparece como "Do contador")
+                        reserve: session.reserveKey || null,
+                        startedAt: session.startDate || null,         // início do grind: o histórico mostra a duração
+                        grindId: session.id,
                         stats: {
                             kills: session.counts.total || 0,
                             diamonds: session.counts.diamonds?.length || 0,
                             trolls: session.counts.trolls?.length || 0,
-                            rares: session.counts.rares?.length || 0
+                            rares: session.counts.rares?.length || 0,
+                            super_raros: session.counts.super_raros?.length || 0
                         }
                     };
                     savedData.greats[animalSlug].trophies.push(newTrophyEntry);
