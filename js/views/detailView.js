@@ -663,6 +663,39 @@ function renderSuperRareDetailView(container, name, slug, originReserveKey = nul
  * Motor de Migração Refinado - Garantia de Integridade para Registros Legados
  * Processa a transição de arquivos antigos para o formato unificado de troféus.
  */
+// Junta o troféu do jogo (data exata do save) ao registro manual / do contador da mesma pelagem. A data do jogo vence.
+function linkGameDates(node, norm) {
+    const T = node.trophies || [];
+    const midnight = (d) => /T00:00:00(\.0+)?Z$/.test(String(d || ''));
+    const zero = (t) => !['kills', 'diamonds', 'rares', 'trolls', 'super_raros'].some(k => Number(t.stats && t.stats[k]) > 0);
+    // registro "do jogo": marcado pelo app, ou (versões antigas) sem abates, sem anotação e com horário real (manual é sempre meia-noite)
+    const isGame = (t) => t.fromGame || (!t.fromGrind && t.source !== 'manual' && !t.dateFromGame && zero(t) && !t.notes && !midnight(t.date));
+    const ts = (t) => new Date(t.date).getTime() || 0;
+    const games = T.filter(t => isGame(t) && !t.dateFromGame).sort((a, b) => ts(a) - ts(b));
+    const used = new Set();
+    let changed = false;
+    for (const g of games) {
+        const cands = T.filter(m => m !== g && !isGame(m) && !m.dateFromGame && !used.has(m)
+            && norm(m.furName) === norm(g.furName)
+            && (!g.variation || !m.variation || norm(m.variation) === norm(g.variation)));
+        if (!cands.length) continue;
+        const gt = ts(g);
+        cands.sort((a, b) => Math.abs(ts(a) - gt) - Math.abs(ts(b) - gt));
+        const m = cands[0];
+        used.add(m);
+        m.manualDate = m.date;               // guarda a data que você tinha (dá para voltar editando o registro)
+        m.date = g.date;
+        m.dateFromGame = true;
+        if (g.gameScore && !m.gameScore) m.gameScore = g.gameScore;
+        if (g.gameWeight && !m.gameWeight) m.gameWeight = g.gameWeight;
+        if (g.variation && !m.variation) m.variation = g.variation;
+        m.gameId = g.id;
+        T.splice(T.indexOf(g), 1);
+        changed = true;
+    }
+    return changed;
+}
+
 export function migrateGreatOnesSaveData(slug) {
     if (!savedData || !savedData.greats) return;
     
@@ -760,6 +793,7 @@ export function migrateGreatOnesSaveData(slug) {
 
                     if (!isDuplicate) {
                         speciesNode.trophies.push({
+                            ...oldTrophy,                                  // mantém fromGame, pontuação e peso lidos do save
                             id: oldTrophy.id || Date.now() + Math.random(),
                             date: oldTrophy.date || new Date().toISOString(),
                             furName: officialFurName,
@@ -768,7 +802,8 @@ export function migrateGreatOnesSaveData(slug) {
                                 kills: parseInt(oldTrophy.stats?.kills || oldTrophy.abates || 0),
                                 diamonds: parseInt(oldTrophy.stats?.diamonds || oldTrophy.diamantes || 0),
                                 rares: parseInt(oldTrophy.stats?.rares || oldTrophy.pelesRaras || 0),
-                                trolls: parseInt(oldTrophy.stats?.trolls || 0)
+                                trolls: parseInt(oldTrophy.stats?.trolls || 0),
+                                super_raros: parseInt(oldTrophy.stats?.super_raros || 0)
                             }
                         });
                     }
@@ -777,6 +812,10 @@ export function migrateGreatOnesSaveData(slug) {
         });
         delete speciesNode.furs;
     }
+
+    // 2b. DATA DO JOGO MANDA: o troféu lido do save (com a data real) se junta ao registro que você digitou/contou
+    //     do mesmo Great One e passa a valer a data do jogo. Os abates e anotações do seu registro ficam.
+    linkGameDates(speciesNode, normalizeForMatch);
 
     // 3. ENGENHARIA DE SINCRONIZAÇÃO DO CHECKLIST COM PURGA ABSOLUTA DE COMBOS FANTASMAS
     if (!savedData.greatOnes) savedData.greatOnes = {};
@@ -868,6 +907,13 @@ function goFmtDuration(ms) {
     if (d > 0) return `${d}d ${h}h`;
     if (h > 0) return `${h}h ${String(m).padStart(2, '0')}min`;
     return `${m}min`;
+}
+function goInputDate(iso) {
+    if (!iso) return new Date().toISOString().split('T')[0];
+    if (/T00:00:00(\.0+)?Z$/.test(String(iso))) return String(iso).split('T')[0];
+    const d = new Date(iso); if (isNaN(d)) return String(iso).split('T')[0];
+    const z = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
 }
 function goReserveName(key) { return key && reservesData[key] ? reservesData[key].name : null; }
 
@@ -1069,8 +1115,8 @@ export function renderGreatOneHistoryView(container, animalName, slug, furName, 
             const stats = t.stats || { kills: 0, diamonds: 0, trolls: 0, rares: 0 };
             const kills = Number(stats.kills) || 0, nDia = Number(stats.diamonds) || 0, nRare = Number(stats.rares) || 0,
                   nSuper = Number(stats.super_raros) || 0, nTroll = Number(stats.trolls) || 0;
-            const srcKind = t.fromGame ? 'game' : (t.fromGrind ? 'grind' : 'manual');
-            const srcLabel = { game: 'Do jogo', grind: 'Do contador', manual: 'Manual' }[srcKind];
+            const srcKind = (t.dateFromGame || t.fromGame) ? 'game' : (t.fromGrind ? 'grind' : 'manual');
+            const srcLabel = t.dateFromGame ? 'Data do jogo' : { game: 'Do jogo', grind: 'Do contador', manual: 'Manual' }[srcKind];
             const reserveName = goReserveName(t.reserve);
             const dur = (t.startedAt && t.date) ? goFmtDuration(new Date(t.date) - new Date(t.startedAt)) : null;
             const metaBits = [
@@ -1216,7 +1262,7 @@ function openAddEntryModal(animalName, furName, onSave, trophyToEdit = null) {
     const ts = (trophyToEdit && trophyToEdit.stats) || {};
 
     // Valores padrão ou herdados do objeto em edição
-    const initialDate = trophyToEdit && trophyToEdit.date ? trophyToEdit.date.split('T')[0] : new Date().toISOString().split('T')[0];
+    const initialDate = goInputDate(trophyToEdit && trophyToEdit.date);
     const initial = {
         kills: Number(ts.kills) || 0, diamonds: Number(ts.diamonds) || 0, rares: Number(ts.rares) || 0,
         supers: Number(ts.super_raros) || 0, trolls: Number(ts.trolls) || 0,
@@ -1383,7 +1429,8 @@ function openAddEntryModal(animalName, furName, onSave, trophyToEdit = null) {
         }
 
         const payloadData = {
-            date: new Date(selectedDate).toISOString(),
+            // data não mexida na edição: mantém o horário original (ex.: data lida do jogo)
+            date: (editing && selectedDate === initialDate) ? trophyToEdit.date : new Date(selectedDate).toISOString(),
             variation: selectedVariation,
             stats: {
                 kills: num('input-kills'),
@@ -1399,6 +1446,7 @@ function openAddEntryModal(animalName, furName, onSave, trophyToEdit = null) {
         if (sc > 0) payloadData.gameScore = sc; else if (editing) payloadData.gameScore = null;
         if (wt > 0) payloadData.gameWeight = wt; else if (editing) payloadData.gameWeight = null;
         if (!editing) payloadData.source = 'manual';
+        if (editing && selectedDate !== initialDate) payloadData.dateFromGame = false;   // você mudou a data à mão
         
         closeModal('form-modal');
         if (onSave) onSave(payloadData);
