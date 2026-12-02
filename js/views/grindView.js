@@ -341,6 +341,37 @@ function clearGrindHeader(mainContent) {
     const h2 = ph.querySelector('h2'); if (h2) h2.textContent = h2.textContent;
 }
 
+
+function injectGvStyles(){
+    if (document.getElementById('gv-styles')) return;
+    const st = document.createElement('style'); st.id = 'gv-styles';
+    st.textContent = `
+    .grind-v3-card .gv-top{display:flex!important;align-items:center;gap:14px;padding:16px 18px;background:#14161b!important;border-bottom:1px solid rgba(255,255,255,.06);position:relative;border-radius:14px 14px 0 0}
+    .grind-v3-card .gv-thumb{width:52px;height:52px;flex:0 0 52px;border-radius:12px;background-size:cover;background-position:center;border:1px solid rgba(255,255,255,.12)}
+    .grind-v3-card .gv-id{flex:1;min-width:0}
+    .grind-v3-card .gv-name{margin:0!important;font-family:'Bebas Neue',sans-serif;font-size:2rem!important;letter-spacing:1.5px;line-height:1.05;color:#fff!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none!important}
+    .grind-v3-card .gv-chip{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:.72rem;color:#9aa3ad;background:rgba(255,255,255,.06);padding:2px 10px;border-radius:99px}
+    .grind-v3-card .gv-more{position:relative}
+    .grind-v3-card .gv-more-btn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:transparent;color:#9aa3ad;cursor:pointer}
+    .grind-v3-card .gv-more-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
+    .grind-v3-card .gv-menu{position:absolute;right:0;top:42px;z-index:20;background:#1d2026;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:4px;min-width:160px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+    .grind-v3-card .gv-menu[hidden]{display:none!important}
+    .grind-v3-card .gv-menu button{width:100%;text-align:left;background:transparent;border:none;color:#ff6b6b;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+    .grind-v3-card .gv-menu button:hover{background:rgba(255,82,82,.12)}
+    .grind-v3-card .gv-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 16px 0}
+    .grind-v3-card .gv-stats span{display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.04);border-radius:10px;padding:8px 6px;text-align:center}
+    .grind-v3-card .gv-stats em{font-style:normal;font-size:.6rem;text-transform:uppercase;letter-spacing:1px;color:#8b94a0}
+    .grind-v3-card .gv-stats b{font-size:.95rem;color:#fff}
+    .grind-v3-card .gv-per-dia{margin-top:8px;font-size:.78rem;color:#9aa3ad}
+    .grind-v3-card .gv-per-dia i{color:#00e5ff}
+    .grind-v3-card .gv-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 15px 8px}
+    .grind-v3-card .gv-actions button{padding:12px 6px;background:#1d2026;border:1px solid rgba(255,255,255,.1);color:var(--primary-color);font-weight:700;border-radius:10px;cursor:pointer;font-size:.82rem;text-transform:uppercase;letter-spacing:.5px}
+    .grind-v3-card .gv-actions button:hover{border-color:var(--primary-color);background:rgba(0,188,212,.1)}
+    @media(max-width:520px){.grind-v3-card .gv-stats{grid-template-columns:repeat(2,1fr)}.grind-v3-card .gv-actions{grid-template-columns:1fr}}
+    `;
+    document.head.appendChild(st);
+}
+
 export async function renderGrindCounterView(sessionId) {
     const session = savedData.grindSessions.find(s => s.id === sessionId);
     if (!session) return renderMainView('grind');
@@ -383,9 +414,10 @@ export async function renderGrindCounterView(sessionId) {
     
     const mainContent = document.querySelector('.main-content');
     const container = mainContent.querySelector('.content-container');
-    setGrindHeader(mainContent, { title: 'Grind ativo', sub: `${animalName} · ${reserveName}`, back: 'Meus grinds', backTitle: 'Voltar para Meus Grinds', onBack: () => renderMainView('grind') });
+    setGrindHeader(mainContent, { title: 'Grind ativo', sub: '', back: 'Meus grinds', backTitle: 'Voltar para Meus Grinds', onBack: () => renderMainView('grind') });
 
     container.innerHTML = '';
+    injectGvStyles();
     const totalKills = session.counts.total || 0;
     const percentage = Math.min((totalKills / 3000) * 100, 100);
 
@@ -409,22 +441,24 @@ export async function renderGrindCounterView(sessionId) {
     grindContainer.className = 'grind-container';
     grindContainer.innerHTML = `
         <div class="grind-v3-card">
-            <div class="v3-header" style="background-image: url('animais/${animalSlug.replace(/-/g, '_')}.webp');">
-                <div class="v3-overlay-top">
-                    <h2 class="v3-animal-name">${animalName}</h2>
-                    <span class="v3-reserve-tag"><i class="fas fa-map-marker-alt"></i> ${reserveName}</span>
+            <div class="gv-top">
+                <div class="gv-thumb" style="background-image:url('animais/${animalSlug.replace(/-/g, '_')}.webp');"></div>
+                <div class="gv-id">
+                    <h2 class="gv-name">${animalName}</h2>
+                    <span class="gv-chip"><i class="fas fa-map-marker-alt"></i> ${reserveName}</span>
                 </div>
-                <div class="v3-stats-bar-container">
-                    <div class="hud-info-box"><span class="hud-label">Classe</span><span class="hud-value">${hotspotInfo.animalClass || '?'}</span></div>
-                    <div class="hud-info-box"><span class="hud-label">Peso Máx</span><span class="hud-value">${hotspotInfo.maxWeightEstimate || '?'}</span></div>
-                    <div class="hud-info-box"><span class="hud-label">Score</span><span class="hud-value">${hotspotInfo.maxScore || '?'}</span></div>
-                    <div class="hud-info-box"><span class="hud-label">População</span><span class="hud-value">${pop.machos + pop.femeas}</span></div>
+                <div class="gv-more">
+                    <button class="gv-more-btn" id="btn-more" title="Mais opções" aria-label="Mais opções"><i class="fas fa-ellipsis-h"></i></button>
+                    <div class="gv-menu" id="gv-menu" hidden>
+                        <button id="btn-delete-grind"><i class="fas fa-trash"></i> Excluir grind</button>
+                    </div>
                 </div>
             </div>
-
-          <div class="tactical-nav-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:15px;">
-                <button id="btn-open-pop" style="background:#222; border:1px solid #333; padding:12px; color:var(--primary-color); font-weight:bold; border-radius:8px; cursor:pointer;"><i class="fas fa-users"></i> POPULAÇÃO ANIMAL</button>
-                <button id="btn-open-zones" style="background:#222; border:1px solid #333; padding:12px; color:var(--primary-color); font-weight:bold; border-radius:8px; cursor:pointer;"><i class="fas fa-clock"></i> ZONAS DE NECESSIDADE</button>
+            <div class="gv-stats">
+                <span><em>Classe</em><b>${hotspotInfo.animalClass || '?'}</b></span>
+                <span><em>Peso máx.</em><b>${hotspotInfo.maxWeightEstimate || '?'}</b></span>
+                <span><em>Troféu máx.</em><b>${hotspotInfo.maxScore || '?'}</b></span>
+                <span><em>População</em><b>${pop.machos + pop.femeas}</b></span>
             </div>
 
             <div class="v3-counter-deck" style="margin: 15px; padding: 20px; background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
@@ -433,22 +467,17 @@ export async function renderGrindCounterView(sessionId) {
                 <div class="v3-display-box" style="text-align: center; flex: 1;">
                     <div class="v3-sub-label" style="font-size: 0.6rem; color: #888; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 5px;">Total de Abates</div>
                     <input type="number" class="v3-input-number" id="v3-kill-input" value="${totalKills}" style="background: transparent; border: none; color: #fff; font-size: 2.5rem; font-weight: 700; width: 100%; text-align: center; font-family: 'Bebas Neue', sans-serif;">
-                    <div class="prob-line-container" style="height: 2px; background: rgba(255,255,255,0.1); width: 80%; margin: 8px auto 0;">
-                        <div class="prob-line-fill" style="height: 100%; background: var(--primary-color); width: ${percentage}%; box-shadow: 0 0 10px var(--primary-color);"></div>
-                    </div>
+                    <div class="gv-per-dia" id="gv-per-dia"><i class="fas fa-gem"></i> <span id="gv-per-dia-v">—</span></div>
                 </div>
                 
                 <button class="btn-circle-action act-plus" id="btn-inc-main" style="width: 45px; height: 45px; border-radius: 50%; background: var(--primary-color); border: none; color: #000; cursor: pointer; font-weight: bold;"><i class="fas fa-plus"></i></button>
             </div>
-            <div class="v5-specials-grid" id="specials-grid-container"></div>
-            <div class="v4-footer-actions" style="display: flex; gap: 12px; padding: 15px 20px; border-top: 1px solid rgba(255,255,255,0.05);">
-                <button class="hotspot-button" id="btn-view-map" style="flex:2; padding:12px; background: rgba(0, 188, 212, 0.1); border: 1px solid var(--primary-color); color: var(--primary-color); font-weight: bold; border-radius: 6px; cursor: pointer; text-transform: uppercase;">
-                    <i class="fas fa-map"></i> MAPA HOTSPOT
-                </button>
-                <button class="back-button" id="btn-delete-grind" style="flex:1; padding:12px; background: rgba(255, 82, 82, 0.1); border: 1px solid #ff5252; color: #ff5252; font-weight: bold; border-radius: 6px; cursor: pointer; text-transform: uppercase;">
-                    <i class="fas fa-trash"></i> EXCLUIR
-                </button>
+            <div class="gv-actions">
+                <button id="btn-open-pop"><i class="fas fa-users"></i> População</button>
+                <button id="btn-view-map" class="hotspot-button"><i class="fas fa-fire"></i> Hotspots</button>
+                <button id="btn-open-tactical"><i class="fa-solid fa-map-location-dot"></i> Mapa tático</button>
             </div>
+            <div class="v5-specials-grid" id="specials-grid-container"></div>
         </div>
     `;
     
@@ -462,7 +491,6 @@ export async function renderGrindCounterView(sessionId) {
             <div class="tactical-stat-card"><i class="fas fa-dot-circle" style="color:var(--primary-color); filter: drop-shadow(0 0 5px rgba(var(--primary-rgb), 0.6));"></i><span class="tactical-stat-label">Solos</span><span class="tactical-stat-value">${pop.solos}</span></div>
         </div>
     `);
-    grindContainer.querySelector('#btn-open-zones').onclick = () => openTacticalModal('Zonas de Necessidade', schedulesList);
 
     // Grid de Especiais (Diamante, Raros, etc)
     const updateMainDisplay = () => { const input = document.getElementById('v3-kill-input'); if(input) input.value = session.counts.total; };
@@ -502,16 +530,7 @@ export async function renderGrindCounterView(sessionId) {
 
     specials.forEach(s => gridContainer.appendChild(createControlTile(s.type, s.label, s.icon, s.css, !!s.modal)));
 
-    // Tile Mapa Tático - Integrado ao Grid
-    const mapTile = document.createElement('div');
-    mapTile.className = 'v5-control-tile tile-map';
-    mapTile.style.cursor = 'pointer';
-    mapTile.innerHTML = `
-        <div class="v5-tile-header"><i class="fa-solid fa-map-location-dot" style="color:var(--primary-color);"></i><span class="v5-label">MAPA</span></div>
-        <div class="v5-tile-controls" style="justify-content: center;"><span>ABRIR</span></div>
-    `;
-    mapTile.onclick = () => renderTacticalMapDedicatedView(sessionId);
-    gridContainer.appendChild(mapTile);
+
 
 // Referência ao input de contagem
     const killInput = document.getElementById('v3-kill-input');
@@ -544,6 +563,26 @@ export async function renderGrindCounterView(sessionId) {
 
     // Vincular o novo Dossiê Tático V2 ao botão do mapa
     document.getElementById('btn-view-map').onclick = () => renderPremiumHotspotModal(reserveKey, animalSlug, hotspotInfo, session);
+    document.getElementById('btn-open-tactical').onclick = () => renderTacticalMapDedicatedView(sessionId);
+    {
+        const menu = document.getElementById('gv-menu');
+        const moreBtn = document.getElementById('btn-more');
+        moreBtn.onclick = (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; };
+        const closeMenu = (e) => {
+            if (!document.body.contains(menu)) { document.removeEventListener('click', closeMenu); return; }
+            if (!menu.contains(e.target)) menu.hidden = true;
+        };
+        document.addEventListener('click', closeMenu);
+        const perDia = document.getElementById('gv-per-dia-v');
+        const upd = () => {
+            if (!document.body.contains(perDia)) { clearInterval(tm); return; }
+            const d = (session.counts.diamonds || []).length;
+            const tot = parseInt(session.counts.total) || 0;
+            perDia.textContent = d > 0 ? `${Math.round(tot / d).toLocaleString('pt-BR')} abates por diamante` : 'sem diamantes ainda';
+        };
+        const tm = setInterval(upd, 700);
+        upd();
+    }
     document.getElementById('btn-delete-grind').onclick = async () => { if(await showCustomAlert("Excluir?", "Confirmar", true)) { savedData.grindSessions.splice(savedData.grindSessions.findIndex(s=>s.id===sessionId), 1); saveData(savedData); renderMainView('grind'); }};
 }
 
