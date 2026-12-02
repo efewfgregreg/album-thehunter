@@ -24,7 +24,7 @@ import { renderFeedbackView } from './views/feedbackView.js';
 import { renderReservesHub, renderReserveDetails } from './components/ReservesHub.js';
 
 // Serviços
-import { loadDataFromFirestore, persistData } from './services/storageService.js';
+import { loadDataFromFirestore, persistData, startRemoteSync, stopRemoteSync } from './services/storageService.js';
 import { initRouter, pushHistory } from './router.js';
 
 // Variáveis Globais Exportadas
@@ -254,6 +254,32 @@ document.addEventListener('resume-grind', (e) => {
     }
 });
 
+// Outro PC (mesma conta) salvou algo mais novo: atualiza os dados aqui e, se estiver numa tela afetada, redesenha.
+// Recusa (false) enquanto a contagem automática roda NESTE PC: quem está contando manda.
+function onRemoteData(newData) {
+    if (window.__hcGrindRunning) return false;
+    const before = JSON.stringify(savedData.grindSessions || []);
+    savedData = newData;
+    const changed = before !== JSON.stringify(newData.grindSessions || []);
+    const st = history.state || {};
+    try {
+        if (st.view === 'grind-counter' && st.sessionId) {
+            if (changed) document.dispatchEvent(new CustomEvent('resume-grind', { detail: { sessionId: st.sessionId } }));
+        } else if (!history.state || st.view === 'hub') {
+            renderNavigationHub(false);
+        } else if (st.view === 'category' && st.tabKey === TABS.GRIND && changed) {
+            renderMainView(st.tabKey, false);
+        }
+    } catch (e) { console.warn('Falha ao atualizar a tela:', e); }
+    try {
+        const t = document.createElement('div');
+        t.textContent = '☁️ Dados atualizados a partir de outro dispositivo';
+        t.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100000;background:#0d2b33;color:#7fe3f2;border:1px solid #00bcd4;border-radius:10px;padding:10px 16px;font:600 13px sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.5)';
+        document.body.appendChild(t); setTimeout(() => t.remove(), 3500);
+    } catch (e) { /* ignore */ }
+    return true;
+}
+
 // Inicialização
 document.addEventListener('DOMContentLoaded', () => {
     const storedTheme = localStorage.getItem('theme');
@@ -276,10 +302,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (user) {
             currentUser = user;
             savedData = await loadDataFromFirestore(user);
+            startRemoteSync(user, onRemoteData);
             setupLogoutButton(currentUser, document.body); 
             renderNavigationHub();
         } else {
             currentUser = null;
+            stopRemoteSync();
             renderLoginForm(appContainer);
         }
     });
