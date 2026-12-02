@@ -498,6 +498,7 @@ export async function renderGrindCounterView(sessionId) {
 
     // Grid de Especiais (Diamante, Raros, etc)
     const updateMainDisplay = () => { const input = document.getElementById('v3-kill-input'); if(input) input.value = session.counts.total; };
+    const FB = {};
     const createControlTile = (type, label, iconPath, cssClass, useModal = false) => {
         if (!Array.isArray(session.counts[type])) session.counts[type] = [];
         const count = session.counts[type].length;
@@ -505,7 +506,7 @@ export async function renderGrindCounterView(sessionId) {
         tile.className = `v5-control-tile ${cssClass}`;
        tile.innerHTML = `
             <div class="v5-tile-header">
-                <img src="${iconPath}" class="v5-icon-img">
+                <img src="${iconPath}" class="v5-icon-img" onerror="this.onerror=null;this.src='${FB[iconPath]||''}'">
                 <span class="v5-label">${label.toUpperCase()}</span>
             </div>
             <div class="v5-tile-controls">
@@ -525,13 +526,14 @@ export async function renderGrindCounterView(sessionId) {
     gridContainer.style.gap = '12px';
 
     const specials = [
-        { type: 'diamonds', label: 'Diamante', icon: 'icones/diamante_icon.png', css: 'tile-dia' },
-        { type: 'rares', label: 'Raro', icon: 'icones/pata_icon.png', css: 'tile-rare', modal: true },
-        { type: 'great_ones', label: 'Great One', icon: 'icones/greatone_icon.png', css: 'tile-go', modal: true },
-        { type: 'super_raros', label: 'Super Raro', icon: 'icones/coroa_icon.png', css: 'tile-super', modal: true },
-        { type: 'trolls', label: 'Troll', icon: 'icones/fantasma_icon.png', css: 'tile-troll' }
+        { type: 'diamonds', label: 'Diamante', icon: 'icones/diamante_save_icon.png', fb: 'icones/diamante_icon.png', css: 'tile-dia' },
+        { type: 'rares', label: 'Raro', icon: 'icones/raro_save_icon.png', fb: 'icones/pata_icon.png', css: 'tile-rare', modal: true },
+        { type: 'great_ones', label: 'Great One', icon: 'icones/greatone_save_icon.png', fb: 'icones/greatone_icon.png', css: 'tile-go', modal: true },
+        { type: 'super_raros', label: 'Super Raro', icon: 'icones/superaro_save_icon.png', fb: 'icones/coroa_icon.png', css: 'tile-super', modal: true },
+        { type: 'trolls', label: 'Troll', icon: 'icones/troll_save_icon.png', fb: 'icones/fantasma_icon.png', css: 'tile-troll' }
     ];
 
+    specials.forEach(s => { FB[s.icon] = s.fb; });
     specials.forEach(s => gridContainer.appendChild(createControlTile(s.type, s.label, s.icon, s.css, !!s.modal)));
 
     // Card de médias (preenche o espaço ao lado do Troll)
