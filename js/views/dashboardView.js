@@ -8,6 +8,24 @@ import { calcularProgressoDetalhado } from '../progressLogic.js';
  * - Nome do app centralizado no topo; seções "Principal", "Coleções" e "Ferramentas" em cards; Grind Ativo em destaque.
  * - Removidos: menu lateral, card "Status de coleção" e atalhos de Overlays.
  */
+const SALES_URL = 'https://hunter-companion-site.netlify.app/';                        // página de vendas / download do app
+const RELEASES_API = 'https://api.github.com/repos/efewfgregreg/hunter-companion/releases/latest';
+const verParts = (v) => { const m = String(v || '').match(/(\d+)\.(\d+)(?:\.(\d+))?/); return m ? [+m[1], +m[2], +(m[3] || 0)] : null; };
+const isNewer = (a, b) => { const x = verParts(a), y = verParts(b); if (!x || !y) return false; for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };
+// última versão publicada (guarda por 6 h para não consultar o GitHub toda hora)
+async function latestAppVersion() {
+    const KEY = 'hcLatestRelease';
+    try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && Date.now() - c.t < 6 * 3600 * 1000) return c.tag; } catch (e) {}
+    try {
+        const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 6000);
+        const r = await fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' }, signal: ctl.signal }); clearTimeout(to);
+        if (!r.ok) return null;
+        const j = await r.json(); const tag = j && (j.tag_name || j.name) || null;
+        try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), tag })); } catch (e) {}
+        return tag;
+    } catch (e) { return null; }
+}
+
 export function renderDashboardView(container, savedData, navigateCallback) {
     container.innerHTML = '';
 
@@ -43,7 +61,10 @@ export function renderDashboardView(container, savedData, navigateCallback) {
 
         .dash-left { min-width: 0; display: flex; flex-direction: column; gap: 26px; }
         .as-pend { margin-top: 10px; align-self: center; font-size: .72rem; font-weight: 800; letter-spacing: .5px; color: #241800; background: #ffb300; border-radius: 999px; padding: 5px 12px; position: relative; z-index: 2; }
-        .dash-right { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 24px; align-self: start; }
+        .upd-badge { position: absolute; top: 10px; right: 38px; background: #ffd54f; color: #241800; font-size: .58rem; font-weight: 900; padding: 3px 8px; border-radius: 999px; letter-spacing: 1px; animation: updPulse 1.8s ease-in-out infinite; }
+        @keyframes updPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,213,79,.55); } 50% { box-shadow: 0 0 0 6px rgba(255,213,79,0); } }
+        .trophy-card-big.has-update { border-color: rgba(255,213,79,.55); }
+        .dash-right { display: flex; flex-direction: column; gap: 0; position: sticky; top: 24px; align-self: start; }
 
         .sec-title { display: flex; align-items: center; gap: 12px; font-size: .7rem; font-weight: 800; letter-spacing: 3px; color: #8a9096; text-transform: uppercase; margin: 0 0 12px; }
         .sec-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,.14), transparent); }
@@ -72,7 +93,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
 
         /* ---------- COLUNA DIREITA ---------- */
         .active-session-card {
-            background: #111; border: var(--border); border-radius: 15px; width: 100%; height: 260px;
+            background: #111; border: var(--border); border-radius: 15px; width: 100%; height: 206px;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             position: relative; overflow: hidden; backdrop-filter: var(--glass);
             border-bottom: 4px solid var(--magenta); cursor: pointer;
@@ -83,9 +104,9 @@ export function renderDashboardView(container, savedData, navigateCallback) {
         .as-header { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; margin-bottom: 5px; }
         .as-status-tag { background: var(--magenta); color: #fff; font-size: 0.55rem; font-weight: 900; padding: 2px 8px; border-radius: 2px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
         .as-reserve-name { color: var(--cyan); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
-        .as-animal-name { font-family: 'Bebas Neue', cursive; font-size: 2rem; color: #fff; position: relative; z-index: 2; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 5px; }
-        .as-divider { width: 25%; height: 1px; background: linear-gradient(90deg, transparent, var(--magenta), transparent); margin: 10px 0; position: relative; z-index: 2; }
-        .as-kills-value { font-family: 'Bebas Neue', cursive; font-size: 5.5rem; color: #fff; line-height: 0.8; position: relative; z-index: 2; text-shadow: 0 0 25px rgba(213, 0, 249, 0.3); }
+        .as-animal-name { font-family: 'Bebas Neue', cursive; font-size: 1.8rem; color: #fff; position: relative; z-index: 2; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 3px; }
+        .as-divider { width: 25%; height: 1px; background: linear-gradient(90deg, transparent, var(--magenta), transparent); margin: 7px 0; position: relative; z-index: 2; }
+        .as-kills-value { font-family: 'Bebas Neue', cursive; font-size: 4.4rem; color: #fff; line-height: 0.8; position: relative; z-index: 2; text-shadow: 0 0 25px rgba(213, 0, 249, 0.3); }
         .as-label { font-size: 0.65rem; color: #888; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; position: relative; z-index: 2; margin-top: 5px; }
         .as-cta { margin-top: 14px; font-size: .68rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; background: rgba(0,188,212,.2); border: 1px solid rgba(0,188,212,.5); padding: 8px 16px; border-radius: 8px; }
         .no-grind { border-bottom-color: var(--cyan); background: radial-gradient(circle at 50% 0%, rgba(0,188,212,.14), transparent 60%), #0f1012; }
@@ -97,6 +118,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
         @media (max-width: 1100px) {
             .dash-inner { grid-template-columns: minmax(0, 1fr); padding: 24px 18px 40px; }
             .dash-right { order: -1; position: static; }
+            .active-session-card { height: 220px !important; }
         }
         @media (max-width: 720px) {
             .app-layout { height: auto; min-height: 100vh; flex-direction: column; overflow: visible; }
@@ -115,6 +137,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
         </div>`;
     const img = (f, fb) => `<img src="icones/${f}" alt=""${fb ? ` onerror="this.onerror=null;this.src='icones/${fb}'"` : ''}>`;
 
+    const isDesk = !!(window.hunterDesktop && window.hunterDesktop.isDesktop);
     const dashElement = document.createElement('div');
     dashElement.className = 'app-layout';
     dashElement.innerHTML = `
@@ -126,7 +149,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
                 <div class="dash-left">
                     <section>
                         <h3 class="sec-title">Principal</h3>
-                        <div class="card-grid">
+                        <div class="card-grid" id="grid-principal">
                             ${card('nav-reserves', '#26c6da', '<i class="fas fa-map"></i>', 'Reservas', 'Mapas &amp; animais')}
                             ${card('nav-grind', '#e040fb', '<i class="fas fa-list"></i>', 'Grinds', 'Contador de abates')}
                             ${card('nav-progresso', '#66bb6a', '<i class="fas fa-chart-line"></i>', 'Progresso', 'Seu avanço no álbum')}
@@ -149,12 +172,14 @@ export function renderDashboardView(container, savedData, navigateCallback) {
                             ${card('nav-routine', 'var(--green)', '<i class="fas fa-clock"></i>', 'Rotina Tática', 'População &amp; horários')}
                             ${card('nav-feeders', 'var(--primary-color, #00bcd4)', '<i class="fas fa-utensils"></i>', 'Tratadores', 'Guia de iscas')}
                             ${card('nav-mounts', '#9aa3ab', '<i class="fas fa-shapes"></i>', 'Montagens', 'Taxidermia')}
-                            ${card('nav-feedback', '#ff8a65', '<i class="fas fa-comment-dots"></i>', 'Feedback', 'Erros &amp; sugestões', 'wide')}
+                            ${card('nav-feedback', '#ff8a65', '<i class="fas fa-comment-dots"></i>', 'Feedback', 'Erros &amp; sugestões')}
+                            ${card('nav-app', '#ffd54f', isDesk ? '<i class="fas fa-rocket"></i>' : '<i class="fas fa-download"></i>', isDesk ? 'Hunter Companion' : 'Baixar o App', isDesk ? 'Versão <b id="app-ver-txt">…</b>' : 'Overlay, contador automático &amp; mais')}
                         </div>
                     </section>
                 </div>
 
                 <aside class="dash-right">
+                    <h3 class="sec-title">Grind ativo</h3>
                     ${activeGrind ? `
                     <div class="active-session-card" id="btn-resume-grind">
                         <div class="as-full-bg"></div>
@@ -200,11 +225,41 @@ export function renderDashboardView(container, savedData, navigateCallback) {
     bind('nav-routine', TABS.ROTINA);
     bind('nav-feedback', 'FEEDBACK');
 
+    // Card do app: abre a página de vendas/download; no app de PC também avisa quando há versão nova
+    const appCard = dashElement.querySelector('#nav-app');
+    if (appCard) {
+        appCard.onclick = () => window.open(SALES_URL + (appCard.classList.contains('has-update') ? '#baixar' : ''), '_blank', 'noopener');
+        if (isDesk && window.hunterDesktop.version) {
+            Promise.resolve(window.hunterDesktop.version()).then(async (cur) => {
+                const sub = appCard.querySelector('.tc-sub'), name = appCard.querySelector('.tc-name');
+                if (!appCard.isConnected) return;
+                const tag = await latestAppVersion();
+                if (!appCard.isConnected || !tag) return;
+                if (isNewer(tag, cur)) {
+                    appCard.classList.add('has-update');
+                    name.textContent = 'Nova versão disponível';
+                    sub.innerHTML = `Você tem <b>${cur}</b> · nova <b>${String(tag).replace(/^v/i, '')}</b> · clique para baixar`;
+                    const bd = document.createElement('span'); bd.className = 'upd-badge'; bd.textContent = 'NOVO'; appCard.appendChild(bd);
+                } else sub.innerHTML = `Versão <b>${cur}</b> · atualizado ✓`;
+            }).catch(() => {});
+            Promise.resolve(window.hunterDesktop.version()).then((cur) => { const t = appCard.querySelector('#app-ver-txt'); if (t && cur) t.textContent = cur; }).catch(() => {});
+        }
+    }
+
+    // O card do grind ativo tem a mesma altura (e começa na mesma linha) dos 4 cards de "Principal"
+    const syncH = () => {
+        if (!dashElement.isConnected) { window.removeEventListener('resize', syncH); return; }
+        const g = dashElement.querySelector('#grid-principal'), c = dashElement.querySelector('.active-session-card');
+        if (!g || !c) return;
+        c.style.height = window.innerWidth > 1100 ? g.offsetHeight + 'px' : '';
+    };
+    window.addEventListener('resize', syncH); requestAnimationFrame(syncH); setTimeout(syncH, 400);
+
     // Emblema do animal: tenta .webp e .png (a pasta animais/ pode ter qualquer um)
     const emblem = dashElement.querySelector('.as-full-bg');
     if (emblem && activeGrind) {
         const us = String(activeGrind.slug || '').normalize('NFC').replace(/-/g, '_');
-        const tries = [`animais/${us}.webp`, `animais/${us}.png`, `animais/${String(activeGrind.slug)}.webp`, `animais/${String(activeGrind.slug)}.png`];
+        const tries = [`icone_animais/${us}.png`, `icone_animais/${us.replace(/'/g, '')}.png`, `animais/${us}.webp`, `animais/${us}.png`, `animais/${String(activeGrind.slug)}.webp`, `animais/${String(activeGrind.slug)}.png`];
         const next = (i) => {
             if (i >= tries.length) return;
             const im = new Image();
