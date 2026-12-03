@@ -342,6 +342,66 @@ function clearGrindHeader(mainContent) {
 }
 
 
+// ---------------------------------------------------------------- modo mini (janela pequena, sempre visível)
+const MINI_CSS = `
+@media (max-width:760px){
+  .grind-v3-card .gv-stats,.grind-v3-card .gv-actions{display:none!important}
+  .grind-v3-card .gv-top{padding:10px 12px!important}
+  .grind-v3-card .gv-name{font-size:1.5rem!important}
+  .grind-v3-card .gv-thumb{width:40px!important;height:40px!important;flex-basis:40px!important}
+  .grind-v3-card .v3-counter-deck{margin:8px!important;padding:10px!important}
+  .grind-v3-card #v3-kill-input{font-size:2rem!important}
+  .grind-v3-card #specials-grid-container{grid-template-columns:1fr 1fr 1fr!important;gap:8px!important;padding:0 8px 8px!important}
+  .grind-v3-card .v5-control-tile{padding:8px!important}
+  .grind-v3-card .gv-reset-row{margin:0 8px 8px!important}
+}
+@media (max-width:480px){
+  .grind-v3-card #specials-grid-container{grid-template-columns:1fr 1fr!important}
+  .grind-v3-card .tile-avg{grid-column:1/-1}
+}
+body.hc-mini .grind-v3-card .gv-stats,body.hc-mini .grind-v3-card .gv-actions,body.hc-mini #hc-auto-panel,body.hc-mini .ga-header,body.hc-mini .gv-more{display:none!important}
+body.hc-mini .grind-container{padding:0!important;margin:0!important;max-width:none!important}
+body.hc-mini .grind-v3-card{border-radius:0!important;margin:0!important;max-width:none!important;width:100%!important}
+body.hc-mini .grind-v3-card .gv-top{padding:6px 10px!important}
+body.hc-mini .grind-v3-card .gv-name{font-size:1.25rem!important}
+body.hc-mini .grind-v3-card .gv-chip{display:none!important}
+body.hc-mini .grind-v3-card .gv-thumb{width:32px!important;height:32px!important;flex-basis:32px!important}
+body.hc-mini .grind-v3-card .v3-counter-deck{margin:6px!important;padding:8px!important}
+body.hc-mini .grind-v3-card #v3-kill-input{font-size:1.8rem!important}
+body.hc-mini .grind-v3-card .gv-reset-row{margin:0 6px 6px!important}
+body.hc-mini .grind-v3-card .gv-reset-row button{padding:6px 8px!important;font-size:.66rem!important}
+body.hc-mini .grind-v3-card #specials-grid-container{grid-template-columns:1fr 1fr!important;gap:6px!important;padding:0 6px 6px!important}
+body.hc-mini .grind-v3-card .v5-control-tile{padding:6px!important}
+body.hc-mini .grind-v3-card .tile-avg{grid-column:1/-1;display:flex;gap:10px;justify-content:space-around}
+.gv-mini-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#cfd8dc;border-radius:10px;padding:7px 10px;font-weight:800;font-size:.72rem;cursor:pointer;white-space:nowrap}
+.gv-mini-btn:hover{border-color:var(--primary-color,#00bcd4);color:#fff}
+`;
+const miniPref = () => { try { return localStorage.getItem('hcMini') === '1'; } catch (e) { return false; } };
+const setMiniPref = (v) => { try { localStorage.setItem('hcMini', v ? '1' : '0'); } catch (e) {} };
+let miniApplied = false, miniTimer = null;
+function miniSync() {
+    const onCounter = !!document.getElementById('gv-menu');         // só vale na tela do contador do grind
+    const want = miniPref() && onCounter;
+    const lbl = document.getElementById('gv-mini-btn');
+    if (lbl) lbl.innerHTML = miniPref() ? '<i class="fas fa-up-right-and-down-left-from-center"></i> Tela cheia' : '<i class="fas fa-down-left-and-up-right-to-center"></i> Mini';
+    if (want === miniApplied) return;
+    miniApplied = want;
+    document.body.classList.toggle('hc-mini', want);
+    try { const d = window.hunterDesktop; if (d && d.win && d.win.mini) d.win.mini(want); } catch (e) {}
+}
+function setupMini() {
+    if (!document.getElementById('hc-mini-styles')) { const st = document.createElement('style'); st.id = 'hc-mini-styles'; st.textContent = MINI_CSS; document.head.appendChild(st); }
+    const top = document.querySelector('.grind-v3-card .gv-top');
+    if (top && !document.getElementById('gv-mini-btn')) {
+        const b = document.createElement('button'); b.id = 'gv-mini-btn'; b.className = 'gv-mini-btn'; b.type = 'button'; b.title = 'Alternar entre tela cheia e janela mini (sempre visível). Duplo clique no topo também alterna.';
+        b.onclick = (e) => { e.stopPropagation(); setMiniPref(!miniPref()); miniSync(); };
+        top.insertBefore(b, top.querySelector('.gv-more'));
+        top.ondblclick = () => { setMiniPref(!miniPref()); miniSync(); };
+    }
+    miniSync();
+    if (!miniTimer) miniTimer = setInterval(miniSync, 1200);      // saiu da tela do contador: a janela volta ao normal sozinha
+}
+
 function injectGvStyles(){
     if (document.getElementById('gv-styles')) return;
     const st = document.createElement('style'); st.id = 'gv-styles';
@@ -405,6 +465,7 @@ export function dropPendingByEntry(entryId) {
     for (let i = l.length - 1; i >= 0; i--) if (l[i].entryId === entryId) { l.splice(i, 1); n++; }
     if (n) { saveData(savedData); pendChanged(); }
 }
+const hcTouch = (s) => { try { window.dispatchEvent(new CustomEvent('hc-session-changed', { detail: { id: s.id } })); } catch (e) {} };
 const redrawIfCounter = (sessionId) => { if (document.getElementById('gv-menu')) renderGrindCounterView(sessionId); };
 
 function openRarePendingPicker(p, session, onDone) {
@@ -654,7 +715,7 @@ export async function renderGrindCounterView(sessionId) {
     `);
 
     // Grid de Especiais (Diamante, Raros, etc)
-    const updateMainDisplay = () => { const input = document.getElementById('v3-kill-input'); if(input) input.value = session.counts.total; };
+    const updateMainDisplay = () => { const input = document.getElementById('v3-kill-input'); if(input) input.value = session.counts.total; hcTouch(session); };
     const FB = {};
     const createControlTile = (type, label, iconPath, cssClass, useModal = false) => {
         if (!Array.isArray(session.counts[type])) session.counts[type] = [];
@@ -674,6 +735,13 @@ export async function renderGrindCounterView(sessionId) {
         `;
         tile.querySelector(`#btn-inc-${type}`).onclick = () => { if(useModal) openGrindDetailModal(sessionId, type, session.counts.total + 1); else { session.counts[type].push({id:Date.now()}); session.counts.total++; saveData(savedData); tile.querySelector(`#input-${type}`).value = session.counts[type].length; updateMainDisplay(); }};
         tile.querySelector(`#btn-dec-${type}`).onclick = () => { if(session.counts[type].length>0){ session.counts[type].pop(); if(session.counts.total>0) session.counts.total--; saveData(savedData); tile.querySelector(`#input-${type}`).value = session.counts[type].length; updateMainDisplay(); }};
+        // digitar o número direto na caixa: soma ou tira a diferença (e ajusta o total de abates junto, igual aos botões + e −)
+        tile.querySelector(`#input-${type}`).onchange = (e) => {
+            const want = Math.max(0, parseInt(e.target.value, 10) || 0), have = session.counts[type].length, diff = want - have;
+            if (diff > 0) { for (let i = 0; i < diff; i++) session.counts[type].push({ id: Date.now() + i }); session.counts.total = (session.counts.total || 0) + diff; }
+            else if (diff < 0) { session.counts[type].splice(want, -diff); session.counts.total = Math.max(0, (session.counts.total || 0) + diff); }
+            saveData(savedData); e.target.value = session.counts[type].length; updateMainDisplay(); hcTouch(session);
+        };
         return tile;
     };
 
@@ -710,7 +778,7 @@ export async function renderGrindCounterView(sessionId) {
     // Garante que o session.counts.total seja atualizado caso o usuário digite manualmente
     killInput.onchange = () => {
         session.counts.total = parseInt(killInput.value) || 0;
-        saveData(savedData);
+        saveData(savedData); hcTouch(session);
     };
 
     // Botão DECREMENTAR (Lê o valor atual do DOM e subtrai)
@@ -720,7 +788,7 @@ export async function renderGrindCounterView(sessionId) {
             currentVal--;
             killInput.value = currentVal;
             session.counts.total = currentVal;
-            saveData(savedData);
+            saveData(savedData); hcTouch(session);
         }
     };
 
@@ -730,12 +798,13 @@ export async function renderGrindCounterView(sessionId) {
         currentVal++;
         killInput.value = currentVal;
         session.counts.total = currentVal;
-        saveData(savedData);
+        saveData(savedData); hcTouch(session);
     };
 
     // Vincular o novo Dossiê Tático V2 ao botão do mapa
     document.getElementById('btn-view-map').onclick = () => renderPremiumHotspotModal(reserveKey, animalSlug, hotspotInfo, session);
     document.getElementById('btn-open-tactical').onclick = () => renderTacticalMapDedicatedView(sessionId);
+    setupMini();
     {
         const menu = document.getElementById('gv-menu');
         const moreBtn = document.getElementById('btn-more');
