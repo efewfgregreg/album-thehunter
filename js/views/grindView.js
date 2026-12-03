@@ -819,8 +819,8 @@ export async function renderGrindCounterView(sessionId) {
             if (!document.body.contains(elDia)) { clearInterval(tm); return; }
             const len = (k) => Array.isArray(session.counts[k]) ? session.counts[k].length : 0;
             const tot = parseInt(session.counts.total) || 0;
-            const dt = len('diamonds') + len('trolls'), r = len('rares');
-            elDia.textContent = dt > 0 ? `1 a cada ${fmt(Math.round(tot / dt))}` : '—';
+            const dt = len('diamonds'), r = len('rares');   // média de diamante: só diamantes (trolls não entram), 2 casas
+            elDia.textContent = dt > 0 ? `1 a cada ${(tot / dt).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—';
             elRare.textContent = r > 0 ? `1 a cada ${fmt(Math.round(tot / r))}` : '—';
         };
         const tm = setInterval(upd, 700);

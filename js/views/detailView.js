@@ -894,6 +894,8 @@ const GO_ICON = {
 const goImg = (k, cls = 'go3-ic') => `<img class="${cls}" src="icones/${GO_ICON[k][0]}" alt="" onerror="this.onerror=null;this.src='icones/${GO_ICON[k][1]}'">`;
 const goNum = (n) => (Number(n) || 0).toLocaleString('pt-BR');
 const goAvg = (kills, n) => (kills > 0 && n > 0) ? `1 a cada ${goNum(Math.round(kills / n))}` : '—';
+// Média de diamante: abates totais ÷ diamantes (trolls NÃO entram), com 2 casas decimais
+const goAvgDia = (kills, n) => (kills > 0 && n > 0) ? `1 a cada ${(kills / n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—';
 const goEsc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Datas salvas só com o dia (meia-noite UTC) não podem "voltar um dia" no Brasil: mostra em UTC. Com horário: mostra local.
 function goFmtDate(iso) {
@@ -1155,7 +1157,7 @@ export function renderGreatOneHistoryView(container, animalName, slug, furName, 
 
                 ${kills > 0 ? `
                 <div class="go3-avgs">
-                    <div>${goImg('dia')}<span><em>Média diamante</em><b>${goAvg(kills, nDia + nTroll)}</b></span></div>
+                    <div>${goImg('dia')}<span><em>Média diamante</em><b>${goAvgDia(kills, nDia)}</b></span></div>
                     <div>${goImg('rare')}<span><em>Média raros</em><b>${goAvg(kills, nRare)}</b></span></div>
                 </div>` : ''}
 
@@ -1403,7 +1405,7 @@ function openAddEntryModal(animalName, furName, onSave, trophyToEdit = null) {
     const num = (id) => Math.max(0, parseInt(modal.querySelector('#' + id).value, 10) || 0);
     const recalc = () => {
         const k = num('input-kills');
-        modal.querySelector('#calc-dia').textContent = goAvg(k, num('input-diamonds') + num('input-trolls'));
+        modal.querySelector('#calc-dia').textContent = goAvgDia(k, num('input-diamonds'));
         modal.querySelector('#calc-rare').textContent = goAvg(k, num('input-rares'));
     };
     modal.querySelectorAll('.gm3-step button').forEach(b => {
