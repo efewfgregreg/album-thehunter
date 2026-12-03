@@ -112,6 +112,7 @@ function injectStyle() {
     .tm-pin.sel{z-index:20}
     .tm-g{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px;pointer-events:none;line-height:1}
     .tm-bdg{position:absolute;min-width:15px;height:15px;padding:0 3px;border-radius:99px;background:#fff;color:#0b0d10;font:800 9.5px/15px var(--tm-f);text-align:center;border:1.5px solid #0b0d10;pointer-events:none;box-sizing:border-box}
+    .tm-calib{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:1100;display:none;align-items:center;gap:10px;background:rgba(10,12,16,.96);border:1px solid #00bcd4;border-radius:12px;padding:8px 12px;font:600 .8rem var(--tm-f);color:#e6ebf0;max-width:92%}
     .tm-bdg.bl{left:-6px;bottom:-4px;background:#7dd3fc}.tm-bdg.br{right:-5px;bottom:-4px}.tm-bdg.tr{right:-5px;top:-5px;background:#ffb02e}.tm-bdg.tr.hot{background:#ff3d3d;color:#fff}
     .tm-pl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;white-space:nowrap;font:700 10.5px/1.1 var(--tm-f);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;pointer-events:none}
     .tm-text{position:absolute;pointer-events:auto;cursor:pointer;white-space:nowrap;font-weight:800;text-shadow:0 0 3px #000,0 0 3px #000;transform:translate(0,-50%) scale(var(--inv,1));transform-origin:0 50%;touch-action:none}
@@ -520,6 +521,14 @@ export function renderTacticalMap(host, session, ctx) {
 
     let drag = null;
     const startDrag = (e, k, i) => {
+        if (calib && k === 'z') {
+            e.stopPropagation(); e.preventDefault(); tip.style.display = 'none';
+            if (calib.pending) { const q = toPct(e.clientX, e.clientY); calib.pairs.push({ gx: calib.pending.gx, gy: calib.pending.gy, x: q.x, y: q.y }); calib.pending = null; renderCalibBar(); return; }
+            const z = session.zones[i];
+            if (z && z.gx != null) { calib.pending = { gx: z.gx, gy: z.gy, name: nameOf(zSp(z)) }; hint('Agora clique no mapa onde esta zona realmente está'); renderCalibBar(); }
+            else hint('Escolha uma zona importada do jogo');
+            return;
+        }
         if (tool !== 'select') return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         e.stopPropagation(); e.preventDefault(); tip.style.display = 'none';
@@ -590,9 +599,10 @@ export function renderTacticalMap(host, session, ctx) {
         pts.delete(e.pointerId); clearTimeout(lp);
         if (pts.size < 2) pinch = null;
         if (pts.size === 0) { pan = null; vp.style.cursor = ''; }
-        if (wasPan && !wasPan.moved && e.type === 'pointerup' && tool !== 'select') placeAt(toPct(e.clientX, e.clientY));
+        if (wasPan && !wasPan.moved && e.type === 'pointerup' && calib) { if (calib.pending) { const q = toPct(e.clientX, e.clientY); calib.pairs.push({ gx: calib.pending.gx, gy: calib.pending.gy, x: q.x, y: q.y }); calib.pending = null; renderCalibBar(); } }
+        else if (wasPan && !wasPan.moved && e.type === 'pointerup' && tool !== 'select') placeAt(toPct(e.clientX, e.clientY));
         else if (wasPan && !wasPan.moved && e.type === 'pointerup' && tool === 'select') clearSel();
-        if (drag) { const d = drag; drag = null; if (d.moved) { commit(); scheduleSave(); renderList(); } }
+        if (drag) { const d = drag; drag = null; if (d.moved) { if (d.k === 'z' && session.zones[d.i] && session.zones[d.i].gx != null) session.zones[d.i].gMoved = true; commit(); scheduleSave(); renderList(); } }
     };
     window.addEventListener('pointerup', endPtr, { signal });
     window.addEventListener('pointercancel', endPtr, { signal });
@@ -818,10 +828,20 @@ export function renderTacticalMap(host, session, ctx) {
         return `<div class="tm-card"><h4>Alinhamento das zonas do jogo</h4>
           <div style="font-size:.76rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Se as zonas importadas estiverem deslocadas, mova todas juntas. Arrastes manuais de zonas são mantidos.</div>
           <div class="tm-actions" style="flex-wrap:wrap">${bt('l', 'fa-arrow-left', 'Esquerda')}${bt('u', 'fa-arrow-up', 'Cima')}${bt('d', 'fa-arrow-down', 'Baixo')}${bt('r', 'fa-arrow-right', 'Direita')}${bt('s-', 'fa-minus', 'Aproximar do centro')}${bt('s+', 'fa-plus', 'Afastar do centro')}<button class="tm-b" data-act="al" data-d="0">Zerar</button></div>
+          <div class="tm-actions" style="margin-top:8px"><button class="tm-b on" data-act="calib"><i class="fas fa-crosshairs"></i> Calibrar com 2 zonas</button></div>
           <div style="font-size:.72rem;color:#8b94a0;margin-top:6px">Desloc. ${a.dx.toFixed(1)}% / ${a.dy.toFixed(1)}% · escala ${(a.sc || 1).toFixed(3)}</div></div>`;
+    };
+    const syncHTML = () => {
+        if (!ctx.onGameZonesChanged) return '';
+        const on = !!prefs.autoSync, n = (prefs.gameSpecies || []).length;
+        return `<div class="tm-card"><h4>Sincronização automática</h4>
+          <div style="font-size:.76rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Quando o jogo gravar o save com zonas novas, elas aparecem aqui sozinhas.${n ? '' : ' Faça uma importação antes para escolher os animais.'}</div>
+          <div class="tm-actions"><button class="tm-b${on ? ' on' : ''}" data-act="autosync"><i class="fas fa-${on ? 'toggle-on' : 'toggle-off'}"></i> ${on ? 'Ligada' : 'Desligada'}</button></div>
+          ${prefs.lastSync ? `<div style="font-size:.72rem;color:#8b94a0;margin-top:6px">Última sincronização: ${esc(prefs.lastSync)}</div>` : ''}</div>`;
     };
     const dataHTML = () => `
         <div class="tm-card"><h4>Tamanho dos pinos</h4><div class="tm-rng"><input type="range" min="0.3" max="1.5" step="0.05" id="tm-pinsc" value="${prefs.pinScale || PIN_DEF}"><span id="tm-pinsc-o">${Math.round((prefs.pinScale || PIN_DEF) * 100)}%</span></div></div>
+        ${syncHTML()}
         ${alignHTML()}
         <div class="tm-card"><h4>Este mapa</h4><div style="font-size:.84rem;color:#cfd6dd;line-height:1.7">${session.zones.filter((z) => !isMarker(z)).length} zonas · ${session.zones.filter(isMarker).length} pinos livres · ${session.shapes.length} formas · ${session.texts.length} textos</div></div>
         <div class="tm-card"><h4>Zonas do jogo</h4><div style="font-size:.78rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Traz para este mapa as zonas de comida, bebida e descanso que você já descobriu no jogo, com espécie, solo/casal/rebanho e sexo.</div><div class="tm-actions"><button class="tm-b on" data-act="gameimport"><i class="fas fa-gamepad"></i> Importar do jogo</button></div></div>
@@ -875,6 +895,11 @@ export function renderTacticalMap(host, session, ctx) {
         if (act === 'export') return doExport();
         if (act === 'import') return doImport();
         if (act === 'gameimport') return doGameImport();
+        if (act === 'autosync') {
+            if (!prefs.autoSync && !(prefs.gameSpecies || []).length) { ctx.toast('Faça uma importação primeiro para escolher os animais.'); return; }
+            prefs.autoSync = !prefs.autoSync; scheduleSave(); renderPanel(); ctx.toast(prefs.autoSync ? 'Sincronização automática ligada.' : 'Sincronização automática desligada.'); return;
+        }
+        if (act === 'calib') { calib = { pairs: [], pending: null }; tool !== 'select' && setTool('select'); renderCalibBar(); hint('Clique numa zona importada'); return; }
         if (act === 'al') { const d = chip.dataset.d, a = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs.gameAlign), n = Object.assign({}, a); const st = 0.2;
             if (d === 'l') n.dx -= st; else if (d === 'r') n.dx += st; else if (d === 'u') n.dy -= st; else if (d === 'd') n.dy += st; else if (d === 's-') n.sc -= 0.005; else if (d === 's+') n.sc += 0.005; else { n.dx = 0; n.dy = 0; n.sc = 1; }
             applyAlign(a, n); return; }
@@ -907,12 +932,68 @@ export function renderTacticalMap(host, session, ctx) {
         catch (err) { console.error(err); }
         ctx.toast('Exportação concluída!');
     };
+    /* ---------- calibração por 2 pontos ---------- */
+    let calib = null;
+    const calibBar = document.createElement('div'); calibBar.className = 'tm-calib'; root.appendChild(calibBar);
+    const renderCalibBar = () => {
+        if (!calib) { calibBar.style.display = 'none'; return; }
+        const n = calib.pairs.length;
+        calibBar.style.display = 'flex';
+        const msg = n >= 2 ? 'Pronto! Aplique a calibração.' : calib.pending ? `Ponto ${n + 1}/2: clique no mapa onde a zona de ${esc(calib.pending.name)} realmente está` : `Ponto ${n + 1}/2: clique numa zona importada que você sabe onde fica`;
+        calibBar.innerHTML = `<span><i class="fas fa-crosshairs"></i> ${msg}</span>${n >= 2 ? '<button class="tm-b on" data-c="ok">Aplicar</button>' : ''}<button class="tm-b" data-c="x">Cancelar</button>`;
+    };
+    calibBar.addEventListener('click', (e) => {
+        const c = e.target.closest('[data-c]'); if (!c) return;
+        if (c.dataset.c === 'x') { calib = null; renderCalibBar(); return; }
+        const [p, q] = calib.pairs, dg = Math.hypot(p.gx - q.gx, p.gy - q.gy), dm = Math.hypot(p.x - q.x, p.y - q.y);
+        if (dg < 3) { ctx.toast('Escolha duas zonas mais afastadas entre si.'); return; }
+        const a = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs.gameAlign), sc = dm / dg;
+        const dx = ((p.x - 50 - (p.gx - 50) * sc) + (q.x - 50 - (q.gx - 50) * sc)) / 2, dy = ((p.y - 50 - (p.gy - 50) * sc) + (q.y - 50 - (q.gy - 50) * sc)) / 2;
+        calib = null; renderCalibBar(); applyAlign(a, { dx, dy, sc }); ctx.toast('Calibração aplicada a todas as zonas do jogo.');
+    });
+
     /* ---------- alinhamento das zonas do jogo ---------- */
     const alignPos = (gx, gy, a) => ({ x: Math.min(100, Math.max(0, 50 + (gx - 50) * (a.sc || 1) + a.dx)), y: Math.min(100, Math.max(0, 50 + (gy - 50) * (a.sc || 1) + a.dy)) });
     const applyAlign = (a, n) => {
         session.zones.forEach((z) => { if (z.gx == null) return; const o = alignPos(z.gx, z.gy, a), p = alignPos(z.gx, z.gy, n); z.x = Math.min(100, Math.max(0, z.x + p.x - o.x)); z.y = Math.min(100, Math.max(0, z.y + p.y - o.y)); });
         session.mapPrefs.gameAlign = n; renderPins(); renderPanel(); scheduleSave(); commitSoon();
     };
+
+    /* aplica as zonas lidas do save: cria novas, atualiza as existentes (sem mexer em prioridade/abates/notas) */
+    const applyGameData = (d, picked) => {
+        const al = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs.gameAlign);
+        let added = 0, updated = 0, gone = 0; const seen = new Set();
+        d.zones.filter((z) => picked.some((p) => cl(p) === cl(z.species))).forEach((z) => {
+            const slug = canon(z.species); seen.add(z.gameId);
+            const pos = alignPos(z.px, z.py, al);
+            const fields = { species: slug, type: z.type, herdType: z.herdType || 'rebanho', sex: z.herdType === 'solo' ? (z.sex || '') : '', males: z.males || 0, females: z.females || 0, gx: z.px, gy: z.py, gameGroups: z.groupList || [], gameId: z.gameId, goneFromGame: false };
+            if (z.start != null && z.end != null && z.start !== z.end) fields.time = `${String(z.start).padStart(2, '0')}h–${String(z.end).padStart(2, '0')}h`;
+            const ex = session.zones.find((o) => o.gameId === z.gameId);
+            if (ex) { Object.assign(ex, fields); if (!ex.gMoved) { ex.x = pos.x; ex.y = pos.y; } updated++; }
+            else { session.zones.push(Object.assign({ id: Date.now() + Math.random(), kind: 'zone', priority: 'main', scale: 1, kills: 0, name: '', notes: '', time: '', x: pos.x, y: pos.y }, fields)); added++; }
+            if (!prefs.visible.some((v) => cl(v) === cl(slug))) prefs.visible.push(slug);
+        });
+        session.zones.forEach((o) => { if (o.gameId && !seen.has(o.gameId) && picked.some((p) => cl(p) === cl(o.species)) && !o.goneFromGame) { o.goneFromGame = true; gone++; } });
+        commit(); renderAll(); scheduleSave();
+        return { added, updated, gone };
+    };
+
+    /* sincronização automática: o app avisa quando o save mudou */
+    let syncT = null;
+    const autoSyncRun = async () => {
+        if (!prefs.autoSync || !(prefs.gameSpecies || []).length || !ctx.gameZones || ctx.reserveIndex == null) return;
+        let r; try { r = await ctx.gameZones(ctx.reserveIndex); } catch (e) { return; }
+        if (!r || !r.ok || !r.data) return;
+        const res = applyGameData(r.data, prefs.gameSpecies);
+        prefs.lastSync = new Date().toLocaleTimeString('pt-BR'); scheduleSave();
+        if (res.added || res.gone) ctx.toast(`Jogo: ${res.added} zona(s) nova(s) no mapa${res.gone ? `, ${res.gone} removida(s)` : ''}.`);
+        if (tab === 'data') renderPanel();
+    };
+    if (ctx.onGameZonesChanged) {
+        const un = ctx.onGameZonesChanged(() => { clearTimeout(syncT); syncT = setTimeout(autoSyncRun, 1500); });
+        signal.addEventListener('abort', () => { clearTimeout(syncT); if (typeof un === 'function') un(); });
+        if (prefs.autoSync) setTimeout(autoSyncRun, 800);
+    }
 
     /* ---------- importar zonas descobertas no jogo (app Windows) ---------- */
     const doGameImport = async () => {
@@ -926,7 +1007,6 @@ export function renderTacticalMap(host, session, ctx) {
         const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const bySp = {}; d.zones.forEach((z) => { const k = z.species || '?'; bySp[k] = (bySp[k] || 0) + 1; });
         const inAlbum = (sp) => animals.some((a) => cl(a.slug) === cl(sp));
-        const al = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs.gameAlign);
         const q = d.calibration && d.calibration.quality;
         const rows = Object.keys(bySp).sort((a, b) => bySp[b] - bySp[a]).map((sp) => {
             const ok = inAlbum(sp), on = ok && cl(sp) === cl(prefs.active);
@@ -946,19 +1026,8 @@ export function renderTacticalMap(host, session, ctx) {
         ov.querySelector('#tm-gi-ok').onclick = () => {
             const picked = [...ov.querySelectorAll('[data-sp]:checked')].map((c) => c.dataset.sp);
             if (!picked.length) { ctx.toast('Escolha ao menos um animal.'); return; }
-            let added = 0, updated = 0, gone = 0; const seen = new Set();
-            d.zones.filter((z) => picked.includes(z.species)).forEach((z) => {
-                const slug = canon(z.species); seen.add(z.gameId);
-                const fields = { species: slug, type: z.type, herdType: z.herdType || 'rebanho', sex: z.herdType === 'solo' ? (z.sex || '') : '', males: z.males || 0, females: z.females || 0, x: alignPos(z.px, z.py, al).x, y: alignPos(z.px, z.py, al).y, gx: z.px, gy: z.py, gameGroups: z.groupList || [], gameId: z.gameId, goneFromGame: false };
-                if (z.start != null && z.end != null && z.start !== z.end) fields.time = `${String(z.start).padStart(2, '0')}h–${String(z.end).padStart(2, '0')}h`;
-                const ex = session.zones.find((o) => o.gameId === z.gameId);
-                if (ex) { Object.assign(ex, fields); updated++; }
-                else { session.zones.push(Object.assign({ id: Date.now() + Math.random(), kind: 'zone', priority: 'main', scale: 1, kills: 0, name: '', notes: '', time: '' }, fields)); added++; }
-                if (!prefs.visible.some((v) => cl(v) === cl(slug))) prefs.visible.push(slug);
-            });
-            session.zones.forEach((o) => { if (o.gameId && !seen.has(o.gameId) && picked.some((p) => cl(p) === cl(o.species)) && !o.goneFromGame) { o.goneFromGame = true; gone++; } });
-            ov.remove(); commit(); renderAll(); scheduleSave(); doFit();
-            ctx.toast(`Importado: ${added} novas, ${updated} atualizadas${gone ? `, ${gone} sumiram do jogo` : ''}.`);
+            const r2 = applyGameData(d, picked); prefs.gameSpecies = picked; ov.remove();
+            ctx.toast(`Importado: ${r2.added} novas, ${r2.updated} atualizadas${r2.gone ? `, ${r2.gone} sumiram do jogo` : ''}.`); return;
         };
     };
 
