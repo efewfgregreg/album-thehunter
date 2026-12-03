@@ -1,57 +1,63 @@
-export function createMultiMountCard(mount, status, onClick) {
+// Card de uma montagem múltipla: cabeçalho, barra de progresso e um "slot" por animal (colorido = já tem, apagado = falta)
+export const ICON_TRIES = (slug) => [`animais/${slug}.webp`, `animais/${slug}.png`, `icon/${slug}.png`, 'icones/pata_icon.png'];
+
+export function animalIcon(slug, cls = '') {
+    const img = document.createElement('img');
+    const tries = ICON_TRIES(slug); let i = 0;
+    img.src = tries[0]; img.alt = ''; if (cls) img.className = cls;
+    img.onerror = () => { i++; if (i < tries.length) img.src = tries[i]; else img.onerror = null; };
+    return img;
+}
+
+export function createMultiMountCard(mount, status, onClick, opts = {}) {
+    const reqs = status.fulfillmentRequirements;
+    const met = reqs.filter(r => r.met).length, total = reqs.length;
+    const missing = total - met;
     const card = document.createElement('div');
-    card.className = `mount-card ${status.isComplete ? 'completed' : ''}`;
+    card.className = `mount-card mm-card ${status.isComplete ? 'completed' : (met > 0 ? 'partial' : 'empty')}${missing === 1 ? ' almost' : ''}`;
     card.onclick = onClick;
 
-    // Cabeçalho
-    const header = document.createElement('div');
-    header.className = 'mount-card-header';
-    header.innerHTML = `<h3>${mount.name}</h3>`;
-    
     if (status.isComplete) {
-        header.innerHTML += `<span class="mount-progress" style="color: var(--completed-color);"><i class="fas fa-check"></i> Completo</span>`;
-        // Adiciona a faixa de canto se completo
         const banner = document.createElement('div');
         banner.className = 'mount-completed-banner';
         banner.innerHTML = '<i class="fas fa-crown"></i>';
         card.appendChild(banner);
-    } else {
-        const metCount = status.fulfillmentRequirements.filter(r => r.met).length;
-        const totalCount = status.fulfillmentRequirements.length;
-        header.innerHTML += `<span class="mount-progress">${metCount}/${totalCount}</span>`;
     }
+
+    const header = document.createElement('div');
+    header.className = 'mount-card-header';
+    const title = document.createElement('h3'); title.textContent = mount.name;
+    header.appendChild(title);
+    const pill = document.createElement('span');
+    pill.className = 'mount-progress';
+    if (status.isComplete) { pill.style.color = 'var(--completed-color)'; pill.innerHTML = '<i class="fas fa-check"></i> Completo'; }
+    else pill.textContent = `${met}/${total}`;
+    header.appendChild(pill);
     card.appendChild(header);
 
-    // Ícones dos animais
-    const animalsContainer = document.createElement('div');
-    animalsContainer.className = 'mount-card-animals';
-    
-   // Mostra até 3 ícones para não poluir
-    const uniqueAnimals = [...new Set(mount.animals.map(a => a.slug))].slice(0, 3);
-    uniqueAnimals.forEach(slug => {
-        const img = document.createElement('img');
-        
-        // NOVA LÓGICA: Busca na pasta 'animais' em vez de 'icones'
-        img.src = `animais/${slug}.webp`; 
-        
-        // Se der erro (imagem não existir), usa a pata genérica
-        img.onerror = () => { 
-            img.src = 'icones/pata_icon.png'; 
-            img.onerror = null; // Segurança para evitar loop infinito
-        }; 
+    const tags = document.createElement('div'); tags.className = 'mm-tags';
+    if (mount.isNew) tags.innerHTML += '<span class="mm-tag mm-new"><i class="fas fa-star"></i> Novo</span>';
+    if (!status.isComplete && missing === 1) tags.innerHTML += '<span class="mm-tag mm-almost"><i class="fas fa-fire"></i> Falta só 1</span>';
+    tags.innerHTML += `<span class="mm-tag">${total} animais</span>`;
+    card.appendChild(tags);
 
-        // Estilo visual para garantir que pareça um ícone (pequeno e redondo)
-        img.style.width = '35px';
-        img.style.height = '35px';
-        img.style.objectFit = 'cover';
-        img.style.borderRadius = '50%';
-        img.style.border = '1px solid #444';
-        img.style.margin = '0 2px';
-        
-        animalsContainer.appendChild(img);
+    const slots = document.createElement('div');
+    slots.className = 'mm-slots';
+    reqs.forEach(r => {
+        const slot = document.createElement('div');
+        slot.className = 'mm-slot ' + (r.met ? 'met' : 'miss');
+        slot.title = (r.met ? 'Já tem: ' : 'Falta: ') + (opts.nameOf ? opts.nameOf(r.requirement.slug) : r.requirement.slug) + (r.requirement.gender === 'macho' ? ' (macho)' : ' (fêmea)');
+        slot.appendChild(animalIcon(r.requirement.slug));
+        const g = document.createElement('i');
+        g.className = 'fas ' + (r.requirement.gender === 'macho' ? 'fa-mars' : 'fa-venus') + ' mm-g';
+        slot.appendChild(g);
+        if (r.met) { const ck = document.createElement('i'); ck.className = 'fas fa-check-circle mm-ck'; slot.appendChild(ck); }
+        slots.appendChild(slot);
     });
-    
-    card.appendChild(animalsContainer);
+    card.appendChild(slots);
 
+    const bar = document.createElement('div'); bar.className = 'mm-bar';
+    bar.innerHTML = `<i style="width:${Math.round(met / Math.max(1, total) * 100)}%"></i>`;
+    card.appendChild(bar);
     return card;
 }
