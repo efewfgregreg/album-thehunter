@@ -1116,6 +1116,7 @@ export function renderTacticalMapDedicatedView(sessionId) {
     fabContainer.className = 'map-fab-container';
     fabContainer.innerHTML = `
         <div class="fab-options">
+            <button class="fab-opt-btn" id="btn-add-pin" data-tooltip="Adicionar Pino"><i class="fas fa-location-dot"></i></button>
             <button class="fab-opt-btn" id="btn-add-shape" data-tooltip="Adicionar Forma"><i class="fas fa-shapes"></i></button>
             <button class="fab-opt-btn" id="btn-add-text" data-tooltip="Adicionar Texto"><i class="fas fa-font"></i></button>
         </div>
@@ -1144,13 +1145,25 @@ export function renderTacticalMapDedicatedView(sessionId) {
             <div class="accordion-item">
                 <div class="accordion-header"><span><i class="fas fa-arrows-alt"></i> Navegação</span><i class="fas fa-chevron-down"></i></div>
                 <div class="accordion-content">
-                    <div class="sig-text" style="padding:10px 0;">Clique e arraste com o <strong>botão esquerdo</strong> do mouse para mover o mapa. Use a <strong>roda do mouse</strong> para dar zoom.</div>
+                    <div class="sig-text" style="padding:10px 0;">Arraste para mover o mapa. <strong>Roda do mouse</strong> (ou pinça no celular) dá zoom no ponto onde você está. <strong>Duplo clique</strong> aproxima. Tecla <strong>0</strong> ajusta o mapa à tela. <strong>Ctrl+Z / Ctrl+Y</strong> desfaz e refaz, <strong>Delete</strong> exclui o item selecionado.</div>
                 </div>
             </div>
-            <div class="accordion-item"><div class="accordion-header"><span><i class="fas fa-map-marker-alt"></i> Novo Pino</span><i class="fas fa-chevron-down"></i></div><div class="accordion-content"><div class="sig-text" style="padding:10px 0;">Clique com o <strong>botão direito</strong> do mouse em qualquer área do mapa.</div></div></div>
+            <div class="accordion-item"><div class="accordion-header"><span><i class="fas fa-map-marker-alt"></i> Novo Pino</span><i class="fas fa-chevron-down"></i></div><div class="accordion-content"><div class="sig-text" style="padding:10px 0;">Clique com o <strong>botão direito</strong> em qualquer área do mapa, aperte <strong>P</strong>, use o botão <strong>(+)</strong> ou, no celular, <strong>segure o dedo</strong> no mapa.</div></div></div>
             <div class="accordion-item"><div class="accordion-header"><span><i class="fas fa-shapes"></i> Formas</span><i class="fas fa-chevron-down"></i></div><div class="accordion-content"><div class="sig-text" style="padding:10px 0;">Use o menu (+) para adicionar formas. Arraste para posicionar.</div></div></div>
             <div class="accordion-item"><div class="accordion-header"><span><i class="fas fa-font"></i> Modo Texto</span><i class="fas fa-chevron-down"></i></div><div class="accordion-content"><div class="sig-text" style="padding:10px 0;">Use o botão flutuante <strong>(+)</strong>.</div></div></div>
             <div class="accordion-item"><div class="accordion-header"><span><i class="fas fa-mouse-pointer"></i> Edição</span><i class="fas fa-chevron-down"></i></div><div class="accordion-content"><div class="sig-text" style="padding:10px 0;">Clique com o <strong>botão esquerdo</strong> em um pino para editar.</div></div></div>
+            <div class="accordion-item">
+                <div class="accordion-header" id="acc-list-h"><span><i class="fas fa-list-ul"></i> Marcações <b id="mk-count" style="color:var(--primary-color);margin-left:6px;font-size:.8rem"></b></span><i class="fas fa-chevron-down"></i></div>
+                <div class="accordion-content" id="acc-list-c">
+                    <div style="padding:8px 0 4px"><input id="mk-search" class="edit-input" placeholder="Buscar marcação..." style="width:100%"></div>
+                    <div id="mk-sum" style="font-size:.74rem;color:#9fb3bd;padding:2px 0 8px"></div>
+                    <div id="mk-list" style="max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:5px"></div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-header" id="acc-sch-h"><span><i class="fas fa-clock"></i> Horários da espécie</span><i class="fas fa-chevron-down"></i></div>
+                <div class="accordion-content" id="acc-sch-c"><div id="sch-body" style="padding:8px 0"></div></div>
+            </div>
             <div class="accordion-item">
                 <div class="accordion-header"><span><i class="fas fa-file-export"></i> Dados</span><i class="fas fa-chevron-down"></i></div>
                 <div class="accordion-content">
@@ -1312,11 +1325,57 @@ export function renderTacticalMapDedicatedView(sessionId) {
 
     const btnFabMain = fabContainer.querySelector('#btn-fab-main');
     btnFabMain.onclick = () => { fabContainer.classList.toggle('open'); btnFabMain.classList.toggle('active'); };
+    fabContainer.querySelector('#btn-add-pin').onclick = () => { fabContainer.classList.remove('open'); btnFabMain.classList.remove('active'); document.dispatchEvent(new CustomEvent('zm-create-pin')); };
     fabContainer.querySelector('#btn-add-shape').onclick = () => { fabContainer.classList.remove('open'); btnFabMain.classList.remove('active'); document.dispatchEvent(new CustomEvent('zm-create-shape')); };
     fabContainer.querySelector('#btn-add-text').onclick = () => { setActiveToolMode('pan'); fabContainer.classList.remove('open'); btnFabMain.classList.remove('active'); document.dispatchEvent(new CustomEvent('zm-create-text')); };
     
     // Accordion Logic
     rightSidebar.querySelectorAll('.accordion-header').forEach(h => h.onclick = () => { h.classList.toggle('active'); const c = h.nextElementSibling; if(h.classList.contains('active')){c.style.maxHeight=c.scrollHeight+"px";c.classList.add('open')}else{c.style.maxHeight=null;c.classList.remove('open')} });
+    // ---- Painel "Marcações": lista tudo o que está no mapa; clicar centraliza e seleciona
+    const mkList = rightSidebar.querySelector('#mk-list'), mkSearch = rightSidebar.querySelector('#mk-search');
+    const escH = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const TL = { drink: ['Bebida', 'fa-tint', '#00bcd4'], feed: ['Comida', 'fa-leaf', '#4caf50'], rest: ['Descanso', 'fa-bed', '#ff9800'] };
+    const refreshList = () => {
+        if (!rightSidebar.isConnected) return;
+        const q = (mkSearch.value || '').toLowerCase().trim();
+        const rows = [];
+        (session.zones || []).forEach((z, i) => { const t = TL[z.type || 'drink']; rows.push({ type: 'pin', i, ic: t[1], col: t[2], name: z.name || `${t[0]} sem nome`, sub: [z.priority === 'secondary' ? 'Secundária' : 'Principal', (z.males || z.females) ? `♂${z.males || 0} ♀${z.females || 0}` : '', z.time || ''].filter(Boolean).join(' · '), hay: [z.name, z.notes, t[0]].join(' ').toLowerCase() }); });
+        (session.shapes || []).forEach((sh, i) => rows.push({ type: 'shape', i, ic: 'fa-shapes', col: sh.color || '#ffa500', name: 'Forma', sub: { circle: 'Círculo', square: 'Quadrado', triangle: 'Triângulo', x: 'X' }[sh.type] || '', hay: 'forma ' + (sh.type || '') }));
+        (session.texts || []).forEach((t, i) => rows.push({ type: 'text', i, ic: 'fa-font', col: t.color || '#fff', name: t.content || 'Texto', sub: 'Texto', hay: String(t.content || '').toLowerCase() }));
+        const shown = rows.filter((r) => !q || r.hay.includes(q) || r.name.toLowerCase().includes(q));
+        mkList.innerHTML = shown.length ? shown.map((r) => `<div class="mk-row" data-t="${r.type}" data-i="${r.i}" style="display:flex;gap:9px;align-items:center;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);cursor:pointer"><i class="fas ${r.ic}" style="color:${r.col};width:16px;text-align:center"></i><div style="min-width:0;flex:1"><div style="font-size:.82rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(r.name)}</div><div style="font-size:.68rem;color:#8b94a0">${escH(r.sub)}</div></div></div>`).join('') : `<div style="font-size:.78rem;color:#8b94a0;padding:6px 0">${rows.length ? 'Nada encontrado.' : 'Nenhuma marcação ainda. Clique com o botão direito no mapa para criar um pino.'}</div>`;
+        mkList.querySelectorAll('.mk-row').forEach((el) => el.onclick = () => document.dispatchEvent(new CustomEvent('zm-focus', { detail: { type: el.dataset.t, index: +el.dataset.i } })));
+        const z = session.zones || [], M = z.reduce((a, x) => a + (+x.males || 0), 0), F = z.reduce((a, x) => a + (+x.females || 0), 0);
+        const by = (t) => z.filter((x) => (x.type || 'drink') === t).length;
+        rightSidebar.querySelector('#mk-count').textContent = rows.length ? `(${rows.length})` : '';
+        rightSidebar.querySelector('#mk-sum').innerHTML = z.length ? `<i class="fas fa-tint" style="color:#00bcd4"></i> ${by('drink')} &nbsp; <i class="fas fa-leaf" style="color:#4caf50"></i> ${by('feed')} &nbsp; <i class="fas fa-bed" style="color:#ff9800"></i> ${by('rest')} &nbsp;·&nbsp; ♂ ${M} &nbsp; ♀ ${F}` : '';
+        const c = rightSidebar.querySelector('#acc-list-c'); if (c.classList.contains('open')) c.style.maxHeight = c.scrollHeight + 'px';
+    };
+    mkSearch.oninput = refreshList;
+    document.addEventListener('zm-changed', refreshList);
+    refreshList();
+
+    // ---- Painel "Horários da espécie": o que o animal faz agora e ao longo do dia
+    (() => {
+        const cl = (str) => (str ? String(str).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '') : '');
+        const tgt = cl(session.animalSlug); const hs = animalHotspotData[session.reserveKey] || {};
+        const key = Object.keys(hs).find((k) => cl(k) === tgt); const info = key ? hs[key] : null;
+        const body = rightSidebar.querySelector('#sch-body');
+        const sched = (info && info.schedules) || [];
+        if (!sched.length) { body.innerHTML = '<div style="font-size:.78rem;color:#8b94a0">Horários ainda não cadastrados para este animal.</div>'; return; }
+        const KIND = { drink: ['Bebida', 'fa-tint', '#00e5ff'], eat: ['Comida', 'fa-leaf', '#81c784'], feed: ['Comida', 'fa-leaf', '#81c784'], rest: ['Descanso', 'fa-bed', '#ffb74d'] };
+        const parse = (str) => { const m = String(str || '').match(/(\d{1,2})(?::(\d{2}))?\s*[-–]\s*(\d{1,2})(?::(\d{2}))?/); if (!m) return null; return { a: +m[1] + (+m[2] || 0) / 60, b: +m[3] + (+m[4] || 0) / 60 }; };
+        const inside = (p, h) => (p.a <= p.b ? h >= p.a && h < p.b : h >= p.a || h < p.b);
+        const draw = () => {
+            const now = new Date(), h = now.getHours() + now.getMinutes() / 60;
+            const act = sched.map((x) => ({ ...x, p: parse(x.time) })).filter((x) => x.p && inside(x.p, h)).map((x) => (KIND[x.type] || KIND.rest)[0]);
+            body.innerHTML = `<div style="font-size:.74rem;color:#9fb3bd;margin-bottom:8px">Agora (${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}): <b style="color:#fff">${act.length ? [...new Set(act)].join(' / ') : 'sem atividade marcada'}</b></div>` +
+                sched.map((x) => { const k = KIND[x.type] || KIND.rest; const p = parse(x.time); const on = p && inside(p, h); return `<div style="display:flex;align-items:center;gap:9px;padding:6px 9px;margin-bottom:4px;border-radius:8px;background:${on ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.04)'};border:1px solid ${on ? k[2] : 'rgba(255,255,255,.07)'}"><i class="fas ${k[1]}" style="color:${k[2]};width:16px;text-align:center"></i><span style="flex:1;font-size:.8rem;color:#fff">${k[0]}</span><b style="font-size:.8rem;color:${k[2]}">${escH(x.time)}</b></div>`; }).join('');
+            const c = rightSidebar.querySelector('#acc-sch-c'); if (c.classList.contains('open')) c.style.maxHeight = c.scrollHeight + 'px';
+        };
+        draw(); const iv = setInterval(() => { if (!rightSidebar.isConnected) clearInterval(iv); else draw(); }, 60000);
+    })();
+
     rightSidebar.querySelector('#hide-right-sb').onclick = () => { rightSidebar.classList.add('collapsed'); btnReopen.classList.add('visible'); };
     btnReopen.onclick = () => { rightSidebar.classList.remove('collapsed'); btnReopen.classList.remove('visible'); };
     leftSidebar.querySelector('#close-left-sb').onclick = () => leftSidebar.classList.remove('open');
