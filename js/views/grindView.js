@@ -357,7 +357,6 @@ const MINI_CSS = `
 }
 @media (max-width:480px){
   .grind-v3-card #specials-grid-container{grid-template-columns:1fr 1fr!important}
-  .grind-v3-card .tile-avg{grid-column:1/-1}
 }
 body.hc-mini .grind-v3-card .gv-stats,body.hc-mini .grind-v3-card .gv-actions,body.hc-mini #hc-auto-panel,body.hc-mini .ga-header,body.hc-mini .gv-more{display:none!important}
 body.hc-mini .grind-container{padding:0!important;margin:0!important;max-width:none!important}
@@ -372,7 +371,7 @@ body.hc-mini .grind-v3-card .gv-reset-row{margin:0 6px 6px!important}
 body.hc-mini .grind-v3-card .gv-reset-row button{padding:6px 8px!important;font-size:.66rem!important}
 body.hc-mini .grind-v3-card #specials-grid-container{grid-template-columns:1fr 1fr!important;gap:6px!important;padding:0 6px 6px!important}
 body.hc-mini .grind-v3-card .v5-control-tile{padding:6px!important}
-body.hc-mini .grind-v3-card .tile-avg{grid-column:1/-1;display:flex;gap:10px;justify-content:space-around}
+body.hc-mini .grind-v3-card .tile-avg{grid-column:auto!important;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:6px 8px!important}   /* as médias ocupam o espaço ao lado do Troll */
 .gv-mini-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#cfd8dc;border-radius:10px;padding:7px 10px;font-weight:800;font-size:.72rem;cursor:pointer;white-space:nowrap}
 .gv-mini-btn:hover{border-color:var(--primary-color,#00bcd4);color:#fff}
 `;
