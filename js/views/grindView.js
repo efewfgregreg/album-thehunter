@@ -3,7 +3,7 @@ import { normalizeText, debounce, slugify, showToast, createSafeImgTag } from '.
 import { renderMainView, renderNavigationHub, savedData, saveData, closeModal, showCustomAlert } from '../main.js';
 import { renderHotspotDetailModal } from './reserveView.js'; 
 import { items, reservesData, animalHotspotData, rareFursData, diamondFursData, greatsFursData } from '../../data/gameData.js';
-import { renderZoneManager, setActiveToolMode } from '../components/ZoneManager.js';
+import { renderTacticalMap } from '../components/TacticalMap.js';
 import { createGrindCard } from '../components/GrindCard.js'; 
 
 // =================================================================
@@ -1077,8 +1077,7 @@ export function renderTacticalMapDedicatedView(sessionId) {
     const mainContent = document.querySelector('.main-content');
     clearGrindHeader(mainContent);
     const container = mainContent.querySelector('.content-container');
-    
-    // Header
+
     mainContent.querySelector('.page-header h2').textContent = `MAPA TÁTICO: ${session.animalSlug.toUpperCase()}`;
     const backButton = mainContent.querySelector('.page-header .back-button');
     backButton.onclick = () => {
@@ -1088,402 +1087,28 @@ export function renderTacticalMapDedicatedView(sessionId) {
     mainContent.classList.add('full-screen-mode');
     container.innerHTML = '';
 
-    // Layout
-    const layoutContainer = document.createElement('div');
-    layoutContainer.className = 'tactical-fullscreen-layout';
-
-    // 1. SIDEBAR ESQUERDA (EDIÇÃO)
-    const leftSidebar = document.createElement('aside');
-    leftSidebar.className = 'tactical-sidebar-left';
-    leftSidebar.innerHTML = `
-        <div class="sidebar-header">
-            <h3 id="left-sb-title">Editar</h3>
-            <button class="sidebar-close-btn" id="close-left-sb"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="edit-form-container" id="pin-edit-form"></div>
-    `;
-
-    // 2. ÁREA DO MAPA
-    const mapArea = document.createElement('div');
-    mapArea.className = 'tactical-map-area';
-    
-    const zoneManagerContainer = document.createElement('div');
-    zoneManagerContainer.style.width = '100%';
-    zoneManagerContainer.style.height = '100%';
-    
-    // FAB (REMOVIDO BOTÃO DE FILTRO)
-    const fabContainer = document.createElement('div');
-    fabContainer.className = 'map-fab-container';
-    fabContainer.innerHTML = `
-        <div class="fab-options">
-            <button class="fab-opt-btn" id="btn-add-pin" data-tooltip="Adicionar Pino"><i class="fas fa-location-dot"></i></button>
-            <button class="fab-opt-btn" id="btn-add-shape" data-tooltip="Adicionar Forma"><i class="fas fa-shapes"></i></button>
-            <button class="fab-opt-btn" id="btn-add-text" data-tooltip="Adicionar Texto"><i class="fas fa-font"></i></button>
-        </div>
-        <button class="fab-main-btn" id="btn-fab-main"><i class="fas fa-plus"></i></button>
-    `;
-
-    const btnReopen = document.createElement('button');
-    btnReopen.className = 'btn-reopen-tips';
-    btnReopen.id = 'btn-reopen-tips';
-    btnReopen.title = 'Mostrar Dicas';
-    btnReopen.innerHTML = '<i class="fas fa-info"></i>';
-
-    mapArea.appendChild(zoneManagerContainer);
-    mapArea.appendChild(fabContainer);
-    mapArea.appendChild(btnReopen);
-    
-    // 3. SIDEBAR DIREITA (DICAS) - CORRIGIDO: Layout de botões e dica de navegação restaurada
-    const rightSidebar = document.createElement('aside');
-    rightSidebar.className = 'tactical-sidebar';
-    rightSidebar.innerHTML = `
-        <div class="sidebar-header">
-            <h3>Dicas do Mapa</h3>
-            <button class="sidebar-close-btn" id="hide-right-sb" title="Ocultar Dicas"><i class="fas fa-chevron-right"></i></button>
-        </div>
-        <div class="sidebar-content">
-            <div class="accordion-item">
-                <div class="accordion-header"><span><i class="fas fa-arrows-alt"></i> Navegação</span><i class="fas fa-chevron-down"></i></div>
-                <div class="accordion-content">
-                    <div class="sig-text" style="padding:10px 0;">Arraste para mover o mapa. <strong>Roda do mouse</strong> (ou pinça no celular) dá zoom no ponto onde você está. <strong>Duplo clique</strong> aproxima. Tecla <strong>0</strong> ajusta o mapa à tela. <strong>Ctrl+Z / Ctrl+Y</strong> desfaz e refaz, <strong>Delete</strong> exclui o item selecionado.</div>
-                </div>
-            </div>
-            <div class="accordion-item"><div class="accordion-header"><span><i class="fas fa-map-marker-alt"></i> Novo Pino</span><i class="fas fa-chevron-down"></i></div><div class="accordion-content"><div class="sig-text" style="padding:10px 0;">Clique com o <strong>botão direito</strong> em qualquer área do mapa, aperte <strong>P</strong>, use o botão <strong>(+)</strong> ou, no celular, <strong>segure o dedo</strong> no mapa.</div></div></div>
-            <div class="accordion-item"><div class="accordion-header"><span><i class="fas fa-shapes"></i> Formas</span><i class="fas fa-chevron-down"></i></div><div class="accordion-content"><div class="sig-text" style="padding:10px 0;">Use o menu (+) para adicionar formas. Arraste para posicionar.</div></div></div>
-            <div class="accordion-item"><div class="accordion-header"><span><i class="fas fa-font"></i> Modo Texto</span><i class="fas fa-chevron-down"></i></div><div class="accordion-content"><div class="sig-text" style="padding:10px 0;">Use o botão flutuante <strong>(+)</strong>.</div></div></div>
-            <div class="accordion-item"><div class="accordion-header"><span><i class="fas fa-mouse-pointer"></i> Edição</span><i class="fas fa-chevron-down"></i></div><div class="accordion-content"><div class="sig-text" style="padding:10px 0;">Clique com o <strong>botão esquerdo</strong> em um pino para editar.</div></div></div>
-            <div class="accordion-item">
-                <div class="accordion-header" id="acc-list-h"><span><i class="fas fa-list-ul"></i> Marcações <b id="mk-count" style="color:var(--primary-color);margin-left:6px;font-size:.8rem"></b></span><i class="fas fa-chevron-down"></i></div>
-                <div class="accordion-content" id="acc-list-c">
-                    <div style="padding:8px 0 4px"><input id="mk-search" class="edit-input" placeholder="Buscar marcação..." style="width:100%"></div>
-                    <div id="mk-sum" style="font-size:.74rem;color:#9fb3bd;padding:2px 0 8px"></div>
-                    <div id="mk-list" style="max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:5px"></div>
-                </div>
-            </div>
-            <div class="accordion-item">
-                <div class="accordion-header" id="acc-sch-h"><span><i class="fas fa-clock"></i> Horários da espécie</span><i class="fas fa-chevron-down"></i></div>
-                <div class="accordion-content" id="acc-sch-c"><div id="sch-body" style="padding:8px 0"></div></div>
-            </div>
-            <div class="accordion-item">
-                <div class="accordion-header"><span><i class="fas fa-file-export"></i> Dados</span><i class="fas fa-chevron-down"></i></div>
-                <div class="accordion-content">
-                    <div class="sig-text" style="padding:10px 0; display: flex; gap: 8px;">
-                        <button id="btn-export-data" class="rp-btn" style="flex: 1; background: var(--primary-color); color: #000; border: none; padding: 10px 0; border-radius: 4px; font-weight: 800; cursor: pointer; text-transform: uppercase; font-size: 0.75rem;">Exportar</button>
-                        <button id="btn-import-data" class="rp-btn" style="flex: 1; background: #222; color: #fff; border: 1px solid #444; padding: 10px 0; border-radius: 4px; font-weight: 800; cursor: pointer; text-transform: uppercase; font-size: 0.75rem;">Importar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-
-    // --- CALLBACKS ---
-
-    // Callback 1: Seleção de Pino (COM SLIDER DE TAMANHO RESTAURADO)
-    const handlePinSelection = (pinIndex, zoneData) => {
-        leftSidebar.querySelector('#left-sb-title').textContent = 'Editar Marcação';
-        const formContainer = leftSidebar.querySelector('#pin-edit-form');
-        leftSidebar.classList.add('open');
-        if (pinIndex === null || !zoneData) { leftSidebar.classList.remove('open'); return; }
-
-        const safeZone = { 
-            name: zoneData.name||'', type: zoneData.type||'drink', priority: zoneData.priority||'main', 
-            herdType: zoneData.herdType||'solo', males: zoneData.males||0, females: zoneData.females||0, 
-            time: zoneData.time||'', scale: zoneData.scale||1, notes: zoneData.notes||'' 
-        };
-
-        formContainer.innerHTML = `
-            <div><span class="edit-label">Nome</span><input id="input-name" class="edit-input" value="${safeZone.name}"></div>
-            <div><span class="edit-label">Tipo</span><div class="type-selector-group">
-                <div class="type-btn t-drink ${safeZone.type==='drink'?'active':''}" data-val="drink"><i class="fas fa-tint"></i></div>
-                <div class="type-btn t-feed ${safeZone.type==='feed'?'active':''}" data-val="feed"><i class="fas fa-leaf"></i></div>
-                <div class="type-btn t-rest ${safeZone.type==='rest'?'active':''}" data-val="rest"><i class="fas fa-bed"></i></div>
-            </div></div>
-            <div><span class="edit-label">Prioridade</span><div class="toggle-group"><div class="toggle-opt ${safeZone.priority==='main'?'active':''}" data-val="main">Principal</div><div class="toggle-opt ${safeZone.priority==='secondary'?'active':''}" data-val="secondary">Secundária</div></div></div>
-            <div><span class="edit-label">Composição</span><div class="toggle-group"><div class="toggle-opt ${safeZone.herdType==='solo'?'active':''}" data-herd="solo">Solo</div><div class="toggle-opt ${safeZone.herdType==='casal'?'active':''}" data-herd="casal">Casal</div><div class="toggle-opt ${safeZone.herdType==='rebanho'?'active':''}" data-herd="rebanho">Rebanho</div></div></div>
-            <div class="form-row-grid"><div><span class="edit-label">Machos</span><input type="number" class="edit-input" id="input-males" value="${safeZone.males}"></div><div><span class="edit-label">Fêmeas</span><input type="number" class="edit-input" id="input-females" value="${safeZone.females}"></div></div>
-            <div><span class="edit-label">Horário</span><input class="edit-input" id="input-time" value="${safeZone.time}"></div>
-            
-            <div><span class="edit-label">Tamanho do Ícone</span><div class="range-container"><input type="range" class="range-input" id="input-scale" min="0.1" max="2.0" step="0.1" value="${safeZone.scale}"><span class="range-value" id="lbl-scale">${safeZone.scale}x</span></div></div>
-            
-            <div><span class="edit-label">Anotações</span><textarea class="edit-textarea" id="input-notes">${safeZone.notes}</textarea></div>
-            <div class="action-buttons-container"><button class="btn-save-pin" id="btn-save">Salvar</button><button class="btn-delete-icon" id="btn-delete"><i class="fas fa-trash"></i></button></div>
-        `;
-
-        // Event Listeners
-        formContainer.querySelector('#input-name').oninput = (e) => { session.zones[pinIndex].name = e.target.value; document.dispatchEvent(new CustomEvent('map-data-changed')); };
-        formContainer.querySelectorAll('.type-btn').forEach(b => b.onclick = () => { session.zones[pinIndex].type = b.dataset.val; handlePinSelection(pinIndex, session.zones[pinIndex]); document.dispatchEvent(new CustomEvent('map-data-changed')); });
-        formContainer.querySelectorAll('.toggle-opt[data-val]').forEach(b => b.onclick = () => { session.zones[pinIndex].priority = b.dataset.val; handlePinSelection(pinIndex, session.zones[pinIndex]); document.dispatchEvent(new CustomEvent('map-data-changed')); });
-        formContainer.querySelectorAll('.toggle-opt[data-herd]').forEach(b => b.onclick = () => { session.zones[pinIndex].herdType = b.dataset.herd; handlePinSelection(pinIndex, session.zones[pinIndex]); });
-        formContainer.querySelector('#input-males').oninput = (e) => session.zones[pinIndex].males = parseInt(e.target.value)||0;
-        formContainer.querySelector('#input-females').oninput = (e) => session.zones[pinIndex].females = parseInt(e.target.value)||0;
-        formContainer.querySelector('#input-time').onchange = (e) => session.zones[pinIndex].time = e.target.value;
-        formContainer.querySelector('#input-notes').oninput = (e) => session.zones[pinIndex].notes = e.target.value;
-        
-        // Lógica do Slider
-        const rangeInp = formContainer.querySelector('#input-scale');
-        const rangeLbl = formContainer.querySelector('#lbl-scale');
-        rangeInp.oninput = (e) => {
-            const val = parseFloat(e.target.value);
-            rangeLbl.textContent = val + 'x';
-            session.zones[pinIndex].scale = val;
-            document.dispatchEvent(new CustomEvent('map-data-changed'));
-        };
-
-        formContainer.querySelector('#btn-save').onclick = () => { saveData(savedData); leftSidebar.classList.remove('open'); };
-        formContainer.querySelector('#btn-delete').onclick = async () => { if(await showCustomAlert("Excluir?", "Sim", true)) { session.zones.splice(pinIndex, 1); saveData(savedData); leftSidebar.classList.remove('open'); document.dispatchEvent(new CustomEvent('map-data-changed')); }};
-    };
-
-    // Callback 2: Texto
-    const handleTextSelection = (textIndex, textData) => {
-        leftSidebar.querySelector('#left-sb-title').textContent = 'Editar Texto';
-        const formContainer = leftSidebar.querySelector('#pin-edit-form');
-        leftSidebar.classList.add('open');
-        if (textIndex === null || !textData) { leftSidebar.classList.remove('open'); return; }
-        const safeText = { content: textData.content || 'Novo Texto', color: textData.color || '#ffffff', fontSize: textData.fontSize || 24 };
-        const colors = ['#ffffff', '#00bcd4', '#4caf50', '#ff9800', '#f44336', '#ffd700', '#9c27b0', '#000000'];
-        formContainer.innerHTML = `<div><span class="edit-label">Conteúdo</span><input type="text" class="edit-input" id="txt-content" value="${safeText.content}"></div><div><span class="edit-label">Tamanho</span><input type="range" class="range-input" id="txt-size" min="8" max="72" value="${safeText.fontSize}"></div><div><span class="edit-label">Cor</span><div class="color-picker-grid">${colors.map(c => `<div class="color-dot ${c===safeText.color?'active':''}" style="background-color:${c}" data-color="${c}"></div>`).join('')}</div></div><div class="action-buttons-container"><button class="btn-save-pin" id="btn-save-txt">Salvar</button><button class="btn-delete-icon" id="btn-delete-txt"><i class="fas fa-trash-alt"></i></button></div>`;
-        formContainer.querySelector('#txt-content').oninput = e => { session.texts[textIndex].content = e.target.value; document.dispatchEvent(new CustomEvent('map-data-changed')); };
-        formContainer.querySelector('#txt-size').oninput = e => { session.texts[textIndex].fontSize = parseInt(e.target.value); document.dispatchEvent(new CustomEvent('map-data-changed')); };
-        formContainer.querySelectorAll('.color-dot').forEach(d => d.onclick = () => { session.texts[textIndex].color = d.dataset.color; document.dispatchEvent(new CustomEvent('map-data-changed')); handleTextSelection(textIndex, session.texts[textIndex]); });
-        formContainer.querySelector('#btn-save-txt').onclick = () => { saveData(savedData); leftSidebar.classList.remove('open'); };
-        formContainer.querySelector('#btn-delete-txt').onclick = async () => { if(await showCustomAlert("Excluir?","Sim",true)){ session.texts.splice(textIndex,1); saveData(savedData); leftSidebar.classList.remove('open'); document.dispatchEvent(new CustomEvent('map-data-changed')); }};
-    };
-
-    // Callback 3: Forma (Com Ícones e Slider de Espessura Ajustado)
-    const handleShapeSelection = (shapeIndex, shapeData) => {
-        leftSidebar.querySelector('#left-sb-title').textContent = 'Editar Forma';
-        const formContainer = leftSidebar.querySelector('#pin-edit-form');
-        leftSidebar.classList.add('open');
-        if (shapeIndex === null || !shapeData) { leftSidebar.classList.remove('open'); return; }
-        
-        const safeShape = { 
-            type: shapeData.type || 'circle', 
-            scale: shapeData.scale || 5, 
-            color: shapeData.color || '#ffa500',
-            strokeWidth: shapeData.strokeWidth || 0.2 
-        };
-        
-        const colors = ['#ffa500', '#ff0000', '#00ff00', '#0000ff', '#ffffff', '#000000', '#ffff00', '#ff00ff'];
-        
-        formContainer.innerHTML = `
-            <div>
-                <span class="edit-label">Tipo de Forma</span>
-                <div class="shape-btn-group">
-                    <div class="shape-btn ${safeShape.type==='circle'?'active':''}" data-type="circle"><i class="far fa-circle"></i></div>
-                    <div class="shape-btn ${safeShape.type==='square'?'active':''}" data-type="square"><i class="far fa-square"></i></div>
-                    <div class="shape-btn ${safeShape.type==='triangle'?'active':''}" data-type="triangle"><i class="fas fa-play" style="transform: rotate(-90deg); font-size: 0.9rem;"></i></div>
-                    <div class="shape-btn ${safeShape.type==='x'?'active':''}" data-type="x"><i class="fas fa-times"></i></div>
-                </div>
-            </div>
-            
-            <div>
-                <span class="edit-label">Tamanho</span>
-                <div class="range-container">
-                    <input type="range" class="range-input" id="shape-scale" min="1" max="20" step="0.5" value="${safeShape.scale}">
-                </div>
-            </div>
-
-            <div>
-                <span class="edit-label">Espessura da Linha</span>
-                <div class="range-container">
-                    <input type="range" class="range-input" id="shape-thickness" min="0.1" max="2.0" step="0.1" value="${safeShape.strokeWidth}">
-                </div>
-            </div>
-
-            <div><span class="edit-label">Cor</span><div class="color-picker-grid">${colors.map(c => `<div class="color-dot ${c===safeShape.color?'active':''}" style="background-color:${c}" data-color="${c}"></div>`).join('')}</div></div>
-            <div class="action-buttons-container"><button class="btn-save-pin" id="btn-save-shape">Salvar</button><button class="btn-delete-icon" id="btn-delete-shape"><i class="fas fa-trash-alt"></i></button></div>
-        `;
-
-        formContainer.querySelectorAll('.shape-btn').forEach(btn => { 
-            btn.onclick = () => { 
-                formContainer.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active')); 
-                btn.classList.add('active'); 
-                session.shapes[shapeIndex].type = btn.dataset.type; 
-                document.dispatchEvent(new CustomEvent('map-data-changed')); 
-            }; 
-        });
-        
-        formContainer.querySelector('#shape-scale').oninput = e => { 
-            session.shapes[shapeIndex].scale = parseFloat(e.target.value); 
-            document.dispatchEvent(new CustomEvent('map-data-changed')); 
-        };
-
-        formContainer.querySelector('#shape-thickness').oninput = e => { 
-            session.shapes[shapeIndex].strokeWidth = parseFloat(e.target.value); 
-            document.dispatchEvent(new CustomEvent('map-data-changed')); 
-        };
-
-        formContainer.querySelectorAll('.color-dot').forEach(d => { d.onclick = () => { formContainer.querySelectorAll('.color-dot').forEach(x => x.classList.remove('active')); d.classList.add('active'); session.shapes[shapeIndex].color = d.dataset.color; document.dispatchEvent(new CustomEvent('map-data-changed')); }; });
-        formContainer.querySelector('#btn-save-shape').onclick = () => { saveData(savedData); leftSidebar.classList.remove('open'); };
-        formContainer.querySelector('#btn-delete-shape').onclick = async () => { if(await showCustomAlert("Apagar esta forma?", "Confirmar", true)) { session.shapes.splice(shapeIndex, 1); saveData(savedData); leftSidebar.classList.remove('open'); document.dispatchEvent(new CustomEvent('map-data-changed')); }};
-    };
-    // Montagem Final
-    layoutContainer.appendChild(leftSidebar);
-    layoutContainer.appendChild(mapArea);
-    layoutContainer.appendChild(rightSidebar);
-    container.appendChild(layoutContainer);
-
-    const btnFabMain = fabContainer.querySelector('#btn-fab-main');
-    btnFabMain.onclick = () => { fabContainer.classList.toggle('open'); btnFabMain.classList.toggle('active'); };
-    fabContainer.querySelector('#btn-add-pin').onclick = () => { fabContainer.classList.remove('open'); btnFabMain.classList.remove('active'); document.dispatchEvent(new CustomEvent('zm-create-pin')); };
-    fabContainer.querySelector('#btn-add-shape').onclick = () => { fabContainer.classList.remove('open'); btnFabMain.classList.remove('active'); document.dispatchEvent(new CustomEvent('zm-create-shape')); };
-    fabContainer.querySelector('#btn-add-text').onclick = () => { setActiveToolMode('pan'); fabContainer.classList.remove('open'); btnFabMain.classList.remove('active'); document.dispatchEvent(new CustomEvent('zm-create-text')); };
-    
-    // Accordion Logic
-    rightSidebar.querySelectorAll('.accordion-header').forEach(h => h.onclick = () => { h.classList.toggle('active'); const c = h.nextElementSibling; if(h.classList.contains('active')){c.style.maxHeight=c.scrollHeight+"px";c.classList.add('open')}else{c.style.maxHeight=null;c.classList.remove('open')} });
-    // ---- Painel "Marcações": lista tudo o que está no mapa; clicar centraliza e seleciona
-    const mkList = rightSidebar.querySelector('#mk-list'), mkSearch = rightSidebar.querySelector('#mk-search');
-    const escH = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const TL = { drink: ['Bebida', 'fa-tint', '#00bcd4'], feed: ['Comida', 'fa-leaf', '#4caf50'], rest: ['Descanso', 'fa-bed', '#ff9800'] };
-    const refreshList = () => {
-        if (!rightSidebar.isConnected) return;
-        const q = (mkSearch.value || '').toLowerCase().trim();
-        const rows = [];
-        (session.zones || []).forEach((z, i) => { const t = TL[z.type || 'drink']; rows.push({ type: 'pin', i, ic: t[1], col: t[2], name: z.name || `${t[0]} sem nome`, sub: [z.priority === 'secondary' ? 'Secundária' : 'Principal', (z.males || z.females) ? `♂${z.males || 0} ♀${z.females || 0}` : '', z.time || ''].filter(Boolean).join(' · '), hay: [z.name, z.notes, t[0]].join(' ').toLowerCase() }); });
-        (session.shapes || []).forEach((sh, i) => rows.push({ type: 'shape', i, ic: 'fa-shapes', col: sh.color || '#ffa500', name: 'Forma', sub: { circle: 'Círculo', square: 'Quadrado', triangle: 'Triângulo', x: 'X' }[sh.type] || '', hay: 'forma ' + (sh.type || '') }));
-        (session.texts || []).forEach((t, i) => rows.push({ type: 'text', i, ic: 'fa-font', col: t.color || '#fff', name: t.content || 'Texto', sub: 'Texto', hay: String(t.content || '').toLowerCase() }));
-        const shown = rows.filter((r) => !q || r.hay.includes(q) || r.name.toLowerCase().includes(q));
-        mkList.innerHTML = shown.length ? shown.map((r) => `<div class="mk-row" data-t="${r.type}" data-i="${r.i}" style="display:flex;gap:9px;align-items:center;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);cursor:pointer"><i class="fas ${r.ic}" style="color:${r.col};width:16px;text-align:center"></i><div style="min-width:0;flex:1"><div style="font-size:.82rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(r.name)}</div><div style="font-size:.68rem;color:#8b94a0">${escH(r.sub)}</div></div></div>`).join('') : `<div style="font-size:.78rem;color:#8b94a0;padding:6px 0">${rows.length ? 'Nada encontrado.' : 'Nenhuma marcação ainda. Clique com o botão direito no mapa para criar um pino.'}</div>`;
-        mkList.querySelectorAll('.mk-row').forEach((el) => el.onclick = () => document.dispatchEvent(new CustomEvent('zm-focus', { detail: { type: el.dataset.t, index: +el.dataset.i } })));
-        const z = session.zones || [], M = z.reduce((a, x) => a + (+x.males || 0), 0), F = z.reduce((a, x) => a + (+x.females || 0), 0);
-        const by = (t) => z.filter((x) => (x.type || 'drink') === t).length;
-        rightSidebar.querySelector('#mk-count').textContent = rows.length ? `(${rows.length})` : '';
-        rightSidebar.querySelector('#mk-sum').innerHTML = z.length ? `<i class="fas fa-tint" style="color:#00bcd4"></i> ${by('drink')} &nbsp; <i class="fas fa-leaf" style="color:#4caf50"></i> ${by('feed')} &nbsp; <i class="fas fa-bed" style="color:#ff9800"></i> ${by('rest')} &nbsp;·&nbsp; ♂ ${M} &nbsp; ♀ ${F}` : '';
-        const c = rightSidebar.querySelector('#acc-list-c'); if (c.classList.contains('open')) c.style.maxHeight = c.scrollHeight + 'px';
-    };
-    mkSearch.oninput = refreshList;
-    document.addEventListener('zm-changed', refreshList);
-    refreshList();
-
-    // ---- Painel "Horários da espécie": o que o animal faz agora e ao longo do dia
-    (() => {
-        const cl = (str) => (str ? String(str).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '') : '');
-        const tgt = cl(session.animalSlug); const hs = animalHotspotData[session.reserveKey] || {};
-        const key = Object.keys(hs).find((k) => cl(k) === tgt); const info = key ? hs[key] : null;
-        const body = rightSidebar.querySelector('#sch-body');
-        const sched = (info && info.schedules) || [];
-        if (!sched.length) { body.innerHTML = '<div style="font-size:.78rem;color:#8b94a0">Horários ainda não cadastrados para este animal.</div>'; return; }
-        const KIND = { drink: ['Bebida', 'fa-tint', '#00e5ff'], eat: ['Comida', 'fa-leaf', '#81c784'], feed: ['Comida', 'fa-leaf', '#81c784'], rest: ['Descanso', 'fa-bed', '#ffb74d'] };
-        const parse = (str) => { const m = String(str || '').match(/(\d{1,2})(?::(\d{2}))?\s*[-–]\s*(\d{1,2})(?::(\d{2}))?/); if (!m) return null; return { a: +m[1] + (+m[2] || 0) / 60, b: +m[3] + (+m[4] || 0) / 60 }; };
-        const inside = (p, h) => (p.a <= p.b ? h >= p.a && h < p.b : h >= p.a || h < p.b);
-        const draw = () => {
-            const now = new Date(), h = now.getHours() + now.getMinutes() / 60;
-            const act = sched.map((x) => ({ ...x, p: parse(x.time) })).filter((x) => x.p && inside(x.p, h)).map((x) => (KIND[x.type] || KIND.rest)[0]);
-            body.innerHTML = `<div style="font-size:.74rem;color:#9fb3bd;margin-bottom:8px">Agora (${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}): <b style="color:#fff">${act.length ? [...new Set(act)].join(' / ') : 'sem atividade marcada'}</b></div>` +
-                sched.map((x) => { const k = KIND[x.type] || KIND.rest; const p = parse(x.time); const on = p && inside(p, h); return `<div style="display:flex;align-items:center;gap:9px;padding:6px 9px;margin-bottom:4px;border-radius:8px;background:${on ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.04)'};border:1px solid ${on ? k[2] : 'rgba(255,255,255,.07)'}"><i class="fas ${k[1]}" style="color:${k[2]};width:16px;text-align:center"></i><span style="flex:1;font-size:.8rem;color:#fff">${k[0]}</span><b style="font-size:.8rem;color:${k[2]}">${escH(x.time)}</b></div>`; }).join('');
-            const c = rightSidebar.querySelector('#acc-sch-c'); if (c.classList.contains('open')) c.style.maxHeight = c.scrollHeight + 'px';
-        };
-        draw(); const iv = setInterval(() => { if (!rightSidebar.isConnected) clearInterval(iv); else draw(); }, 60000);
-    })();
-
-    rightSidebar.querySelector('#hide-right-sb').onclick = () => { rightSidebar.classList.add('collapsed'); btnReopen.classList.add('visible'); };
-    btnReopen.onclick = () => { rightSidebar.classList.remove('collapsed'); btnReopen.classList.remove('visible'); };
-    leftSidebar.querySelector('#close-left-sb').onclick = () => leftSidebar.classList.remove('open');
-
-    /* ==========================================================================
-       LÓGICA DE EXPORTAÇÃO E IMPORTAÇÃO (APENAS MAPA ATUAL)
-       ========================================================================== */
-    const btnExport = rightSidebar.querySelector('#btn-export-data');
-    const btnImport = rightSidebar.querySelector('#btn-import-data');
-
-    if (btnExport) {
-        btnExport.onclick = async (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-
-            const animalName = items.find(item => slugify(item) === session.animalSlug) || 'animal';
-            const reserveName = reservesData[session.reserveKey]?.name || 'reserva';
-            const fileNameBase = `Grind_${slugify(animalName)}_${slugify(reserveName)}`;
-
-            // 1. Exportar JSON (Apenas os dados deste mapa)
-            const dataStr = JSON.stringify(session, null, 2);
-            const jsonBlob = new Blob([dataStr], { type: "application/json" });
-            const jsonUrl = URL.createObjectURL(jsonBlob);
-            const linkJson = document.createElement('a');
-            linkJson.href = jsonUrl;
-            linkJson.download = `${fileNameBase}.json`;
-            linkJson.click();
-            URL.revokeObjectURL(jsonUrl);
-
-            // 2. Exportar Imagem (Snapshot tático)
-            const imgElement = document.getElementById('zm-map-img');
-            if (imgElement) {
-                const { generateMapSnapshot } = await import('../components/ZoneManager.js');
-                const imgData = await generateMapSnapshot(session, imgElement);
-                const linkImg = document.createElement('a');
-                linkImg.href = imgData;
-                linkImg.download = `${fileNameBase}_Snapshot.png`;
-                linkImg.click();
-            }
-
-            showToast("Exportação concluída!");
-        };
-    }
-
-   /* ==========================================================================
-   ARQUIVO: grindView.js
-   CONTEXTO: Lógica de Importação dentro de renderTacticalMapDedicatedView
-   ========================================================================== */
-
-    if (btnImport) {
-        btnImport.onclick = (e) => {
-            e.preventDefault();
-            const input = document.createElement('input');
-            input.type = 'file';
-            input.accept = '.json';
-            input.onchange = e => {
-                const file = e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = async event => {
-                    try {
-                        const importedSession = JSON.parse(event.target.result);
-                        
-                        // 1. Validação de Compatibilidade
-                        const isSameAnimal = importedSession.animalSlug === session.animalSlug;
-                        const isSameReserve = importedSession.reserveKey === session.reserveKey;
-
-                        if (!isSameAnimal || !isSameReserve) {
-                            const confirmMixed = await showCustomAlert(
-                                `Atenção: Este arquivo pertence a outro mapa (${importedSession.animalSlug} em ${importedSession.reserveKey}). Deseja importar os pinos mesmo assim?`,
-                                "Importar", 
-                                true
-                            );
-                            if (!confirmMixed) return;
-                        }
-
-                        // 2. Injeção de Dados (Mantendo a referência do objeto original)
-                        // Isso resolve o erro dos pinos não aparecerem após a importação
-                        session.zones = importedSession.zones || [];
-                        session.texts = importedSession.texts || [];
-                        session.shapes = importedSession.shapes || [];
-                        
-                        // Opcional: Importar também os contadores de abates/diamantes
-                        if (importedSession.counts) {
-                            session.counts = importedSession.counts;
-                        }
-
-                        // 3. Persistência e Atualização da UI
-                        saveData(savedData);
-                        showToast("Dados do mapa carregados com sucesso!");
-
-                        // Dispara o evento que o ZoneManager.js está ouvindo para redesenhar a tela
-                        document.dispatchEvent(new CustomEvent('zm-update-view'));
-                        document.dispatchEvent(new CustomEvent('map-data-changed'));
-
-                    } catch (err) {
-                        console.error("Erro na importação:", err);
-                        showToast("Erro ao ler o arquivo JSON.");
-                    }
-                };
-                reader.readAsText(file);
-            };
-            input.click();
-        };
-    }
-    // Inicializa Mapa
+    const cl = (str) => (str ? String(str).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '') : '');
+    const reserve = reservesData[session.reserveKey];
+    const reserveName = reserve?.name || session.reserveKey;
+    const prettify = (slug) => String(slug || '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    const nameFor = (slug) => items.find((it) => cl(it) === cl(slug)) || prettify(slug);
+    const animals = (reserve?.animals || []).map((slug) => ({ slug, name: nameFor(slug) }));
+    const animalName = nameFor(session.animalSlug);
+    const hs = animalHotspotData[session.reserveKey] || {};
+    const getInfo = (slug) => { const key = Object.keys(hs).find((k) => cl(k) === cl(slug)); return key ? hs[key] : null; };
     const reserveFilename = session.reserveKey.toLowerCase().replace(/[\s-]/g, '_');
-    renderZoneManager(zoneManagerContainer, session, true, () => saveData(savedData), `mapas/${reserveFilename}_mapa.jpg`, handlePinSelection, handleTextSelection, handleShapeSelection);
+
+    renderTacticalMap(container, session, {
+        save: () => saveData(savedData),
+        toast: (msg) => showToast(msg),
+        confirm: (msg, ok) => showCustomAlert(msg, ok, true),
+        mapUrl: `mapas/${reserveFilename}_mapa.jpg`,
+        reserveName,
+        animalName,
+        animals,
+        getInfo,
+        fileBase: `Grind_${slugify(animalName)}_${slugify(reserveName)}`
+    });
 }
 // FIM DO ARQUIVO
 function openGrindDetailModal(sessionId, type, killCount, opts = {}) {

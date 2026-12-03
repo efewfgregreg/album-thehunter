@@ -1,0 +1,1004 @@
+/* ==========================================================================
+   MAPA TÁTICO v2 — tela completa reorganizada (estilo planejador de pinos)
+   - Barra de ferramentas à esquerda (selecionar, zona, pino livre, forma, texto)
+   - Escolha do animal que aparece / que está sendo marcado
+   - Zona: tipo (bebida/comida/descanso) = forma + ícone
+           grupo (solo ♂, solo ♀, casal, rebanho) = cor
+           prioridade (principal/secundária) = anel
+           manejo: abates por zona, último abate, anotações
+   - Pinos livres (ícone, cor, nome) e formas/textos
+   - Painel direito: Editar · Zonas · Manejo · Dados
+   Autocontido: não depende do grind.css (CSS injetado com prefixo tm-).
+   ========================================================================== */
+
+const COMP = {
+    solo_m: { label: 'Solo macho', short: 'Solo ♂', color: '#3b9eff', sym: '♂' },
+    solo_f: { label: 'Solo fêmea', short: 'Solo ♀', color: '#ff5fa2', sym: '♀' },
+    solo_u: { label: 'Solo (sexo não anotado)', short: 'Solo ?', color: '#94a3b8', sym: '' },
+    casal: { label: 'Casal', short: 'Casal', color: '#b36bff', sym: '♂♀' },
+    rebanho: { label: 'Rebanho', short: 'Rebanho', color: '#ff7a2f', sym: '' },
+};
+const TYPES = {
+    drink: { label: 'Bebida', icon: 'fa-tint', sched: ['drink'] },
+    feed: { label: 'Comida', icon: 'fa-leaf', sched: ['eat', 'feed'] },
+    rest: { label: 'Descanso', icon: 'fa-bed', sched: ['rest'] },
+};
+const MARKER_PRESETS = [
+    { icon: 'fa-location-dot', name: 'Ponto' }, { icon: 'fa-campground', name: 'Barraca / Tenda' },
+    { icon: 'fa-eye', name: 'Esconderijo / Torre' }, { icon: 'fa-bullseye', name: 'Alimentador' },
+    { icon: 'fa-crosshairs', name: 'Ponto de tiro' }, { icon: 'fa-binoculars', name: 'Avistamento' },
+    { icon: 'fa-star', name: 'Great One' }, { icon: 'fa-skull', name: 'Perigo' },
+    { icon: 'fa-car', name: 'Fast travel / Veículo' }, { icon: 'fa-house', name: 'Cabana' },
+    { icon: 'fa-tree', name: 'Árvore' }, { icon: 'fa-mountain', name: 'Referência' },
+    { icon: 'fa-paw', name: 'Rastro' }, { icon: 'fa-fire', name: 'Acampamento' },
+    { icon: 'fa-flag', name: 'Marco' }, { icon: 'fa-triangle-exclamation', name: 'Atenção' },
+];
+const PALETTE = ['#f5a020', '#ff5252', '#ffd54a', '#4caf50', '#00bcd4', '#3b9eff', '#b36bff', '#ff5fa2', '#ffffff', '#222222'];
+const SHAPE_TYPES = [['circle', 'far fa-circle', 'Círculo'], ['square', 'far fa-square', 'Quadrado'], ['triangle', 'fas fa-play', 'Triângulo'], ['x', 'fas fa-times', 'X']];
+
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cl = (s) => (s ? String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '') : '');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lsGet = (k, d) => { try { return Object.assign({}, d, JSON.parse(localStorage.getItem(k) || '{}')); } catch (e) { return Object.assign({}, d); } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem storage */ } };
+
+/* ---------- regras de dados (compatível com pinos antigos) ---------- */
+export function compKey(z) {
+    const h = z.herdType || 'solo';
+    if (h === 'casal') return 'casal';
+    if (h === 'rebanho') return 'rebanho';
+    const m = +z.males > 0, f = +z.females > 0;
+    const s = z.sex || (m && !f ? 'male' : (f && !m ? 'female' : ''));
+    return s === 'male' ? 'solo_m' : (s === 'female' ? 'solo_f' : 'solo_u');
+}
+export function zoneCounts(z) {
+    const h = z.herdType || 'solo';
+    if (h === 'casal') return { m: 1, f: 1, u: 0 };
+    if (h === 'rebanho') return { m: +z.males || 0, f: +z.females || 0, u: 0 };
+    const k = compKey(z);
+    return { m: k === 'solo_m' ? 1 : 0, f: k === 'solo_f' ? 1 : 0, u: k === 'solo_u' ? 1 : 0 };
+}
+const totalOf = (z) => { const c = zoneCounts(z); return c.m + c.f + c.u; };
+const isMarker = (z) => z.kind === 'marker';
+const glyphColor = (hex) => {
+    const n = parseInt(String(hex).replace('#', ''), 16); if (isNaN(n)) return '#fff';
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#14110a' : '#ffffff';
+};
+const ago = (iso) => {
+    if (!iso) return '';
+    const d = (Date.now() - new Date(iso).getTime()) / 864e5; if (isNaN(d)) return '';
+    if (d < 0.04) return 'agora há pouco'; if (d < 1) return `há ${Math.round(d * 24)} h`;
+    if (d < 2) return 'ontem'; return `há ${Math.floor(d)} dias`;
+};
+
+/* ---------- forma do pino (SVG) ---------- */
+function bodySVG(type, color, main, glow) {
+    let body;
+    if (type === 'feed') body = `<rect x="10" y="10" width="28" height="28" rx="8" fill="${color}" stroke="#0b0d10" stroke-width="2.2"/>`;
+    else if (type === 'rest') body = `<polygon points="24,6.5 39.2,15.25 39.2,32.75 24,41.5 8.8,32.75 8.8,15.25" fill="${color}" stroke="#0b0d10" stroke-width="2.2" stroke-linejoin="round"/>`;
+    else body = `<circle cx="24" cy="24" r="16" fill="${color}" stroke="#0b0d10" stroke-width="2.2"/>`;
+    const ring = main
+        ? '<circle cx="24" cy="24" r="22" fill="none" stroke="#ffd54a" stroke-width="3"/>'
+        : '<circle cx="24" cy="24" r="22" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.6" stroke-dasharray="3.2 3.2"/>';
+    return `<svg viewBox="0 0 48 48" class="tm-pin-svg${glow ? ' glow' : ''}">${ring}${body}</svg>`;
+}
+
+/* ==========================================================================
+   CSS
+   ========================================================================== */
+function injectStyle() {
+    if (document.getElementById('tm-style')) return;
+    const st = document.createElement('style'); st.id = 'tm-style';
+    st.textContent = `
+    .tm-root{--tm-f:system-ui,'Segoe UI',Roboto,Arial,sans-serif;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 350px;grid-template-rows:minmax(0,1fr) 30px;width:100%;height:100%;background:#0b0d10;color:#e6e9ee;font-family:inherit;overflow:hidden}
+    .tm-root.panel-closed{grid-template-columns:minmax(0,1fr) 0}
+    .tm-stage{position:relative;grid-column:1;grid-row:1;overflow:hidden;background:#07080a}
+    .tm-vp{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+    .tm-root.tool-place .tm-vp{cursor:crosshair}
+    .tm-content{position:absolute;top:0;left:0;transform-origin:0 0}
+    .tm-img{display:block;max-width:none;pointer-events:none}
+    .tm-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:50}
+    .tm-pins,.tm-texts{position:absolute;inset:0;pointer-events:none}
+    .tm-pins{z-index:100}.tm-texts{z-index:150}
+    .tm-shape{cursor:pointer}.tm-shape.sel{filter:drop-shadow(0 0 3px #fff)}
+    .tm-pin{position:absolute;width:34px;height:34px;pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%) scale(calc(var(--inv,1) * var(--ps,1)));touch-action:none}
+    .tm-pin:hover{z-index:5}
+    .tm-pin-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
+    .tm-pin.sel .tm-pin-svg{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px var(--c,#fff))}
+    .tm-pin.sel{z-index:20}
+    .tm-g{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px;pointer-events:none;line-height:1}
+    .tm-bdg{position:absolute;min-width:15px;height:15px;padding:0 3px;border-radius:99px;background:#fff;color:#0b0d10;font:800 9.5px/15px var(--tm-f);text-align:center;border:1.5px solid #0b0d10;pointer-events:none;box-sizing:border-box}
+    .tm-bdg.br{right:-5px;bottom:-4px}.tm-bdg.tr{right:-5px;top:-5px;background:#ffb02e}.tm-bdg.tr.hot{background:#ff3d3d;color:#fff}
+    .tm-pl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;white-space:nowrap;font:700 10.5px/1.1 var(--tm-f);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;pointer-events:none}
+    .tm-text{position:absolute;pointer-events:auto;cursor:pointer;white-space:nowrap;font-weight:800;text-shadow:0 0 3px #000,0 0 3px #000;transform:translate(0,-50%) scale(var(--inv,1));transform-origin:0 50%;touch-action:none}
+    .tm-text.sel{outline:1.5px dashed #fff;outline-offset:3px}
+
+    .tm-top{position:absolute;top:10px;left:62px;right:10px;z-index:600;display:flex;gap:8px;align-items:flex-start;pointer-events:none;flex-wrap:wrap}
+    .tm-top>*{pointer-events:auto}
+    .tm-box{background:rgba(16,19,24,.93);border:1px solid rgba(255,255,255,.1);border-radius:11px;backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+    .tm-chipbtn{display:flex;align-items:center;gap:8px;padding:8px 12px;color:#fff;font:700 .82rem var(--tm-f);cursor:pointer;border:none;background:transparent;border-radius:11px}
+    .tm-chipbtn:hover{background:rgba(255,255,255,.07)}
+    .tm-chipbtn small{color:#8b94a0;font-weight:600}
+    .tm-ctx{display:flex;align-items:center;gap:3px;padding:4px;flex-wrap:wrap;min-height:36px;max-width:calc(100% - 330px)}
+    .tm-ctx .tm-b{height:30px;padding:0 8px;gap:5px;min-width:30px}
+    .tm-ctx.hide{display:none}
+    .tm-ctx .tm-sep{width:1px;height:20px;background:rgba(255,255,255,.12);margin:0 3px}
+    .tm-ctx .tm-cap{font-size:.64rem;color:#8b94a0;text-transform:uppercase;letter-spacing:.4px;margin:0 2px 0 5px;font-weight:700}
+    .tm-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:32px;height:32px;padding:0 10px;border-radius:8px;border:1px solid transparent;background:rgba(255,255,255,.05);color:#cfd6dd;font:700 .76rem var(--tm-f);cursor:pointer;white-space:nowrap}
+    .tm-b:hover{background:rgba(255,255,255,.12);color:#fff}
+    .tm-b.on{background:var(--primary-color,#00bcd4);color:#001a1f;border-color:rgba(255,255,255,.25)}
+    .tm-b .sw{width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(0,0,0,.55);flex-shrink:0}
+    .tm-b.ic{width:32px;padding:0}
+    .tm-b:disabled{opacity:.3;cursor:default}
+
+    .tm-rail{position:absolute;top:10px;left:10px;z-index:600;display:flex;flex-direction:column;gap:3px;padding:5px}
+    .tm-rail .tm-b{width:38px;height:38px;padding:0;font-size:.95rem;position:relative;border-radius:9px}
+    .tm-rail .hr{height:1px;background:rgba(255,255,255,.12);margin:3px 2px}
+    .tm-rail .tm-b[data-tip]:hover::after,.tm-zoom .tm-b[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:46px;top:50%;transform:translateY(-50%);background:#000;color:#fff;border:1px solid rgba(255,255,255,.15);font-size:.72rem;font-weight:600;padding:5px 9px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:9}
+    .tm-zoom{position:absolute;right:12px;bottom:14px;z-index:600;display:flex;flex-direction:column;gap:3px;padding:5px}
+    .tm-zoom .tm-b{width:38px;height:38px;padding:0;font-size:1rem}
+    .tm-zoom .tm-b[data-tip]:hover::after{left:auto;right:46px}
+    .tm-zoom .lbl{font-size:.66rem;color:#8b94a0;text-align:center;padding:2px 0 0}
+    .tm-hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:700;background:rgba(14,16,21,.95);border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:8px 18px;font-size:.8rem;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+    .tm-hint.show{opacity:1}
+    .tm-tip{position:absolute;z-index:800;pointer-events:none;background:rgba(10,12,16,.97);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:10px 12px;min-width:170px;max-width:250px;font-size:.78rem;display:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+    .tm-tip b{display:block;font-size:.88rem;margin-bottom:4px}
+    .tm-tip .r{display:flex;justify-content:space-between;gap:12px;color:#aeb8c2;padding:1px 0}.tm-tip .r span:last-child{color:#fff;font-weight:700}
+    .tm-pop{position:absolute;z-index:900;min-width:250px;max-width:330px;padding:8px;display:none;max-height:70%;overflow:auto}
+    .tm-pop.open{display:block}
+    .tm-pop h5{margin:6px 6px 8px;font-size:.7rem;color:#8b94a0;text-transform:uppercase;letter-spacing:.5px}
+    .tm-sp{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:.84rem}
+    .tm-sp:hover{background:rgba(255,255,255,.07)}
+    .tm-sp .rad{width:15px;height:15px;border-radius:50%;border:2px solid #5b6672;flex-shrink:0}
+    .tm-sp.act .rad{border-color:var(--primary-color,#00bcd4);background:radial-gradient(var(--primary-color,#00bcd4) 45%,transparent 50%)}
+    .tm-sp .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .tm-sp .n{font-size:.72rem;color:#8b94a0}
+    .tm-sp .eye{width:28px;height:26px;border-radius:6px;border:none;background:transparent;color:#5b6672;cursor:pointer}
+    .tm-sp .eye.on{color:#fff}.tm-sp .eye:hover{background:rgba(255,255,255,.1)}
+    .tm-fchips{display:flex;flex-wrap:wrap;gap:5px;padding:0 4px 6px}
+
+    .tm-legend{position:absolute;left:10px;bottom:14px;z-index:600;font-size:.74rem}
+    .tm-legend summary{list-style:none;cursor:pointer;padding:7px 12px;font-weight:700;color:#cfd6dd;display:flex;align-items:center;gap:7px}
+    .tm-legend summary::-webkit-details-marker{display:none}
+    .tm-legend .lg{padding:2px 12px 11px;display:grid;gap:7px;min-width:210px}
+    .tm-legend .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .tm-legend .row>span.t{color:#8b94a0;width:62px;font-size:.68rem;text-transform:uppercase;letter-spacing:.4px}
+    .tm-legend .it{display:flex;align-items:center;gap:5px;color:#e6e9ee}
+    .tm-legend svg{width:22px;height:22px}
+    .tm-legend .sw{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(0,0,0,.6)}
+
+    .tm-panel{grid-column:2;grid-row:1;display:flex;flex-direction:column;background:#14171c;border-left:1px solid rgba(255,255,255,.09);min-width:0;overflow:hidden;z-index:700}
+    .tm-root.panel-closed .tm-panel{display:none}
+    .tm-tabs{display:flex;align-items:center;gap:2px;padding:8px 8px 0;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+    .tm-tab{flex:1;padding:9px 4px 10px;border:none;background:transparent;color:#8b94a0;font:800 .72rem var(--tm-f);text-transform:uppercase;letter-spacing:.4px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;flex-direction:column;align-items:center;gap:4px}
+    .tm-tab i{font-size:.95rem}
+    .tm-tab:hover{color:#fff}.tm-tab.on{color:var(--primary-color,#00bcd4);border-bottom-color:var(--primary-color,#00bcd4)}
+    .tm-tabs .x{flex:0 0 32px;border:none;background:transparent;color:#8b94a0;cursor:pointer;height:34px;border-radius:8px;margin-bottom:6px}
+    .tm-tabs .x:hover{background:rgba(255,255,255,.08);color:#fff}
+    .tm-body{flex:1;overflow:auto;padding:14px 14px 22px;min-height:0}
+    .tm-sec{margin-bottom:15px}
+    .tm-lbl{display:block;font-size:.68rem;color:#8b94a0;text-transform:uppercase;letter-spacing:.5px;font-weight:800;margin-bottom:6px}
+    .tm-in{width:100%;box-sizing:border-box;background:#0d0f13;border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:9px 11px;font:600 .88rem var(--tm-f);outline:none}
+    .tm-in:focus{border-color:var(--primary-color,#00bcd4)}
+    textarea.tm-in{min-height:78px;resize:vertical}
+    .tm-seg{display:grid;gap:5px}
+    .tm-seg.c2{grid-template-columns:1fr 1fr}.tm-seg.c3{grid-template-columns:repeat(3,1fr)}.tm-seg.c4{grid-template-columns:repeat(4,1fr)}
+    .tm-seg .tm-b{height:auto;min-height:38px;padding:7px 6px;flex-direction:column;gap:3px;font-size:.72rem;line-height:1.1}
+    .tm-seg.row .tm-b{flex-direction:row}
+    .tm-seg .tm-b i{font-size:1rem}
+    .tm-step{display:flex;align-items:center;gap:8px}
+    .tm-step b{min-width:30px;text-align:center;font-size:1.05rem}
+    .tm-step .tm-b{width:34px;height:34px;padding:0;font-size:1.05rem}
+    .tm-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .tm-rng{display:flex;align-items:center;gap:10px}.tm-rng input{flex:1}.tm-rng span{min-width:38px;text-align:right;font-size:.8rem;color:#cfd6dd}
+    .tm-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+    .tm-chip{padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#cfd6dd;font:700 .72rem var(--tm-f);cursor:pointer}
+    .tm-chip:hover{background:rgba(255,255,255,.14);color:#fff}
+    .tm-icons{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+    .tm-icons .tm-b{width:100%;height:34px;padding:0;font-size:.9rem}
+    .tm-cols{display:flex;gap:6px;flex-wrap:wrap}
+    .tm-cols .dot{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.2);cursor:pointer;padding:0}
+    .tm-cols .dot.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+    .tm-actions{display:flex;gap:7px;margin-top:6px}
+    .tm-actions .tm-b{flex:1;height:38px}
+    .tm-danger{background:rgba(255,61,61,.12)!important;color:#ff8a8a!important}
+    .tm-danger:hover{background:rgba(255,61,61,.25)!important}
+    .tm-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:11px 12px;margin-bottom:10px}
+    .tm-card h4{margin:0 0 8px;font-size:.74rem;color:#8b94a0;text-transform:uppercase;letter-spacing:.5px}
+    .tm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+    .tm-stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:9px 6px;text-align:center}
+    .tm-stat b{display:block;font-size:1.25rem;color:#fff}.tm-stat span{font-size:.64rem;color:#8b94a0;text-transform:uppercase;letter-spacing:.3px}
+    .tm-bar{display:flex;align-items:center;gap:8px;font-size:.78rem;margin:5px 0}
+    .tm-bar .nm{width:92px;color:#cfd6dd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tm-bar .tr{flex:1;height:8px;background:rgba(255,255,255,.08);border-radius:9px;overflow:hidden}
+    .tm-bar .tr i{display:block;height:100%;border-radius:9px}
+    .tm-bar .v{width:26px;text-align:right;font-weight:800}
+    .tm-row{display:flex;gap:10px;align-items:center;padding:8px 9px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);cursor:pointer;margin-bottom:5px}
+    .tm-row:hover{background:rgba(255,255,255,.09)}.tm-row.sel{border-color:var(--primary-color,#00bcd4)}
+    .tm-row .dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0;border:2px solid rgba(0,0,0,.45)}
+    .tm-row .tx{min-width:0;flex:1}.tm-row .tx b{display:block;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tm-row .tx small{color:#8b94a0;font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+    .tm-row .kl{font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:99px;background:#ffb02e;color:#14110a}.tm-row .kl.hot{background:#ff3d3d;color:#fff}
+    .tm-empty{text-align:center;color:#8b94a0;font-size:.84rem;padding:18px 8px;line-height:1.5}
+    .tm-empty i{font-size:1.7rem;display:block;margin-bottom:8px;color:#4b5560}
+    .tm-keys{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:.78rem;color:#aeb8c2;text-align:left;margin-top:12px}
+    .tm-keys kbd{background:#0d0f13;border:1px solid rgba(255,255,255,.18);border-radius:5px;padding:1px 7px;font:700 .72rem monospace;color:#fff;text-align:center}
+    .tm-tips{font-size:.8rem;color:#c3ccd4;line-height:1.5;margin:0;padding-left:17px}.tm-tips li{margin-bottom:6px}
+    .tm-status{grid-column:1/3;grid-row:2;display:flex;align-items:center;gap:16px;padding:0 14px;background:#101318;border-top:1px solid rgba(255,255,255,.08);font-size:.74rem;color:#9aa5b0;overflow:hidden;white-space:nowrap}
+    .tm-status b{color:#fff}.tm-status .sp{flex:1}.tm-status .ok{color:#4caf50}
+    .tm-reopen{position:absolute;top:10px;right:10px;z-index:650;display:none;width:42px;height:42px;padding:0}
+    .tm-root.panel-closed .tm-reopen{display:flex}
+    @media (max-width:860px){
+      .tm-root,.tm-root.panel-closed{grid-template-columns:minmax(0,1fr)}
+      .tm-panel{position:absolute;left:0;right:0;bottom:30px;top:auto;height:55%;grid-column:1;border-left:none;border-top:1px solid rgba(255,255,255,.15);box-shadow:0 -10px 30px rgba(0,0,0,.5);border-radius:16px 16px 0 0}
+      .tm-status{grid-column:1}
+      .tm-top{left:58px}
+      .tm-legend{display:none}
+      .tm-zoom{bottom:auto;top:96px}
+      .tm-hint{bottom:66px}
+    }`;
+    document.head.appendChild(st);
+}
+
+/* ==========================================================================
+   TELA
+   ctx = { save(), toast(msg), confirm(msg, okLabel) -> Promise<bool>, mapUrl,
+           reserveName, animalName, animals:[{slug,name}], getInfo(slug) -> info|null, fileBase }
+   ========================================================================== */
+let ctl = null;
+
+export function renderTacticalMap(host, session, ctx) {
+    if (!session) return;
+    session.zones = session.zones || []; session.texts = session.texts || []; session.shapes = session.shapes || [];
+    session.mapPrefs = session.mapPrefs || {};
+    if (ctl) ctl.abort();
+    ctl = new AbortController();
+    const signal = ctl.signal;
+    injectStyle();
+
+    const prefs = session.mapPrefs;
+    const animals = (ctx.animals || []).slice();
+    const canon = (slug) => { const k = cl(slug); const a = animals.find((x) => cl(x.slug) === k); return a ? a.slug : slug; };
+    if (!animals.some((a) => cl(a.slug) === cl(session.animalSlug))) animals.unshift({ slug: session.animalSlug, name: ctx.animalName || session.animalSlug });
+    const baseSlug = canon(session.animalSlug);
+    const nameOf = (slug) => { const a = animals.find((x) => cl(x.slug) === cl(slug)); return a ? a.name : (slug || ''); };
+    const zSp = (z) => canon(z.species || session.animalSlug);
+    prefs.active = canon(prefs.active || baseSlug);
+    if (!Array.isArray(prefs.visible)) prefs.visible = Array.from(new Set([baseSlug, ...session.zones.filter((z) => !isMarker(z)).map(zSp)]));
+    const isVisSp = (slug) => prefs.visible.some((v) => cl(v) === cl(slug));
+
+    // preferências deste navegador
+    const presets = lsGet('tmPresets', { type: 'drink', comp: 'rebanho', prio: 'main', icon: 'fa-location-dot', mname: 'Ponto', color: '#f5a020', shape: 'circle', scolor: '#ffa500', tcolor: '#ffffff' });
+    const filters = lsGet('tmFilters', { drink: true, feed: true, rest: true, solo_m: true, solo_f: true, solo_u: true, casal: true, rebanho: true, main: true, secondary: true, markers: true, shapes: true, texts: true, pressure: false });
+    const savePresets = () => lsSet('tmPresets', presets);
+    const saveFilters = () => lsSet('tmFilters', filters);
+
+    /* ---------- estado ---------- */
+    let tool = 'select';          // select | zone | marker | shape | text
+    let sel = null;               // { k:'z'|'t'|'s', i }
+    let tab = 'edit';
+    let panelOpen = true;
+    let savedAt = null;
+    const view = { s: 1, x: 0, y: 0, fit: 1, moved: false };
+
+    /* ---------- estrutura ---------- */
+    host.innerHTML = `
+    <div class="tm-root" id="tm-root">
+      <div class="tm-stage" id="tm-stage">
+        <div class="tm-vp" id="tm-vp">
+          <div class="tm-content" id="tm-content">
+            <img class="tm-img" id="tm-img" draggable="false" alt="">
+            <svg class="tm-svg" id="tm-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+            <div class="tm-pins" id="tm-pins"></div>
+            <div class="tm-texts" id="tm-texts"></div>
+          </div>
+        </div>
+
+        <div class="tm-rail tm-box" id="tm-rail">
+          <button class="tm-b" data-tool="select" data-tip="Selecionar / mover  (V)"><i class="fas fa-arrow-pointer"></i></button>
+          <button class="tm-b" data-tool="zone" data-tip="Marcar zona de animal  (P)"><i class="fas fa-location-dot"></i></button>
+          <button class="tm-b" data-tool="marker" data-tip="Pino livre (barraca, torre...)  (M)"><i class="fas fa-flag"></i></button>
+          <button class="tm-b" data-tool="shape" data-tip="Forma  (S)"><i class="fas fa-shapes"></i></button>
+          <button class="tm-b" data-tool="text" data-tip="Texto  (T)"><i class="fas fa-font"></i></button>
+          <div class="hr"></div>
+          <button class="tm-b" id="tm-undo" data-tip="Desfazer  (Ctrl+Z)"><i class="fas fa-rotate-left"></i></button>
+          <button class="tm-b" id="tm-redo" data-tip="Refazer  (Ctrl+Y)"><i class="fas fa-rotate-right"></i></button>
+          <button class="tm-b" id="tm-fit" data-tip="Ajustar à tela  (0)"><i class="fas fa-expand"></i></button>
+        </div>
+
+        <div class="tm-top" id="tm-top">
+          <div class="tm-box"><button class="tm-chipbtn" id="tm-sp-btn"></button></div>
+          <div class="tm-box tm-ctx hide" id="tm-ctx"></div>
+          <div class="tm-box"><button class="tm-chipbtn" id="tm-f-btn"><i class="fas fa-filter"></i> Filtros <small id="tm-f-n"></small></button></div>
+        </div>
+        <div class="tm-box tm-pop" id="tm-pop"></div>
+
+        <details class="tm-box tm-legend" id="tm-legend"><summary><i class="fas fa-circle-info"></i> Legenda</summary><div class="lg" id="tm-lg"></div></details>
+
+        <div class="tm-zoom tm-box">
+          <button class="tm-b" id="tm-zin" data-tip="Aproximar (+)"><i class="fas fa-plus"></i></button>
+          <button class="tm-b" id="tm-zout" data-tip="Afastar (-)"><i class="fas fa-minus"></i></button>
+          <div class="lbl" id="tm-zlbl">100%</div>
+        </div>
+        <button class="tm-b tm-box tm-reopen" id="tm-reopen" title="Abrir painel"><i class="fas fa-sliders"></i></button>
+        <div class="tm-hint" id="tm-hint"></div>
+        <div class="tm-tip" id="tm-tip"></div>
+      </div>
+
+      <aside class="tm-panel" id="tm-panel">
+        <div class="tm-tabs" id="tm-tabs">
+          <button class="tm-tab" data-tab="edit"><i class="fas fa-pen"></i>Editar</button>
+          <button class="tm-tab" data-tab="list"><i class="fas fa-list-ul"></i>Zonas</button>
+          <button class="tm-tab" data-tab="manage"><i class="fas fa-chart-pie"></i>Manejo</button>
+          <button class="tm-tab" data-tab="data"><i class="fas fa-file-export"></i>Dados</button>
+          <button class="x" id="tm-close" title="Recolher painel"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div class="tm-body" id="tm-body"></div>
+      </aside>
+
+      <div class="tm-status" id="tm-status"></div>
+    </div>`;
+
+    const $ = (id) => host.querySelector('#' + id);
+    const root = $('tm-root'), stage = $('tm-stage'), vp = $('tm-vp'), content = $('tm-content'), img = $('tm-img');
+    const svg = $('tm-svg'), pinsLayer = $('tm-pins'), textLayer = $('tm-texts');
+    const body = $('tm-body'), ctxBar = $('tm-ctx'), pop = $('tm-pop'), tip = $('tm-tip'), hintEl = $('tm-hint');
+
+    let hintT = null;
+    const hint = (m) => { hintEl.textContent = m; hintEl.classList.add('show'); clearTimeout(hintT); hintT = setTimeout(() => hintEl.classList.remove('show'), 2400); };
+
+    /* ---------- salvar / histórico ---------- */
+    let saveT = null;
+    const scheduleSave = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { ctx.save(); savedAt = new Date(); } catch (e) { console.error(e); } renderStatus(); }, 600); };
+    const snap = () => JSON.stringify({ z: session.zones, t: session.texts, s: session.shapes });
+    let hist = [snap()], hi = 0, commitT = null;
+    const syncHist = () => { $('tm-undo').disabled = hi <= 0; $('tm-redo').disabled = hi >= hist.length - 1; };
+    const commit = () => { clearTimeout(commitT); const cur = snap(); if (cur === hist[hi]) return; hist = hist.slice(0, hi + 1); hist.push(cur); if (hist.length > 80) hist.shift(); hi = hist.length - 1; syncHist(); };
+    const commitSoon = () => { clearTimeout(commitT); commitT = setTimeout(commit, 600); };
+    const restore = (n) => { hi = n; const o = JSON.parse(hist[hi]); session.zones = o.z; session.texts = o.t; session.shapes = o.s; sel = null; renderAll(); scheduleSave(); syncHist(); };
+    const undo = () => { commit(); if (hi > 0) { restore(hi - 1); hint('Desfeito'); } };
+    const redo = () => { if (hi < hist.length - 1) { restore(hi + 1); hint('Refeito'); } };
+    $('tm-undo').onclick = undo; $('tm-redo').onclick = redo;
+
+    /* ---------- visão (zoom / mover) ---------- */
+    const apply = () => {
+        content.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`;
+        const inv = 1 / view.s; pinsLayer.style.setProperty('--inv', inv); textLayer.style.setProperty('--inv', inv);
+        $('tm-zlbl').textContent = Math.round(view.s / (view.fit || 1) * 100) + '%';
+        renderStatus();
+    };
+    const doFit = () => {
+        const w = img.naturalWidth, h = img.naturalHeight, cw = vp.clientWidth, ch = vp.clientHeight; if (!w || !h || !cw || !ch) return;
+        view.fit = Math.min(cw / w, ch / h); view.s = view.fit; view.x = (cw - w * view.s) / 2; view.y = (ch - h * view.s) / 2; view.moved = false; apply();
+    };
+    const minS = () => (view.fit || 1) * 0.4, maxS = () => Math.max(8, (view.fit || 1) * 8);
+    const zoomAt = (f, cx, cy) => { const s2 = clamp(view.s * f, minS(), maxS()), k = s2 / view.s; view.x = cx - (cx - view.x) * k; view.y = cy - (cy - view.y) * k; view.s = s2; view.moved = true; apply(); };
+    const zoomCenter = (f) => zoomAt(f, vp.clientWidth / 2, vp.clientHeight / 2);
+    $('tm-zin').onclick = () => zoomCenter(1.25); $('tm-zout').onclick = () => zoomCenter(1 / 1.25); $('tm-fit').onclick = doFit;
+    vp.addEventListener('wheel', (e) => { e.preventDefault(); const r = vp.getBoundingClientRect(); zoomAt(e.deltaY > 0 ? 1 / 1.15 : 1.15, e.clientX - r.left, e.clientY - r.top); }, { passive: false, signal });
+    vp.addEventListener('dblclick', (e) => { if (tool !== 'select' || e.target.closest('.tm-pin,.tm-text,.tm-shape')) return; const r = vp.getBoundingClientRect(); zoomAt(1.8, e.clientX - r.left, e.clientY - r.top); }, { signal });
+    if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!view.moved) doFit(); }); ro.observe(vp); signal.addEventListener('abort', () => ro.disconnect()); }
+    const toPct = (cx, cy) => { const r = content.getBoundingClientRect(); return { x: clamp((cx - r.left) / r.width * 100, 0, 100), y: clamp((cy - r.top) / r.height * 100, 0, 100) }; };
+    const centerPct = () => { const r = vp.getBoundingClientRect(); return toPct(r.left + r.width / 2, r.top + r.height / 2); };
+
+    /* ---------- visibilidade (animal + filtros) ---------- */
+    const zoneVisible = (z) => {
+        if (isMarker(z)) return filters.markers !== false;
+        if (!isVisSp(zSp(z))) return false;
+        if (filters[z.type || 'drink'] === false) return false;
+        if (filters[compKey(z)] === false) return false;
+        if (filters[(z.priority || 'main') === 'main' ? 'main' : 'secondary'] === false) return false;
+        if (filters.pressure && !((+z.kills || 0) >= 3)) return false;
+        return true;
+    };
+
+    /* ---------- desenho do mapa ---------- */
+    let pinEls = [];
+    const pinHTML = (z) => {
+        if (isMarker(z)) {
+            const c = z.color || '#f5a020';
+            return `<svg viewBox="0 0 48 48" class="tm-pin-svg"><circle cx="24" cy="24" r="17" fill="${c}" stroke="#fff" stroke-width="2.6"/></svg><i class="fas ${esc(z.icon || 'fa-location-dot')} tm-g" style="color:${glyphColor(c)}"></i>`;
+        }
+        const k = compKey(z), c = COMP[k].color, t = z.type || 'drink', main = (z.priority || 'main') === 'main';
+        const cnt = zoneCounts(z), tot = cnt.m + cnt.f + cnt.u;
+        let badge = '';
+        if (k === 'rebanho') badge = `<span class="tm-bdg br">${tot || '?'}</span>`;
+        else if (k === 'casal') badge = '<span class="tm-bdg br">♂♀</span>';
+        else if (COMP[k].sym) badge = `<span class="tm-bdg br">${COMP[k].sym}</span>`;
+        const kills = +z.kills || 0;
+        const kb = kills > 0 ? `<span class="tm-bdg tr${kills >= 3 ? ' hot' : ''}">${kills}</span>` : '';
+        return `${bodySVG(t, c, main)}<i class="fas ${TYPES[t].icon} tm-g" style="color:${glyphColor(c)}"></i>${badge}${kb}`;
+    };
+    const multiSp = () => prefs.visible.length > 1;
+    const labelOf = (z) => z.name || (isMarker(z) ? '' : (multiSp() ? nameOf(zSp(z)) : ''));
+
+    const renderPins = () => {
+        pinsLayer.innerHTML = ''; pinEls = [];
+        session.zones.forEach((z, i) => {
+            if (!zoneVisible(z)) return;
+            const d = document.createElement('div');
+            d.className = 'tm-pin' + (sel && sel.k === 'z' && sel.i === i ? ' sel' : '');
+            d.style.left = z.x + '%'; d.style.top = z.y + '%'; d.style.setProperty('--ps', parseFloat(z.scale) || 1);
+            d.style.setProperty('--c', isMarker(z) ? (z.color || '#f5a020') : COMP[compKey(z)].color);
+            d.innerHTML = pinHTML(z) + (labelOf(z) ? `<div class="tm-pl">${esc(labelOf(z))}</div>` : '');
+            d.addEventListener('pointerdown', (e) => startDrag(e, 'z', i));
+            d.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !drag) showTip(z, d); });
+            d.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+            pinsLayer.appendChild(d); pinEls[i] = d;
+        });
+    };
+    const showTip = (z, d) => {
+        const r = d.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+        let h;
+        if (isMarker(z)) h = `<b>${esc(z.name || 'Pino livre')}</b>${z.notes ? `<div class="r"><span>${esc(String(z.notes).slice(0, 120))}</span></div>` : ''}`;
+        else {
+            const k = compKey(z), c = zoneCounts(z);
+            h = `<b>${esc(z.name || (TYPES[z.type || 'drink'].label + ' · ' + COMP[k].short))}</b>
+            <div class="r"><span>Animal</span><span>${esc(nameOf(zSp(z)))}</span></div>
+            <div class="r"><span>Tipo</span><span>${TYPES[z.type || 'drink'].label}</span></div>
+            <div class="r"><span>Grupo</span><span style="color:${COMP[k].color}">${COMP[k].label}</span></div>
+            <div class="r"><span>Prioridade</span><span>${(z.priority || 'main') === 'main' ? '★ Principal' : 'Secundária'}</span></div>
+            <div class="r"><span>Animais</span><span>♂ ${c.m} · ♀ ${c.f}${c.u ? ' · ? ' + c.u : ''}</span></div>
+            ${z.time ? `<div class="r"><span>Horário</span><span>${esc(z.time)}</span></div>` : ''}
+            <div class="r"><span>Abates</span><span style="color:${(+z.kills || 0) >= 3 ? '#ff6b6b' : '#fff'}">${+z.kills || 0}/3</span></div>
+            ${z.notes ? `<div class="r"><span>${esc(String(z.notes).slice(0, 110))}</span></div>` : ''}`;
+        }
+        tip.innerHTML = h; tip.style.display = 'block';
+        let left = r.right - sr.left + 10, top = r.top - sr.top - 6;
+        if (left + 260 > sr.width) left = r.left - sr.left - 260;
+        if (top + tip.offsetHeight > sr.height - 10) top = sr.height - tip.offsetHeight - 10;
+        tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(8, top) + 'px';
+    };
+
+    const renderShapes = () => {
+        svg.innerHTML = '';
+        if (filters.shapes === false) return;
+        const NS = 'http://www.w3.org/2000/svg';
+        session.shapes.forEach((sh, i) => {
+            if (sh.x === undefined) return;
+            const size = (parseFloat(sh.scale) || 3) * 1.5, th = parseFloat(sh.strokeWidth) || 0.3, col = sh.color || '#ffa500';
+            const mk = () => {
+                let e;
+                if (sh.type === 'square') { e = document.createElementNS(NS, 'rect'); e.setAttribute('x', sh.x - size / 2); e.setAttribute('y', sh.y - size / 2); e.setAttribute('width', size); e.setAttribute('height', size); }
+                else if (sh.type === 'triangle') { e = document.createElementNS(NS, 'polygon'); const h = size * 0.866; e.setAttribute('points', `${sh.x},${sh.y - h / 2} ${sh.x - size / 2},${sh.y + h / 2} ${sh.x + size / 2},${sh.y + h / 2}`); }
+                else if (sh.type === 'x') { e = document.createElementNS(NS, 'path'); const s2 = size / 2; e.setAttribute('d', `M ${sh.x - s2} ${sh.y - s2} L ${sh.x + s2} ${sh.y + s2} M ${sh.x - s2} ${sh.y + s2} L ${sh.x + s2} ${sh.y - s2}`); }
+                else { e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', sh.x); e.setAttribute('cy', sh.y); e.setAttribute('r', size / 2); }
+                return e;
+            };
+            const vis = mk(); vis.setAttribute('fill', sh.fill && sh.type !== 'x' ? col : 'none'); vis.setAttribute('fill-opacity', '.2');
+            vis.setAttribute('stroke', col); vis.setAttribute('stroke-width', th); vis.setAttribute('stroke-linejoin', 'round');
+            vis.setAttribute('class', 'tm-shape' + (sel && sel.k === 's' && sel.i === i ? ' sel' : ''));
+            svg.appendChild(vis);
+            const hit = mk(); hit.setAttribute('fill', 'none'); hit.setAttribute('stroke', 'transparent'); hit.setAttribute('stroke-width', Math.max(th, 1.4));
+            hit.setAttribute('class', 'tm-shape'); hit.style.pointerEvents = 'stroke';
+            hit.addEventListener('pointerdown', (e) => startDrag(e, 's', i));
+            svg.appendChild(hit);
+        });
+    };
+    const renderTexts = () => {
+        textLayer.innerHTML = '';
+        if (filters.texts === false) return;
+        session.texts.forEach((t, i) => {
+            const d = document.createElement('div');
+            d.className = 'tm-text' + (sel && sel.k === 't' && sel.i === i ? ' sel' : '');
+            d.textContent = t.content || 'Texto'; d.style.left = t.x + '%'; d.style.top = t.y + '%';
+            d.style.color = t.color || '#fff'; d.style.fontSize = Math.min(t.fontSize || 16, 40) + 'px';
+            d.addEventListener('pointerdown', (e) => startDrag(e, 't', i));
+            textLayer.appendChild(d);
+        });
+    };
+    const renderItems = () => { renderPins(); renderShapes(); renderTexts(); };
+
+    /* ---------- seleção ---------- */
+    const list = (k) => (k === 'z' ? session.zones : k === 't' ? session.texts : session.shapes);
+    const cur = () => (sel ? list(sel.k)[sel.i] : null);
+    const openPanel = () => { panelOpen = true; root.classList.remove('panel-closed'); };
+    const select = (k, i) => { sel = { k, i }; tab = 'edit'; openPanel(); renderItems(); renderPanel(); };
+    const clearSel = () => { if (!sel) return; sel = null; renderItems(); if (tab === 'edit') renderPanel(); };
+
+    let drag = null;
+    const startDrag = (e, k, i) => {
+        if (tool !== 'select') return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.stopPropagation(); e.preventDefault(); tip.style.display = 'none';
+        drag = { k, i, moved: false, sx: e.clientX, sy: e.clientY };
+        if (!sel || sel.k !== k || sel.i !== i) select(k, i);
+    };
+
+    /* ---------- criar ---------- */
+    const COMP_SET = { solo_m: { herdType: 'solo', sex: 'male' }, solo_f: { herdType: 'solo', sex: 'female' }, solo_u: { herdType: 'solo', sex: '' }, casal: { herdType: 'casal', sex: '' }, rebanho: { herdType: 'rebanho', sex: '' } };
+    const created = (list_, i) => { commit(); scheduleSave(); select(list_, i); };
+    const addZone = (p) => {
+        const z = { id: Date.now() + Math.random(), kind: 'zone', species: prefs.active, type: presets.type, priority: presets.prio, scale: 1, kills: 0, males: 0, females: 0, x: p.x, y: p.y, name: '', notes: '', time: '' };
+        Object.assign(z, COMP_SET[presets.comp] || COMP_SET.rebanho);
+        if (!prefs.visible.some((v) => cl(v) === cl(prefs.active))) prefs.visible.push(prefs.active);
+        session.zones.push(z); created('z', session.zones.length - 1);
+    };
+    const addMarker = (p) => { session.zones.push({ id: Date.now() + Math.random(), kind: 'marker', icon: presets.icon, color: presets.color, name: presets.mname || '', notes: '', scale: 1, x: p.x, y: p.y }); created('z', session.zones.length - 1); };
+    const addShape = (p) => { session.shapes.push({ id: Date.now() + Math.random(), type: presets.shape, x: p.x, y: p.y, scale: 5, color: presets.scolor, strokeWidth: 0.3, fill: false }); created('s', session.shapes.length - 1); };
+    const addText = (p) => { session.texts.push({ id: Date.now() + Math.random(), x: p.x, y: p.y, content: 'Texto', color: presets.tcolor, fontSize: 18 }); created('t', session.texts.length - 1); };
+    const placeAt = (p) => { if (tool === 'zone') addZone(p); else if (tool === 'marker') addMarker(p); else if (tool === 'shape') addShape(p); else if (tool === 'text') addText(p); };
+
+    /* ---------- ponteiros (mouse + toque + pinça) ---------- */
+    const pts = new Map(); let pan = null, pinch = null, lp = null;
+    vp.addEventListener('pointerdown', (e) => {
+        if (tool === 'select' && e.target.closest('.tm-pin,.tm-text,.tm-shape')) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        closePop();
+        vp.setPointerCapture?.(e.pointerId);
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pts.size === 1) {
+            pan = { sx: e.clientX, sy: e.clientY, ox: view.x, oy: view.y, moved: false };
+            vp.style.cursor = 'grabbing';
+            if (e.pointerType !== 'mouse' && tool === 'select') {
+                clearTimeout(lp); const px = e.clientX, py = e.clientY;
+                lp = setTimeout(() => { if (pan && !pan.moved && pts.size === 1) { pan = null; addZone(toPct(px, py)); navigator.vibrate?.(30); } }, 650);
+            }
+        } else if (pts.size === 2) {
+            clearTimeout(lp); pan = null;
+            const [a, b] = [...pts.values()], r = vp.getBoundingClientRect(), mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+            pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, s0: view.s, wx: (mx - view.x) / view.s, wy: (my - view.y) / view.s };
+        }
+    }, { signal });
+    window.addEventListener('pointermove', (e) => {
+        if (!root.isConnected) return;
+        if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinch && pts.size >= 2) {
+            const [a, b] = [...pts.values()], r = vp.getBoundingClientRect();
+            const s2 = clamp(pinch.s0 * (Math.hypot(a.x - b.x, a.y - b.y) / pinch.d0), minS(), maxS()), mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+            view.s = s2; view.x = mx - pinch.wx * s2; view.y = my - pinch.wy * s2; view.moved = true; apply(); return;
+        }
+        if (pan && pts.has(e.pointerId)) {
+            const dx = e.clientX - pan.sx, dy = e.clientY - pan.sy;
+            if (!pan.moved && Math.hypot(dx, dy) > 6) { pan.moved = true; clearTimeout(lp); }
+            if (pan.moved) { view.x = pan.ox + dx; view.y = pan.oy + dy; view.moved = true; apply(); }
+        }
+        if (drag) {
+            if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return;
+            drag.moved = true; e.preventDefault();
+            const p = toPct(e.clientX, e.clientY), o = list(drag.k)[drag.i]; if (!o) return;
+            o.x = p.x; o.y = p.y;
+            if (drag.k === 'z' && pinEls[drag.i]) { pinEls[drag.i].style.left = p.x + '%'; pinEls[drag.i].style.top = p.y + '%'; }
+            else if (drag.k === 's') renderShapes(); else if (drag.k === 't') renderTexts();
+        }
+    }, { signal });
+    const endPtr = (e) => {
+        if (!root.isConnected) return;
+        const wasPan = pan && pts.has(e.pointerId) ? pan : null;
+        pts.delete(e.pointerId); clearTimeout(lp);
+        if (pts.size < 2) pinch = null;
+        if (pts.size === 0) { pan = null; vp.style.cursor = ''; }
+        if (wasPan && !wasPan.moved && e.type === 'pointerup' && tool !== 'select') placeAt(toPct(e.clientX, e.clientY));
+        else if (wasPan && !wasPan.moved && e.type === 'pointerup' && tool === 'select') clearSel();
+        if (drag) { const d = drag; drag = null; if (d.moved) { commit(); scheduleSave(); renderList(); } }
+    };
+    window.addEventListener('pointerup', endPtr, { signal });
+    window.addEventListener('pointercancel', endPtr, { signal });
+    vp.addEventListener('contextmenu', (e) => { e.preventDefault(); if (e.pointerType === 'touch') return; addZone(toPct(e.clientX, e.clientY)); }, { signal });
+
+    /* ---------- barra de ferramentas e barra de contexto ---------- */
+    const TOOL_HINT = { select: '', zone: 'Clique no mapa para marcar uma zona · Esc volta ao modo seleção', marker: 'Clique no mapa para colocar o pino · Esc sai', shape: 'Clique no mapa para colocar a forma · Esc sai', text: 'Clique no mapa para escrever um texto · Esc sai' };
+    const setTool = (t) => {
+        tool = t; root.classList.toggle('tool-place', t !== 'select');
+        host.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === t));
+        if (t !== 'select') { sel = null; renderItems(); if (tab === 'edit') renderPanel(); hint(TOOL_HINT[t]); }
+        renderCtx();
+    };
+    host.querySelectorAll('[data-tool]').forEach((b) => b.onclick = () => setTool(tool === b.dataset.tool && tool !== 'select' ? 'select' : b.dataset.tool));
+
+    const renderCtx = () => {
+        if (tool === 'select') { ctxBar.classList.add('hide'); ctxBar.innerHTML = ''; return; }
+        ctxBar.classList.remove('hide');
+        const on = (c) => (c ? ' on' : '');
+        if (tool === 'zone') {
+            ctxBar.innerHTML = `<span class="tm-cap">Tipo</span>` +
+                Object.entries(TYPES).map(([k, v]) => `<button class="tm-b${on(presets.type === k)}" data-p="type" data-v="${k}"><i class="fas ${v.icon}"></i>${v.label}</button>`).join('') +
+                `<span class="tm-sep"></span><span class="tm-cap">Grupo</span>` +
+                ['solo_m', 'solo_f', 'casal', 'rebanho'].map((k) => `<button class="tm-b${on(presets.comp === k)}" data-p="comp" data-v="${k}"><span class="sw" style="background:${COMP[k].color}"></span>${COMP[k].short}</button>`).join('') +
+                `<span class="tm-sep"></span><span class="tm-cap">Prioridade</span>` +
+                `<button class="tm-b${on(presets.prio === 'main')}" data-p="prio" data-v="main">★ Principal</button><button class="tm-b${on(presets.prio === 'secondary')}" data-p="prio" data-v="secondary">Secundária</button>`;
+        } else if (tool === 'marker') {
+            ctxBar.innerHTML = `<span class="tm-cap">Pino</span>` +
+                MARKER_PRESETS.map((m) => `<button class="tm-b ic${on(presets.icon === m.icon)}" data-p="mk" data-v="${m.icon}" title="${esc(m.name)}"><i class="fas ${m.icon}"></i></button>`).join('') +
+                `<span class="tm-sep"></span>` + PALETTE.slice(0, 8).map((c) => `<button class="tm-b ic${on(presets.color === c)}" data-p="color" data-v="${c}" style="padding:0"><span class="sw" style="background:${c};width:15px;height:15px"></span></button>`).join('');
+        } else if (tool === 'shape') {
+            ctxBar.innerHTML = `<span class="tm-cap">Forma</span>` + SHAPE_TYPES.map(([k, ic, n]) => `<button class="tm-b ic${on(presets.shape === k)}" data-p="shape" data-v="${k}" title="${n}"><i class="${ic}"></i></button>`).join('') +
+                `<span class="tm-sep"></span>` + PALETTE.slice(0, 8).map((c) => `<button class="tm-b ic${on(presets.scolor === c)}" data-p="scolor" data-v="${c}"><span class="sw" style="background:${c};width:15px;height:15px"></span></button>`).join('');
+        } else {
+            ctxBar.innerHTML = `<span class="tm-cap">Cor do texto</span>` + PALETTE.slice(0, 9).map((c) => `<button class="tm-b ic${on(presets.tcolor === c)}" data-p="tcolor" data-v="${c}"><span class="sw" style="background:${c};width:15px;height:15px"></span></button>`).join('');
+        }
+    };
+    ctxBar.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-p]'); if (!b) return;
+        const k = b.dataset.p, v = b.dataset.v;
+        if (k === 'mk') { presets.icon = v; presets.mname = (MARKER_PRESETS.find((m) => m.icon === v) || {}).name || ''; } else presets[k] = v;
+        savePresets(); renderCtx();
+    });
+
+    /* ---------- popovers: animal e filtros ---------- */
+    let popKind = null;
+    const closePop = () => { pop.classList.remove('open'); popKind = null; };
+    const placePop = (btn) => { const r = btn.getBoundingClientRect(), sr = stage.getBoundingClientRect(); pop.style.top = (r.bottom - sr.top + 6) + 'px'; pop.style.left = Math.max(8, Math.min(r.left - sr.left, sr.width - 340)) + 'px'; };
+    const spCount = (slug) => session.zones.filter((z) => !isMarker(z) && cl(zSp(z)) === cl(slug)).length;
+    const renderSpBtn = () => {
+        const n = prefs.visible.length;
+        $('tm-sp-btn').innerHTML = `<i class="fas fa-paw"></i> ${esc(nameOf(prefs.active))} <small>${n > 1 ? `+${n - 1} visível` + (n > 2 ? 'is' : '') : 'marcando'}</small> <i class="fas fa-chevron-down" style="font-size:.7rem"></i>`;
+    };
+    const renderSpPop = () => {
+        const sorted = animals.slice().sort((a, b) => (spCount(b.slug) - spCount(a.slug)) || a.name.localeCompare(b.name, 'pt'));
+        pop.innerHTML = `<h5>Animal no mapa</h5><div style="font-size:.72rem;color:#8b94a0;padding:0 8px 8px;line-height:1.4">O ponto marca o animal que você está <b style="color:#fff">marcando</b> agora. O olho mostra ou esconde as zonas de cada animal.</div>` +
+            sorted.map((a) => `<div class="tm-sp${cl(a.slug) === cl(prefs.active) ? ' act' : ''}" data-sp="${esc(a.slug)}"><span class="rad" data-sa="1"></span><span class="nm">${esc(a.name)}</span><span class="n">${spCount(a.slug) || ''}</span><button class="eye${isVisSp(a.slug) ? ' on' : ''}" data-se="1"><i class="fas ${isVisSp(a.slug) ? 'fa-eye' : 'fa-eye-slash'}"></i></button></div>`).join('') +
+            `<div class="tm-actions" style="padding:8px 4px 2px"><button class="tm-b" id="tm-sp-all">Mostrar todos</button><button class="tm-b" id="tm-sp-one">Só o ativo</button></div>`;
+    };
+    pop.addEventListener('click', (e) => {
+        if (popKind === 'sp') {
+            const row = e.target.closest('[data-sp]');
+            if (e.target.closest('#tm-sp-all')) { prefs.visible = animals.map((a) => a.slug); }
+            else if (e.target.closest('#tm-sp-one')) { prefs.visible = [prefs.active]; }
+            else if (row) {
+                const slug = row.dataset.sp;
+                if (e.target.closest('[data-se]')) {
+                    if (isVisSp(slug)) { if (prefs.visible.length > 1 || cl(slug) !== cl(prefs.active)) prefs.visible = prefs.visible.filter((v) => cl(v) !== cl(slug)); else hint('Pelo menos um animal precisa ficar visível'); }
+                    else prefs.visible.push(slug);
+                    if (cl(slug) === cl(prefs.active) && !isVisSp(slug)) prefs.active = prefs.visible[0] || baseSlug;
+                } else { prefs.active = slug; if (!isVisSp(slug)) prefs.visible.push(slug); }
+            } else return;
+            if (!prefs.visible.length) prefs.visible = [prefs.active];
+            scheduleSave(); renderSpPop(); renderSpBtn(); renderItems(); renderStatus(); renderList(); renderLegend();
+        } else if (popKind === 'f') {
+            const c = e.target.closest('[data-f]'); if (!c) return;
+            const fk = c.dataset.f;
+            if (fk === 'pressure') filters.pressure = !filters.pressure; else filters[fk] = filters[fk] === false;
+            saveFilters(); renderFPop(); updateFCount(); renderItems(); renderStatus(); renderList();
+        }
+    });
+    const fchip = (k, label, sw) => {
+        const onn = k === 'pressure' ? !!filters.pressure : filters[k] !== false;
+        return `<button class="tm-b${onn ? ' on' : ''}" data-f="${k}">${sw ? `<span class="sw" style="background:${sw}"></span>` : ''}${label}</button>`;
+    };
+    const renderFPop = () => {
+        pop.innerHTML = `<h5>Tipo de zona</h5><div class="tm-fchips">${Object.entries(TYPES).map(([k, v]) => fchip(k, `<i class="fas ${v.icon}"></i> ${v.label}`)).join('')}</div>
+        <h5>Grupo</h5><div class="tm-fchips">${Object.entries(COMP).map(([k, v]) => fchip(k, v.short === 'Solo ?' ? 'Solo ?' : v.short, v.color)).join('')}</div>
+        <h5>Prioridade</h5><div class="tm-fchips">${fchip('main', '★ Principal')}${fchip('secondary', 'Secundária')}</div>
+        <h5>Outros</h5><div class="tm-fchips">${fchip('markers', 'Pinos livres')}${fchip('shapes', 'Formas')}${fchip('texts', 'Textos')}</div>
+        <h5>Manejo</h5><div class="tm-fchips">${fchip('pressure', '⚠ Só zonas com 3+ abates')}</div>`;
+    };
+    const updateFCount = () => { const off = Object.keys(filters).filter((k) => (k === 'pressure' ? filters.pressure : filters[k] === false)).length; $('tm-f-n').textContent = off ? `(${off})` : ''; };
+    $('tm-sp-btn').onclick = (e) => { e.stopPropagation(); if (popKind === 'sp') return closePop(); popKind = 'sp'; renderSpPop(); placePop($('tm-sp-btn')); pop.classList.add('open'); };
+    $('tm-f-btn').onclick = (e) => { e.stopPropagation(); if (popKind === 'f') return closePop(); popKind = 'f'; renderFPop(); placePop($('tm-f-btn')); pop.classList.add('open'); };
+    document.addEventListener('pointerdown', (e) => { if (popKind && !pop.contains(e.target) && !e.target.closest('#tm-sp-btn,#tm-f-btn')) closePop(); }, { signal });
+
+    /* ---------- legenda ---------- */
+    const renderLegend = () => {
+        $('tm-lg').innerHTML = `
+        <div class="row"><span class="t">Tipo</span>${Object.entries(TYPES).map(([k, v]) => `<span class="it">${bodySVG(k, '#8b94a0', true).replace('tm-pin-svg', 'tm-lg-svg')}${v.label}</span>`).join('')}</div>
+        <div class="row"><span class="t">Cor</span>${['solo_m', 'solo_f', 'casal', 'rebanho'].map((k) => `<span class="it"><span class="sw" style="background:${COMP[k].color}"></span>${COMP[k].short}</span>`).join('')}</div>
+        <div class="row"><span class="t">Anel</span><span class="it">${bodySVG('drink', '#8b94a0', true).replace('tm-pin-svg', 'tm-lg-svg')}Principal</span><span class="it">${bodySVG('drink', '#8b94a0', false).replace('tm-pin-svg', 'tm-lg-svg')}Secundária</span></div>
+        <div class="row"><span class="t">Selo</span><span class="it"><b style="color:#ffb02e">1-9</b> nº de animais</span><span class="it"><b style="color:#ff6b6b">●</b> abates</span></div>`;
+    };
+
+    /* ---------- painel: editar ---------- */
+    const schedOf = (slug) => { const i = ctx.getInfo ? ctx.getInfo(slug) : null; return (i && i.schedules) || []; };
+    const editZoneHTML = (z) => {
+        const k = compKey(z), t = z.type || 'drink', kills = +z.kills || 0;
+        const times = schedOf(zSp(z)).filter((s) => TYPES[t].sched.includes(s.type)).map((s) => s.time);
+        return `
+        <div class="tm-sec"><span class="tm-lbl">Animal</span><select class="tm-in" data-f="species">${animals.map((a) => `<option value="${esc(a.slug)}"${cl(a.slug) === cl(zSp(z)) ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
+        <div class="tm-sec"><span class="tm-lbl">Nome da zona</span><input class="tm-in" data-f="name" value="${esc(z.name)}" placeholder="Ex.: Lago do norte"></div>
+        <div class="tm-sec"><span class="tm-lbl">Tipo</span><div class="tm-seg c3">${Object.entries(TYPES).map(([key, v]) => `<button class="tm-b${t === key ? ' on' : ''}" data-act="set" data-k="type" data-v="${key}"><i class="fas ${v.icon}"></i>${v.label}</button>`).join('')}</div></div>
+        <div class="tm-sec"><span class="tm-lbl">Grupo</span><div class="tm-seg c4">${['solo_m', 'solo_f', 'casal', 'rebanho'].map((key) => `<button class="tm-b${k === key ? ' on' : ''}" data-act="comp" data-v="${key}"><span class="sw" style="background:${COMP[key].color};width:13px;height:13px"></span>${COMP[key].short}</button>`).join('')}</div>
+          ${k === 'solo_u' ? '<div style="font-size:.72rem;color:#8b94a0;margin-top:6px">Escolha ♂ ou ♀ para colorir a zona.</div>' : ''}</div>
+        ${(z.herdType === 'rebanho') ? `<div class="tm-sec tm-two"><div><span class="tm-lbl">♂ Machos</span><div class="tm-step"><button class="tm-b" data-act="step" data-k="males" data-d="-1">−</button><b>${+z.males || 0}</b><button class="tm-b" data-act="step" data-k="males" data-d="1">+</button></div></div><div><span class="tm-lbl">♀ Fêmeas</span><div class="tm-step"><button class="tm-b" data-act="step" data-k="females" data-d="-1">−</button><b>${+z.females || 0}</b><button class="tm-b" data-act="step" data-k="females" data-d="1">+</button></div></div></div>` : ''}
+        <div class="tm-sec"><span class="tm-lbl">Prioridade</span><div class="tm-seg c2 row"><button class="tm-b${(z.priority || 'main') === 'main' ? ' on' : ''}" data-act="set" data-k="priority" data-v="main">★ Principal</button><button class="tm-b${z.priority === 'secondary' ? ' on' : ''}" data-act="set" data-k="priority" data-v="secondary">Secundária</button></div></div>
+        <div class="tm-sec"><span class="tm-lbl">Horário em que aparece</span><input class="tm-in" data-f="time" value="${esc(z.time)}" placeholder="Ex.: 04:00 - 08:00">${times.length ? `<div class="tm-chips">${times.map((x) => `<button class="tm-chip" data-act="time" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}</div>
+        <div class="tm-card"><h4>Manejo da zona</h4>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:.84rem;font-weight:800">Abates aqui <span style="color:${kills >= 3 ? '#ff6b6b' : '#8b94a0'};font-weight:600;font-size:.74rem">${kills >= 3 ? '· limite atingido' : '· máx. 3'}</span></div>
+            <div style="font-size:.7rem;color:#8b94a0;margin-top:2px">${z.lastKill ? 'Último abate ' + ago(z.lastKill) : 'Nenhum abate anotado'}</div></div>
+            <div class="tm-step"><button class="tm-b" data-act="step" data-k="kills" data-d="-1">−</button><b style="color:${kills >= 3 ? '#ff6b6b' : '#fff'}">${kills}</b><button class="tm-b" data-act="step" data-k="kills" data-d="1">+</button></div></div>
+          ${kills >= 3 ? '<div style="font-size:.74rem;color:#ffb3b3;margin-top:8px;line-height:1.4">Com 4 abates a zona pode sumir e a pressão de caça sobe. Dê um tempo a ela e caçe em outra.</div>' : ''}
+          ${kills ? '<div class="tm-actions" style="margin-top:8px"><button class="tm-b" data-act="resetkills">Zerar abates</button></div>' : ''}
+        </div>
+        <div class="tm-sec"><span class="tm-lbl">Tamanho do ícone</span><div class="tm-rng"><input type="range" min="0.5" max="2" step="0.1" value="${parseFloat(z.scale) || 1}" data-nf="scale"><span data-out="scale">${(parseFloat(z.scale) || 1).toFixed(1)}x</span></div></div>
+        <div class="tm-sec"><span class="tm-lbl">Anotações</span><textarea class="tm-in" data-f="notes" placeholder="Rotas, ponto de tiro, vento...">${esc(z.notes)}</textarea></div>
+        <div class="tm-actions"><button class="tm-b" data-act="dup"><i class="fas fa-clone"></i> Duplicar</button><button class="tm-b" data-act="focus"><i class="fas fa-crosshairs"></i> Centralizar</button><button class="tm-b tm-danger" data-act="del"><i class="fas fa-trash"></i></button></div>`;
+    };
+    const editMarkerHTML = (z) => `
+        <div class="tm-sec"><span class="tm-lbl">Nome</span><input class="tm-in" data-f="name" value="${esc(z.name)}" placeholder="Ex.: Tenda do norte"></div>
+        <div class="tm-sec"><span class="tm-lbl">Ícone</span><div class="tm-icons">${MARKER_PRESETS.map((m) => `<button class="tm-b${z.icon === m.icon ? ' on' : ''}" data-act="set" data-k="icon" data-v="${m.icon}" title="${esc(m.name)}"><i class="fas ${m.icon}"></i></button>`).join('')}</div></div>
+        <div class="tm-sec"><span class="tm-lbl">Cor</span><div class="tm-cols">${PALETTE.map((c) => `<button class="dot${z.color === c ? ' on' : ''}" style="background:${c}" data-act="set" data-k="color" data-v="${c}"></button>`).join('')}<input type="color" value="${/^#[0-9a-f]{6}$/i.test(z.color || '') ? z.color : '#f5a020'}" data-f="color" style="width:30px;height:28px;border:none;background:none;padding:0;cursor:pointer" title="Outra cor"></div></div>
+        <div class="tm-sec"><span class="tm-lbl">Tamanho do ícone</span><div class="tm-rng"><input type="range" min="0.5" max="2.5" step="0.1" value="${parseFloat(z.scale) || 1}" data-nf="scale"><span data-out="scale">${(parseFloat(z.scale) || 1).toFixed(1)}x</span></div></div>
+        <div class="tm-sec"><span class="tm-lbl">Anotações</span><textarea class="tm-in" data-f="notes" placeholder="Detalhes do ponto...">${esc(z.notes)}</textarea></div>
+        <div class="tm-actions"><button class="tm-b" data-act="dup"><i class="fas fa-clone"></i> Duplicar</button><button class="tm-b" data-act="focus"><i class="fas fa-crosshairs"></i> Centralizar</button><button class="tm-b tm-danger" data-act="del"><i class="fas fa-trash"></i></button></div>`;
+    const editShapeHTML = (s) => `
+        <div class="tm-sec"><span class="tm-lbl">Forma</span><div class="tm-seg c4">${SHAPE_TYPES.map(([k, ic, n]) => `<button class="tm-b${s.type === k ? ' on' : ''}" data-act="set" data-k="type" data-v="${k}"><i class="${ic}"></i>${n}</button>`).join('')}</div></div>
+        <div class="tm-sec"><span class="tm-lbl">Tamanho</span><div class="tm-rng"><input type="range" min="1" max="30" step="0.5" value="${parseFloat(s.scale) || 5}" data-nf="scale"><span data-out="scale">${parseFloat(s.scale) || 5}</span></div></div>
+        <div class="tm-sec"><span class="tm-lbl">Espessura da linha</span><div class="tm-rng"><input type="range" min="0.1" max="2" step="0.1" value="${parseFloat(s.strokeWidth) || 0.3}" data-nf="strokeWidth"><span data-out="strokeWidth">${parseFloat(s.strokeWidth) || 0.3}</span></div></div>
+        <div class="tm-sec"><span class="tm-lbl">Cor</span><div class="tm-cols">${PALETTE.map((c) => `<button class="dot${s.color === c ? ' on' : ''}" style="background:${c}" data-act="set" data-k="color" data-v="${c}"></button>`).join('')}</div></div>
+        ${s.type !== 'x' ? `<div class="tm-sec"><button class="tm-b${s.fill ? ' on' : ''}" style="width:100%" data-act="togglefill"><i class="fas fa-fill-drip"></i> Preencher a forma</button></div>` : ''}
+        <div class="tm-actions"><button class="tm-b" data-act="dup"><i class="fas fa-clone"></i> Duplicar</button><button class="tm-b tm-danger" data-act="del"><i class="fas fa-trash"></i></button></div>`;
+    const editTextHTML = (t) => `
+        <div class="tm-sec"><span class="tm-lbl">Texto</span><input class="tm-in" data-f="content" value="${esc(t.content)}"></div>
+        <div class="tm-sec"><span class="tm-lbl">Tamanho</span><div class="tm-rng"><input type="range" min="10" max="40" step="1" value="${t.fontSize || 16}" data-nf="fontSize"><span data-out="fontSize">${t.fontSize || 16}</span></div></div>
+        <div class="tm-sec"><span class="tm-lbl">Cor</span><div class="tm-cols">${PALETTE.map((c) => `<button class="dot${t.color === c ? ' on' : ''}" style="background:${c}" data-act="set" data-k="color" data-v="${c}"></button>`).join('')}</div></div>
+        <div class="tm-actions"><button class="tm-b" data-act="dup"><i class="fas fa-clone"></i> Duplicar</button><button class="tm-b tm-danger" data-act="del"><i class="fas fa-trash"></i></button></div>`;
+    const editEmptyHTML = () => `<div class="tm-empty"><i class="fas fa-map-location-dot"></i>Nada selecionado.<br>Use a barra à esquerda para marcar uma <b style="color:#fff">zona</b> ou um <b style="color:#fff">pino livre</b>, ou clique em algo no mapa para editar.
+      <div class="tm-keys"><kbd>P</kbd><span>marcar zona</span><kbd>M</kbd><span>pino livre</span><kbd>V</kbd><span>selecionar</span><kbd>Esc</kbd><span>cancelar</span><kbd>Del</kbd><span>excluir</span><kbd>Ctrl+Z</kbd><span>desfazer</span><kbd>0</kbd><span>ajustar à tela</span></div>
+      <div style="margin-top:12px;font-size:.74rem">Botão direito (ou segurar o dedo) cria uma zona na hora.</div></div>`;
+
+    /* ---------- painel: lista ---------- */
+    let listQ = '';
+    const allRows = () => {
+        const rows = [];
+        session.zones.forEach((z, i) => {
+            if (isMarker(z)) rows.push({ k: 'z', i, ic: z.icon || 'fa-location-dot', col: z.color || '#f5a020', name: z.name || 'Pino livre', sub: 'Pino livre', hay: `${z.name} ${z.notes} pino livre`.toLowerCase(), vis: zoneVisible(z) });
+            else { const key = compKey(z), c = zoneCounts(z); rows.push({ k: 'z', i, ic: TYPES[z.type || 'drink'].icon, col: COMP[key].color, name: z.name || `${TYPES[z.type || 'drink'].label} · ${COMP[key].short}`, sub: [nameOf(zSp(z)), (z.priority || 'main') === 'main' ? '★' : 'Sec.', `♂${c.m} ♀${c.f}`, z.time].filter(Boolean).join(' · '), kills: +z.kills || 0, hay: `${z.name} ${z.notes} ${nameOf(zSp(z))} ${TYPES[z.type || 'drink'].label} ${COMP[key].label}`.toLowerCase(), vis: zoneVisible(z) }); }
+        });
+        session.shapes.forEach((s, i) => rows.push({ k: 's', i, ic: 'fa-shapes', col: s.color || '#ffa500', name: 'Forma', sub: (SHAPE_TYPES.find((x) => x[0] === s.type) || [, , ''])[2], hay: 'forma', vis: true }));
+        session.texts.forEach((t, i) => rows.push({ k: 't', i, ic: 'fa-font', col: t.color || '#fff', name: t.content || 'Texto', sub: 'Texto', hay: String(t.content || '').toLowerCase(), vis: true }));
+        return rows;
+    };
+    const listShell = () => `<input class="tm-in" id="tm-q" placeholder="Buscar zona, animal, nota..." value="${esc(listQ)}" style="margin-bottom:10px"><div id="tm-rows"></div>`;
+    const renderList = () => {
+        const box = body.querySelector('#tm-rows'); if (!box || tab !== 'list') return;
+        const q = listQ.toLowerCase().trim();
+        const rows = allRows().filter((r) => (!q || r.hay.includes(q)) && r.vis);
+        const hidden = allRows().filter((r) => !r.vis).length;
+        box.innerHTML = rows.length ? rows.map((r) => `<div class="tm-row${sel && sel.k === r.k && sel.i === r.i ? ' sel' : ''}" data-k="${r.k}" data-i="${r.i}"><span class="dot" style="background:${r.col};color:${glyphColor(r.col)}"><i class="fas ${r.ic}"></i></span><div class="tx"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></div>${r.kills ? `<span class="kl${r.kills >= 3 ? ' hot' : ''}">${r.kills}</span>` : ''}</div>`).join('') + (hidden ? `<div class="tm-empty" style="padding:8px">${hidden} item(ns) escondido(s) pelos filtros</div>` : '')
+            : `<div class="tm-empty"><i class="fas fa-location-dot"></i>${session.zones.length || session.shapes.length || session.texts.length ? 'Nada encontrado com esses filtros.' : 'Nenhuma marcação ainda.<br>Escolha a ferramenta de zona e clique no mapa.'}</div>`;
+    };
+
+    /* ---------- painel: manejo ---------- */
+    const bar = (nm, v, max, col) => `<div class="tm-bar"><span class="nm">${nm}</span><span class="tr"><i style="width:${max ? Math.round(v / max * 100) : 0}%;background:${col}"></i></span><span class="v">${v}</span></div>`;
+    const manageHTML = () => {
+        const zs = session.zones.filter((z) => !isMarker(z) && isVisSp(zSp(z)));
+        let M = 0, F = 0, U = 0; zs.forEach((z) => { const c = zoneCounts(z); M += c.m; F += c.f; U += c.u; });
+        const byT = (t) => zs.filter((z) => (z.type || 'drink') === t).length, byC = (c) => zs.filter((z) => compKey(z) === c).length;
+        const main = zs.filter((z) => (z.priority || 'main') === 'main').length;
+        const hot = zs.filter((z) => (+z.kills || 0) >= 2).sort((a, b) => (+b.kills || 0) - (+a.kills || 0));
+        const info = ctx.getInfo ? ctx.getInfo(prefs.active) : null, pop_ = info && info.population;
+        const now = new Date(), hh = now.getHours() + now.getMinutes() / 60;
+        const parse = (s) => { const m = String(s || '').match(/(\d{1,2})(?::(\d{2}))?\s*[-–]\s*(\d{1,2})(?::(\d{2}))?/); return m ? { a: +m[1] + (+m[2] || 0) / 60, b: +m[3] + (+m[4] || 0) / 60 } : null; };
+        const inside = (p, h) => (p.a <= p.b ? h >= p.a && h < p.b : h >= p.a || h < p.b);
+        const KIND = { drink: ['Bebida', 'fa-tint', '#00bcd4'], eat: ['Comida', 'fa-leaf', '#4caf50'], feed: ['Comida', 'fa-leaf', '#4caf50'], rest: ['Descanso', 'fa-bed', '#ff9800'] };
+        const sched = ((info && info.schedules) || []).map((s) => ({ ...s, p: parse(s.time) }));
+        const nsel = zs.length;
+        return `
+        <div class="tm-stats">
+          <div class="tm-stat"><b>${nsel}</b><span>Zonas</span></div>
+          <div class="tm-stat"><b style="color:#3b9eff">${M}</b><span>♂ Machos</span></div>
+          <div class="tm-stat"><b style="color:#ff5fa2">${F}</b><span>♀ Fêmeas</span></div>
+        </div>
+        ${nsel ? `<div class="tm-card"><h4>Por tipo</h4>${Object.entries(TYPES).map(([k, v]) => bar(`<i class="fas ${v.icon}"></i> ${v.label}`, byT(k), nsel, '#8fa3b5')).join('')}</div>
+        <div class="tm-card"><h4>Por grupo</h4>${Object.entries(COMP).filter(([k]) => k !== 'solo_u' || byC('solo_u')).map(([k, v]) => bar(v.short, byC(k), nsel, v.color)).join('')}
+          <div class="tm-bar"><span class="nm">★ Principais</span><span class="tr"><i style="width:${Math.round(main / nsel * 100)}%;background:#ffd54a"></i></span><span class="v">${main}</span></div>
+          ${U ? `<div style="font-size:.72rem;color:#8b94a0;margin-top:6px">${U} solo(s) sem sexo anotado.</div>` : ''}</div>` : `<div class="tm-empty"><i class="fas fa-chart-pie"></i>Marque zonas para ver o resumo do seu manejo aqui.</div>`}
+        <div class="tm-card"><h4>⚠ Pressão de caça</h4>${hot.length ? hot.map((z) => { const i = session.zones.indexOf(z); return `<div class="tm-row" data-k="z" data-i="${i}"><span class="dot" style="background:${COMP[compKey(z)].color};color:${glyphColor(COMP[compKey(z)].color)}"><i class="fas ${TYPES[z.type || 'drink'].icon}"></i></span><div class="tx"><b>${esc(z.name || TYPES[z.type || 'drink'].label + ' · ' + COMP[compKey(z)].short)}</b><small>${z.lastKill ? 'último abate ' + ago(z.lastKill) : ''}</small></div><span class="kl${(+z.kills) >= 3 ? ' hot' : ''}">${+z.kills}/3</span></div>`; }).join('') : '<div style="font-size:.8rem;color:#8b94a0">Nenhuma zona perto do limite. Anote os abates de cada zona para controlar a pressão.</div>'}</div>
+        ${sched.length ? `<div class="tm-card"><h4>Horários · ${esc(nameOf(prefs.active))}</h4>${sched.map((s) => { const k = KIND[s.type] || KIND.rest, on = s.p && inside(s.p, hh); return `<div class="tm-bar" style="${on ? 'background:rgba(255,255,255,.07);border-radius:8px;padding:3px 6px' : 'padding:3px 6px'}"><span class="nm" style="color:${k[2]}"><i class="fas ${k[1]}"></i> ${k[0]}</span><span class="tr" style="background:none"></span><b>${esc(s.time)}</b></div>`; }).join('')}<div style="font-size:.68rem;color:#6f7a86;margin-top:6px">Destaque = horário do relógio do seu computador.</div></div>` : ''}
+        ${pop_ ? `<div class="tm-card"><h4>População no jogo · ${esc(nameOf(prefs.active))}</h4>
+          <div class="tm-bar"><span class="nm">Total</span><span class="tr"></span><b>${pop_.total ?? '-'}</b></div>
+          <div class="tm-bar"><span class="nm">♂ / ♀</span><span class="tr"></span><b>${pop_.machos ?? '-'} / ${pop_.femeas ?? '-'}</b></div>
+          <div class="tm-bar"><span class="nm">Zonas de grupo</span><span class="tr"></span><b>${pop_.zonasGrupo ?? '-'}</b></div>
+          <div class="tm-bar"><span class="nm">Solos</span><span class="tr"></span><b>${pop_.solos ?? '-'}</b></div></div>` : ''}
+        <div class="tm-card"><h4>Dicas de manejo (comunidade)</h4><ul class="tm-tips">
+          <li>Evite passar de <b>3 abates por zona</b>: matar 4 ou mais pode apagar a zona e gerar pressão de caça.</li>
+          <li>Se todos os animais de um grupo morrem, a zona some. Deixe sempre alguém lá.</li>
+          <li>Rode entre várias zonas (principal e secundárias) para a pressão de caça baixar.</li>
+          <li>Animais que repopulam podem se juntar ao grupo mais próximo ou virar solo.</li>
+          <li>Marque o <b>sexo dos solos</b> e os machos dos rebanhos: ajuda a decidir qual abater.</li></ul></div>`;
+    };
+
+    /* ---------- painel: dados ---------- */
+    const dataHTML = () => `
+        <div class="tm-card"><h4>Este mapa</h4><div style="font-size:.84rem;color:#cfd6dd;line-height:1.7">${session.zones.filter((z) => !isMarker(z)).length} zonas · ${session.zones.filter(isMarker).length} pinos livres · ${session.shapes.length} formas · ${session.texts.length} textos</div></div>
+        <div class="tm-actions"><button class="tm-b on" data-act="export"><i class="fas fa-download"></i> Exportar</button><button class="tm-b" data-act="import"><i class="fas fa-upload"></i> Importar</button></div>
+        <div style="font-size:.74rem;color:#8b94a0;margin:10px 2px 18px;line-height:1.5">Exportar baixa o arquivo do mapa (.json) e uma imagem (.png) com tudo desenhado. Importar substitui os itens deste mapa.</div>
+        <div class="tm-actions"><button class="tm-b tm-danger" data-act="clear"><i class="fas fa-trash"></i> Limpar o mapa</button></div>`;
+
+    /* ---------- painel: montagem ---------- */
+    const renderPanel = () => {
+        host.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+        if (tab === 'edit') {
+            const o = cur();
+            body.innerHTML = !o ? editEmptyHTML() : (sel.k === 'z' ? (isMarker(o) ? editMarkerHTML(o) : editZoneHTML(o)) : sel.k === 's' ? editShapeHTML(o) : editTextHTML(o));
+        } else if (tab === 'list') { body.innerHTML = listShell(); renderList(); }
+        else if (tab === 'manage') body.innerHTML = manageHTML();
+        else body.innerHTML = dataHTML();
+    };
+    host.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; renderPanel(); });
+    $('tm-close').onclick = () => { panelOpen = false; root.classList.add('panel-closed'); setTimeout(() => { if (!view.moved) doFit(); }, 30); };
+    $('tm-reopen').onclick = () => { openPanel(); setTimeout(() => { if (!view.moved) doFit(); }, 30); };
+
+    const touch = (relist = true) => { renderPins(); if (relist) renderList(); renderStatus(); scheduleSave(); commitSoon(); };
+    const focusItem = (k, i) => {
+        const o = list(k)[i]; if (!o) return;
+        if (k === 'z') { if (isMarker(o)) filters.markers = true; else { if (!isVisSp(zSp(o))) prefs.visible.push(zSp(o)); filters[o.type || 'drink'] = true; filters[compKey(o)] = true; filters[(o.priority || 'main') === 'main' ? 'main' : 'secondary'] = true; filters.pressure = false; } saveFilters(); renderSpBtn(); }
+        const w = img.naturalWidth, h = img.naturalHeight; view.s = Math.min(maxS(), Math.max(view.s, view.fit * 2.2));
+        view.x = vp.clientWidth / 2 - (o.x / 100) * w * view.s; view.y = vp.clientHeight / 2 - (o.y / 100) * h * view.s; view.moved = true; apply();
+        select(k, i);
+    };
+
+    body.addEventListener('input', (e) => {
+        const o = cur(); if (e.target.id === 'tm-q') { listQ = e.target.value; renderList(); return; }
+        if (!o) return;
+        const f = e.target.dataset.f, nf = e.target.dataset.nf;
+        if (f) {
+            o[f] = e.target.value;
+            if (f === 'species') { if (!isVisSp(o[f])) prefs.visible.push(o[f]); renderSpBtn(); renderPanel(); }
+            if (f === 'content') renderTexts(); else renderItems();
+            renderList(); renderStatus(); scheduleSave(); commitSoon();
+        } else if (nf) {
+            o[nf] = parseFloat(e.target.value);
+            const out = body.querySelector(`[data-out="${nf}"]`); if (out) out.textContent = nf === 'scale' && sel.k === 'z' ? o[nf].toFixed(1) + 'x' : o[nf];
+            renderItems(); scheduleSave(); commitSoon();
+        }
+    });
+    body.addEventListener('click', async (e) => {
+        const row = e.target.closest('.tm-row'); if (row && !e.target.closest('[data-act]')) { focusItem(row.dataset.k, +row.dataset.i); return; }
+        const chip = e.target.closest('[data-act]'); if (!chip) return;
+        const act = chip.dataset.act, o = cur();
+        if (act === 'export') return doExport();
+        if (act === 'import') return doImport();
+        if (act === 'clear') { if (await ctx.confirm('Apagar TODOS os pinos, formas e textos deste mapa?', 'Apagar tudo')) { session.zones = []; session.texts = []; session.shapes = []; sel = null; commit(); renderAll(); scheduleSave(); hint('Mapa limpo (Ctrl+Z desfaz)'); } return; }
+        if (!o) return;
+        if (act === 'set') { o[chip.dataset.k] = chip.dataset.v; }
+        else if (act === 'comp') { Object.assign(o, COMP_SET[chip.dataset.v]); }
+        else if (act === 'step') { const k = chip.dataset.k, d = +chip.dataset.d, old = +o[k] || 0, nv = clamp(old + d, 0, k === 'kills' ? 9 : 99); o[k] = nv; if (k === 'kills' && nv > old) o.lastKill = new Date().toISOString(); if (k === 'kills' && nv === 3 && nv > old) hint('Atenção: 3 abates nesta zona. O próximo pode apagá-la.'); }
+        else if (act === 'time') { o.time = chip.dataset.v; }
+        else if (act === 'resetkills') { o.kills = 0; o.lastKill = ''; }
+        else if (act === 'togglefill') { o.fill = !o.fill; }
+        else if (act === 'focus') { focusItem(sel.k, sel.i); return; }
+        else if (act === 'dup') { const c = JSON.parse(JSON.stringify(o)); c.id = Date.now() + Math.random(); c.x = clamp(c.x + 1.5, 0, 100); c.y = clamp(c.y + 1.5, 0, 100); if (sel.k === 'z') c.kills = 0; list(sel.k).push(c); commit(); scheduleSave(); select(sel.k, list(sel.k).length - 1); hint('Duplicado'); return; }
+        else if (act === 'del') { await removeSel(); return; }
+        renderItems(); renderPanel(); renderStatus(); scheduleSave(); commitSoon();
+    });
+    const removeSel = async () => {
+        if (!sel) return;
+        if (!(await ctx.confirm('Excluir este item?', 'Excluir'))) return;
+        list(sel.k).splice(sel.i, 1); sel = null; commit(); renderAll(); scheduleSave(); hint('Excluído (Ctrl+Z desfaz)');
+    };
+
+    /* ---------- exportar / importar ---------- */
+    const download = (href, name) => { const a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+    const doExport = async () => {
+        const base = ctx.fileBase || 'Grind';
+        const blob = new Blob([JSON.stringify(session, null, 2)], { type: 'application/json' }), url = URL.createObjectURL(blob);
+        download(url, base + '.json'); setTimeout(() => URL.revokeObjectURL(url), 2000);
+        try { const data = await generateMapSnapshot(session, img, { title: `${ctx.reserveName || ''} · ${nameOf(prefs.active)}`, isVisible: zoneVisible, nameOf, zSp }); download(data, base + '_Snapshot.png'); }
+        catch (err) { console.error(err); }
+        ctx.toast('Exportação concluída!');
+    };
+    const doImport = () => {
+        const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
+        inp.onchange = (e) => {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = async (ev) => {
+                try {
+                    const o = JSON.parse(ev.target.result);
+                    if (o.animalSlug !== session.animalSlug || o.reserveKey !== session.reserveKey) { if (!(await ctx.confirm(`Este arquivo é de outro mapa (${o.animalSlug} em ${o.reserveKey}). Importar mesmo assim?`, 'Importar'))) return; }
+                    session.zones = o.zones || []; session.texts = o.texts || []; session.shapes = o.shapes || [];
+                    if (o.counts) session.counts = o.counts;
+                    if (o.mapPrefs && Array.isArray(o.mapPrefs.visible)) { prefs.visible = o.mapPrefs.visible; prefs.active = canon(o.mapPrefs.active || baseSlug); }
+                    sel = null; commit(); renderAll(); scheduleSave(); ctx.toast('Dados do mapa carregados com sucesso!');
+                } catch (err) { console.error(err); ctx.toast('Erro ao ler o arquivo JSON.'); }
+            };
+            r.readAsText(f);
+        };
+        inp.click();
+    };
+
+    /* ---------- status ---------- */
+    function renderStatus() {
+        const zs = session.zones.filter((z) => !isMarker(z) && isVisSp(zSp(z)));
+        let M = 0, F = 0, U = 0; zs.forEach((z) => { const c = zoneCounts(z); M += c.m; F += c.f; U += c.u; });
+        const hot = zs.filter((z) => (+z.kills || 0) >= 3).length;
+        $('tm-status').innerHTML = `<span>Zonas: <b>${zs.length}</b></span><span>Animais anotados: <b>${M + F + U}</b> <span style="color:#3b9eff">♂${M}</span> <span style="color:#ff5fa2">♀${F}</span></span>${hot ? `<span style="color:#ff8a8a">⚠ ${hot} zona(s) no limite de abates</span>` : ''}<span class="sp"></span><span>Zoom <b>${Math.round(view.s / (view.fit || 1) * 100)}%</b></span><span class="${savedAt ? 'ok' : ''}">${savedAt ? '✓ Salvo às ' + savedAt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : 'Salva sozinho a cada alteração'}</span>`;
+    }
+    const renderAll = () => { renderItems(); renderSpBtn(); updateFCount(); renderStatus(); renderPanel(); syncHist(); };
+
+    /* ---------- teclado ---------- */
+    window.addEventListener('keydown', async (e) => {
+        if (!root.isConnected) return;
+        const t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+        const k = e.key.toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+        else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); }
+        else if (e.ctrlKey || e.metaKey || e.altKey) return;
+        else if (k === 'v') setTool('select'); else if (k === 'p') setTool('zone'); else if (k === 'm') setTool('marker'); else if (k === 's') setTool('shape'); else if (k === 't') setTool('text');
+        else if (k === '0') doFit(); else if (k === '+' || k === '=') zoomCenter(1.25); else if (k === '-' || k === '_') zoomCenter(1 / 1.25);
+        else if (k === 'escape') { if (popKind) closePop(); else if (tool !== 'select') setTool('select'); else clearSel(); }
+        else if ((k === 'delete' || k === 'backspace') && sel) { e.preventDefault(); removeSel(); }
+    }, { signal });
+
+    /* ---------- início ---------- */
+    renderLegend(); renderSpBtn(); updateFCount(); renderCtx(); setTool('select');
+    renderPanel(); renderStatus(); syncHist();
+    img.onload = () => { content.style.width = img.naturalWidth + 'px'; content.style.height = img.naturalHeight + 'px'; doFit(); renderItems(); requestAnimationFrame(() => { if (!view.moved) doFit(); }); };
+    img.src = ctx.mapUrl;
+    if (img.complete && img.naturalWidth) img.onload();
+    if (window.innerWidth < 860) { panelOpen = false; root.classList.add('panel-closed'); }
+}
+
+/* ==========================================================================
+   PNG: mapa + formas + zonas (forma/cor/anel/selos) + textos + título e legenda
+   ========================================================================== */
+export async function generateMapSnapshot(session, imgElement, opts = {}) {
+    const W = imgElement.naturalWidth, H = imgElement.naturalHeight;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), k = Math.max(0.8, W / 1600);
+    g.drawImage(imgElement, 0, 0, W, H);
+    const vis = opts.isVisible || (() => true);
+
+    (session.shapes || []).forEach((sh) => {
+        const x = sh.x / 100 * W, y = sh.y / 100 * H, size = (parseFloat(sh.scale) || 3) * 1.5 * (W / 100);
+        g.beginPath(); g.strokeStyle = sh.color || '#ffa500'; g.lineWidth = Math.max(2, (parseFloat(sh.strokeWidth) || 0.3) * (W / 100)); g.lineJoin = 'round'; g.lineCap = 'round';
+        if (sh.type === 'square') g.rect(x - size / 2, y - size / 2, size, size);
+        else if (sh.type === 'triangle') { const h = size * 0.866; g.moveTo(x, y - h / 2); g.lineTo(x - size / 2, y + h / 2); g.lineTo(x + size / 2, y + h / 2); g.closePath(); }
+        else if (sh.type === 'x') { const s2 = size / 2; g.moveTo(x - s2, y - s2); g.lineTo(x + s2, y + s2); g.moveTo(x - s2, y + s2); g.lineTo(x + s2, y - s2); }
+        else g.arc(x, y, size / 2, 0, Math.PI * 2);
+        if (sh.fill && sh.type !== 'x') { g.save(); g.globalAlpha = 0.2; g.fillStyle = sh.color || '#ffa500'; g.fill(); g.restore(); }
+        g.stroke();
+    });
+
+    const glyph = (type, x, y, r, col, bg) => {
+        g.fillStyle = col; g.beginPath();
+        if (type === 'feed') { g.save(); g.translate(x, y); g.rotate(-Math.PI / 4); g.ellipse(0, 0, r * 0.62, r * 0.3, 0, 0, Math.PI * 2); g.restore(); g.fill(); }
+        else if (type === 'rest') { g.arc(x, y, r * 0.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.fillStyle = bg; g.arc(x + r * 0.3, y - r * 0.2, r * 0.4, 0, Math.PI * 2); g.fill(); }
+        else { g.moveTo(x, y - r * 0.55); g.bezierCurveTo(x + r * 0.55, y - r * 0.05, x + r * 0.42, y + r * 0.52, x, y + r * 0.52); g.bezierCurveTo(x - r * 0.42, y + r * 0.52, x - r * 0.55, y - r * 0.05, x, y - r * 0.55); g.fill(); }
+    };
+    const gc = (hex) => glyphColor(hex);
+    const badge = (txt, x, y, r, bg, fg) => { g.font = `800 ${r * 0.62}px Arial`; const w = Math.max(r * 0.9, g.measureText(txt).width + r * 0.5); g.fillStyle = bg; g.strokeStyle = '#0b0d10'; g.lineWidth = 2 * k; g.beginPath(); g.roundRect ? g.roundRect(x - w / 2, y - r * 0.4, w, r * 0.8, r * 0.4) : g.rect(x - w / 2, y - r * 0.4, w, r * 0.8); g.fill(); g.stroke(); g.fillStyle = fg; g.textAlign = 'center'; g.fillText(txt, x, y + r * 0.22); };
+
+    (session.zones || []).forEach((z) => {
+        if (!vis(z)) return;
+        const x = z.x / 100 * W, y = z.y / 100 * H, r = 19 * k * Math.max(0.5, parseFloat(z.scale) || 1);
+        if (z.kind === 'marker') {
+            const c = z.color || '#f5a020'; g.beginPath(); g.arc(x, y, r * 0.85, 0, Math.PI * 2); g.fillStyle = c; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2.6 * k; g.stroke();
+            g.fillStyle = gc(c); g.beginPath(); g.arc(x, y, r * 0.25, 0, Math.PI * 2); g.fill();
+            if (z.name) { g.font = `bold ${13 * k}px Arial`; g.textAlign = 'center'; g.shadowColor = '#000'; g.shadowBlur = 5 * k; g.fillStyle = '#fff'; g.fillText(String(z.name), x, y + r + 16 * k); g.shadowBlur = 0; }
+            return;
+        }
+        const key = compKey(z), col = COMP[key].color, type = z.type || 'drink', main = (z.priority || 'main') === 'main';
+        g.beginPath(); g.arc(x, y, r * 1.28, 0, Math.PI * 2); g.lineWidth = (main ? 3.4 : 1.8) * k; g.strokeStyle = main ? '#ffd54a' : 'rgba(255,255,255,.7)'; g.setLineDash(main ? [] : [5 * k, 4 * k]); g.stroke(); g.setLineDash([]);
+        g.beginPath();
+        if (type === 'feed') { const s = r * 0.9; g.roundRect ? g.roundRect(x - s, y - s, s * 2, s * 2, r * 0.5) : g.rect(x - s, y - s, s * 2, s * 2); }
+        else if (type === 'rest') { for (let n = 0; n < 6; n++) { const a = -Math.PI / 2 + n * Math.PI / 3, px = x + Math.cos(a) * r * 1.03, py = y + Math.sin(a) * r * 1.03; n ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); }
+        else g.arc(x, y, r, 0, Math.PI * 2);
+        g.fillStyle = col; g.fill(); g.lineWidth = 2.4 * k; g.strokeStyle = '#0b0d10'; g.lineJoin = 'round'; g.stroke();
+        glyph(type, x, y, r, gc(col), col);
+        const c = zoneCounts(z), tot = c.m + c.f + c.u;
+        const bt = key === 'rebanho' ? String(tot || '?') : key === 'casal' ? '♂♀' : COMP[key].sym;
+        if (bt) badge(bt, x + r * 0.95, y + r * 0.95, r, '#fff', '#0b0d10');
+        if ((+z.kills || 0) > 0) badge(String(z.kills), x + r * 0.95, y - r * 0.95, r, +z.kills >= 3 ? '#ff3d3d' : '#ffb02e', +z.kills >= 3 ? '#fff' : '#14110a');
+        const lines = [];
+        const nm = z.name || (opts.nameOf && opts.zSp ? opts.nameOf(opts.zSp(z)) : '');
+        if (nm) lines.push(String(nm).toUpperCase());
+        const sub = [z.time || ''].filter(Boolean).join('');
+        if (sub) lines.push(sub);
+        g.textAlign = 'center'; g.shadowColor = '#000'; g.shadowBlur = 5 * k;
+        lines.forEach((ln, i) => { g.font = `bold ${(i ? 12 : 14) * k}px Arial`; g.fillStyle = i ? '#ffd54a' : '#fff'; g.fillText(ln, x, y + r * 1.3 + (15 + i * 15) * k); });
+        g.shadowBlur = 0;
+    });
+
+    (session.texts || []).forEach((t) => {
+        const x = t.x / 100 * W, y = t.y / 100 * H;
+        g.font = `bold ${(t.fontSize || 16) * (W / 1400)}px Arial`; g.fillStyle = t.color || '#fff'; g.textAlign = 'left'; g.shadowColor = '#000'; g.shadowBlur = 4 * k; g.fillText(t.content || '', x, y); g.shadowBlur = 0;
+    });
+
+    const bh = 46 * k; g.fillStyle = 'rgba(8,10,14,.84)'; g.fillRect(0, 0, W, bh);
+    g.textAlign = 'left'; g.font = `bold ${22 * k}px Arial`; g.fillStyle = '#fff'; g.fillText(String(opts.title || '').toUpperCase(), 18 * k, bh * 0.66);
+    g.textAlign = 'right'; g.font = `${14 * k}px Arial`; g.fillStyle = '#9fb3bd'; g.fillText(new Date().toLocaleDateString('pt-BR') + ' · Hunter Companion', W - 18 * k, bh * 0.64);
+
+    const lh = 40 * k; g.fillStyle = 'rgba(8,10,14,.84)'; g.fillRect(0, H - lh, W, lh);
+    let lx = 18 * k; g.textAlign = 'left'; g.font = `bold ${15 * k}px Arial`;
+    const zs = (session.zones || []).filter((z) => z.kind !== 'marker' && vis(z));
+    ['solo_m', 'solo_f', 'casal', 'rebanho'].forEach((key) => {
+        const n = zs.filter((z) => compKey(z) === key).length;
+        g.beginPath(); g.arc(lx + 8 * k, H - lh / 2, 8 * k, 0, Math.PI * 2); g.fillStyle = COMP[key].color; g.fill();
+        const txt = `${COMP[key].short} (${n})`; g.fillStyle = '#fff'; g.fillText(txt, lx + 24 * k, H - lh / 2 + 5 * k); lx += 24 * k + g.measureText(txt).width + 26 * k;
+    });
+    let M = 0, F = 0; zs.forEach((z) => { const c = zoneCounts(z); M += c.m; F += c.f; });
+    g.fillStyle = '#ffd54a'; g.fillText(`${zs.length} zonas · ♂ ${M} · ♀ ${F}`, lx + 10 * k, H - lh / 2 + 5 * k);
+    return cv.toDataURL('image/png');
+}
