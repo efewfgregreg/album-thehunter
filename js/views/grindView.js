@@ -608,8 +608,6 @@ export async function renderGrindCounterView(sessionId) {
                 <div class="gv-more">
                     <button class="gv-more-btn" id="btn-more" title="Mais opções" aria-label="Mais opções"><i class="fas fa-ellipsis-h"></i></button>
                     <div class="gv-menu" id="gv-menu" hidden>
-                        <button id="btn-reset-counters" class="gv-mn-neutral"><i class="fas fa-rotate-left"></i> Zerar contadores</button>
-                        ${session.lastReset ? '<button id="btn-undo-reset" class="gv-mn-neutral"><i class="fas fa-clock-rotate-left"></i> Desfazer última zeragem</button>' : ''}
                         <button id="btn-delete-grind"><i class="fas fa-trash"></i> Excluir grind</button>
                     </div>
                 </div>
@@ -630,6 +628,10 @@ export async function renderGrindCounterView(sessionId) {
                 </div>
                 
                 <button class="btn-circle-action act-plus" id="btn-inc-main" style="width: 45px; height: 45px; border-radius: 50%; background: var(--primary-color); border: none; color: #000; cursor: pointer; font-weight: bold;"><i class="fas fa-plus"></i></button>
+            </div>
+            <div class="gv-reset-row" style="display:flex;gap:10px;flex-wrap:wrap;margin:0 15px 12px;">
+                <button id="btn-reset-counters" style="flex:1;min-width:190px;padding:11px 14px;border-radius:12px;background:rgba(255,82,82,.10);border:1px solid rgba(255,82,82,.55);color:#ff8a80;font-weight:800;letter-spacing:1px;text-transform:uppercase;font-size:.78rem;cursor:pointer;"><i class="fas fa-rotate-left"></i> Zerar contadores</button>
+                ${session.lastReset ? '<button id="btn-undo-reset" style="flex:0 1 auto;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.2);color:#cfd8dc;font-weight:700;font-size:.78rem;cursor:pointer;"><i class="fas fa-clock-rotate-left"></i> Desfazer zeragem</button>' : ''}
             </div>
             <div class="gv-actions">
                 <button id="btn-open-pop"><i class="fas fa-users"></i> População</button>
