@@ -819,8 +819,8 @@ export async function renderGrindCounterView(sessionId) {
             if (!document.body.contains(elDia)) { clearInterval(tm); return; }
             const len = (k) => Array.isArray(session.counts[k]) ? session.counts[k].length : 0;
             const tot = parseInt(session.counts.total) || 0;
-            const dt = len('diamonds'), r = len('rares');   // média de diamante: só diamantes (trolls não entram), 2 casas
-            elDia.textContent = dt > 0 ? `1 a cada ${(tot / dt).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—';
+            const dt = len('diamonds') + len('trolls'), r = len('rares');
+            elDia.textContent = dt > 0 ? `1 a cada ${fmt(Math.round(tot / dt))}` : '—';
             elRare.textContent = r > 0 ? `1 a cada ${fmt(Math.round(tot / r))}` : '—';
         };
         const tm = setInterval(upd, 700);
@@ -1070,6 +1070,9 @@ function renderPremiumHotspotModal(reserveKey, animalSlug, hotspotInfo, session)
     $('dz-close').focus({ preventScroll: true });
 }
 
+// índice da reserva dentro do save do jogo
+const GAME_RESERVE_INDEX = { hirschfelden: 0, layton_lake: 1, medved_taiga: 2, vurhonga_savanna: 3, parque_fernando: 4, yukon_valley: 6, cuatro_colinas: 8, silver_ridge_peaks: 9, te_awaroa: 10, rancho_del_arroyo: 11, mississippi_acres: 12, revontuli_coast: 13, new_england_mountains: 14, emerald_coast: 16, sundarpatan: 17, salzwiesen: 18, askiy_ridge: 19, torr_nan_sithean: 20, intisuyu_peru: 21 };
+
 export function renderTacticalMapDedicatedView(sessionId) {
     const session = savedData.grindSessions.find(s => s.id === sessionId);
     if (!session) return renderGrindCounterView(sessionId);
@@ -1107,6 +1110,8 @@ export function renderTacticalMapDedicatedView(sessionId) {
         animalName,
         animals,
         getInfo,
+        reserveIndex: GAME_RESERVE_INDEX[session.reserveKey],
+        gameZones: (typeof window !== 'undefined' && window.hunterDesktop && window.hunterDesktop.needZones) ? (i) => window.hunterDesktop.needZones(i) : null,
         fileBase: `Grind_${slugify(animalName)}_${slugify(reserveName)}`
     });
 }

@@ -125,6 +125,21 @@ function injectStyle() {
     .tm-ctx.hide{display:none}
     .tm-ctx .tm-sep{width:1px;height:20px;background:rgba(255,255,255,.12);margin:0 3px}
     .tm-ctx .tm-cap{font-size:.64rem;color:#8b94a0;text-transform:uppercase;letter-spacing:.4px;margin:0 2px 0 5px;font-weight:700}
+
+    .tm-gi{position:absolute;inset:0;z-index:1200;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px}
+    .tm-gi-box{width:min(420px,100%);max-height:100%;overflow:auto;background:#161a20;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:16px;color:#e6ebf0;font-family:var(--tm-f)}
+    .tm-gi-box h3{margin:0 0 4px;font-size:1rem}
+    .tm-gi-sub{font-size:.76rem;color:#8b94a0;line-height:1.5;margin:4px 0}
+    .tm-gi-warn{font-size:.78rem;color:#ffd27a;background:rgba(255,190,60,.1);border-radius:8px;padding:8px;margin:8px 0}
+    .tm-gi-h{font-size:.7rem;color:#8b94a0;text-transform:uppercase;letter-spacing:.5px;margin:12px 0 6px}
+    .tm-gi-list{max-height:240px;overflow:auto}
+    .tm-gi-row{display:flex;align-items:center;gap:8px;padding:6px 4px;font-size:.84rem;cursor:pointer;border-radius:6px}
+    .tm-gi-row:hover{background:rgba(255,255,255,.05)}
+    .tm-gi-row em{margin-left:auto;font-style:normal;color:#8b94a0;font-size:.74rem}
+    .tm-gi-row.off{opacity:.45}
+    .tm-gi-off{display:flex;gap:10px}
+    .tm-gi-off label{display:flex;align-items:center;gap:6px;font-size:.8rem;color:#cfd6dd}
+    .tm-gi-off input{width:80px;background:#0f1216;border:1px solid rgba(255,255,255,.12);border-radius:6px;color:#fff;padding:5px}
     .tm-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:32px;height:32px;padding:0 10px;border-radius:8px;border:1px solid transparent;background:rgba(255,255,255,.05);color:#cfd6dd;font:700 .76rem var(--tm-f);cursor:pointer;white-space:nowrap}
     .tm-b:hover{background:rgba(255,255,255,.12);color:#fff}
     .tm-b.on{background:var(--primary-color,#00bcd4);color:#001a1f;border-color:rgba(255,255,255,.25)}
@@ -791,6 +806,7 @@ export function renderTacticalMap(host, session, ctx) {
     /* ---------- painel: dados ---------- */
     const dataHTML = () => `
         <div class="tm-card"><h4>Este mapa</h4><div style="font-size:.84rem;color:#cfd6dd;line-height:1.7">${session.zones.filter((z) => !isMarker(z)).length} zonas · ${session.zones.filter(isMarker).length} pinos livres · ${session.shapes.length} formas · ${session.texts.length} textos</div></div>
+        <div class="tm-card"><h4>Zonas do jogo</h4><div style="font-size:.78rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Traz para este mapa as zonas de comida, bebida e descanso que você já descobriu no jogo, com espécie, solo/casal/rebanho e sexo.</div><div class="tm-actions"><button class="tm-b on" data-act="gameimport"><i class="fas fa-gamepad"></i> Importar do jogo</button></div></div>
         <div class="tm-actions"><button class="tm-b on" data-act="export"><i class="fas fa-download"></i> Exportar</button><button class="tm-b" data-act="import"><i class="fas fa-upload"></i> Importar</button></div>
         <div style="font-size:.74rem;color:#8b94a0;margin:10px 2px 18px;line-height:1.5">Exportar baixa o arquivo do mapa (.json) e uma imagem (.png) com tudo desenhado. Importar substitui os itens deste mapa.</div>
         <div class="tm-actions"><button class="tm-b tm-danger" data-act="clear"><i class="fas fa-trash"></i> Limpar o mapa</button></div>`;
@@ -839,6 +855,7 @@ export function renderTacticalMap(host, session, ctx) {
         const act = chip.dataset.act, o = cur();
         if (act === 'export') return doExport();
         if (act === 'import') return doImport();
+        if (act === 'gameimport') return doGameImport();
         if (act === 'clear') { if (await ctx.confirm('Apagar TODOS os pinos, formas e textos deste mapa?', 'Apagar tudo')) { session.zones = []; session.texts = []; session.shapes = []; sel = null; commit(); renderAll(); scheduleSave(); hint('Mapa limpo (Ctrl+Z desfaz)'); } return; }
         if (!o) return;
         if (act === 'set') { o[chip.dataset.k] = chip.dataset.v; }
@@ -868,6 +885,58 @@ export function renderTacticalMap(host, session, ctx) {
         catch (err) { console.error(err); }
         ctx.toast('Exportação concluída!');
     };
+    /* ---------- importar zonas descobertas no jogo (app Windows) ---------- */
+    const doGameImport = async () => {
+        if (!ctx.gameZones) { ctx.toast('A importação do jogo funciona no app Hunter Companion (Windows).'); return; }
+        if (ctx.reserveIndex == null) { ctx.toast('Esta reserva ainda não é suportada pela importação.'); return; }
+        hint('Lendo o save do jogo…');
+        let r; try { r = await ctx.gameZones(ctx.reserveIndex); } catch (e) { r = { ok: false, error: String(e) }; }
+        if (!r || !r.ok) { ctx.toast(r && r.error === 'no-folder' ? 'Vincule a pasta do save no app primeiro.' : 'Não consegui ler o save: ' + ((r && r.error) || 'erro')); return; }
+        const d = r.data;
+        if (!d.zones.length) { ctx.toast('Nenhuma zona descoberta nesta reserva no save.'); return; }
+        const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const bySp = {}; d.zones.forEach((z) => { const k = z.species || '?'; bySp[k] = (bySp[k] || 0) + 1; });
+        const inAlbum = (sp) => animals.some((a) => cl(a.slug) === cl(sp));
+        const go = session.mapPrefs.gameOffset || { dx: 0, dy: 0 };
+        const q = d.calibration && d.calibration.quality;
+        const rows = Object.keys(bySp).sort((a, b) => bySp[b] - bySp[a]).map((sp) => {
+            const ok = inAlbum(sp), on = ok && cl(sp) === cl(prefs.active);
+            return `<label class="tm-gi-row${ok ? '' : ' off'}"><input type="checkbox" data-sp="${esc(sp)}" ${on ? 'checked' : ''} ${ok ? '' : 'disabled'}> <span>${esc(ok ? nameOf(canon(sp)) : sp)}</span><em>${bySp[sp]} zonas</em></label>`;
+        }).join('');
+        const ov = document.createElement('div'); ov.className = 'tm-gi';
+        ov.innerHTML = `<div class="tm-gi-box"><h3><i class="fas fa-gamepad"></i> Importar zonas do jogo</h3>
+          <div class="tm-gi-sub">${esc(d.reserveName || '')} · ${d.zones.length} zonas descobertas no save</div>
+          ${q === 'low' ? '<div class="tm-gi-warn">O alinhamento automático ficou incerto nesta reserva (poucas zonas). Confira no mapa e ajuste abaixo, se precisar.</div>' : ''}
+          <div class="tm-gi-h">Quais animais trazer?</div><div class="tm-gi-list">${rows}</div>
+          <div class="tm-gi-h">Ajuste fino do alinhamento (% do mapa)</div>
+          <div class="tm-gi-off"><label>← →<input type="number" step="0.1" id="tm-gi-dx" value="${go.dx}"></label><label>↑ ↓<input type="number" step="0.1" id="tm-gi-dy" value="${go.dy}"></label></div>
+          <div class="tm-gi-sub">Zonas já importadas são atualizadas, sem perder principal/secundária, abates e anotações.</div>
+          <div class="tm-actions" style="margin-top:12px"><button class="tm-b on" id="tm-gi-ok"><i class="fas fa-check"></i> Importar</button><button class="tm-b" id="tm-gi-cancel">Cancelar</button></div></div>`;
+        root.appendChild(ov);
+        ov.querySelector('#tm-gi-cancel').onclick = () => ov.remove();
+        ov.addEventListener('pointerdown', (e) => { if (e.target === ov) ov.remove(); });
+        ov.querySelector('#tm-gi-ok').onclick = () => {
+            const picked = [...ov.querySelectorAll('[data-sp]:checked')].map((c) => c.dataset.sp);
+            if (!picked.length) { ctx.toast('Escolha ao menos um animal.'); return; }
+            const dx = parseFloat(ov.querySelector('#tm-gi-dx').value) || 0, dy = parseFloat(ov.querySelector('#tm-gi-dy').value) || 0;
+            session.mapPrefs.gameOffset = { dx, dy };
+            const clamp = (v) => Math.min(100, Math.max(0, v));
+            let added = 0, updated = 0, gone = 0; const seen = new Set();
+            d.zones.filter((z) => picked.includes(z.species)).forEach((z) => {
+                const slug = canon(z.species); seen.add(z.gameId);
+                const fields = { species: slug, type: z.type, herdType: z.herdType || 'rebanho', sex: z.herdType === 'solo' ? (z.sex || '') : '', males: z.males || 0, females: z.females || 0, x: clamp(z.px + dx), y: clamp(z.py + dy), gameId: z.gameId, goneFromGame: false };
+                if (z.start != null && z.end != null && z.start !== z.end) fields.time = `${String(z.start).padStart(2, '0')}h–${String(z.end).padStart(2, '0')}h`;
+                const ex = session.zones.find((o) => o.gameId === z.gameId);
+                if (ex) { Object.assign(ex, fields); updated++; }
+                else { session.zones.push(Object.assign({ id: Date.now() + Math.random(), kind: 'zone', priority: 'main', scale: 1, kills: 0, name: '', notes: '', time: '' }, fields)); added++; }
+                if (!prefs.visible.some((v) => cl(v) === cl(slug))) prefs.visible.push(slug);
+            });
+            session.zones.forEach((o) => { if (o.gameId && !seen.has(o.gameId) && picked.some((p) => cl(p) === cl(o.species)) && !o.goneFromGame) { o.goneFromGame = true; gone++; } });
+            ov.remove(); commit(); renderAll(); scheduleSave(); doFit();
+            ctx.toast(`Importado: ${added} novas, ${updated} atualizadas${gone ? `, ${gone} sumiram do jogo` : ''}.`);
+        };
+    };
+
     const doImport = () => {
         const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
         inp.onchange = (e) => {
