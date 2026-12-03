@@ -677,15 +677,17 @@ function linkGameDates(node, norm) {
     for (const g of games) {
         const cands = T.filter(m => m !== g && !isGame(m) && !m.dateFromGame && !used.has(m)
             && norm(m.furName) === norm(g.furName)
+            && (!m.leftInField || ts(g) >= ts(m) - 43200000)      // Great deixado no mapa só pode ser confirmado por um Great do jogo de depois
             && (!g.variation || !m.variation || norm(m.variation) === norm(g.variation)));
         if (!cands.length) continue;
         const gt = ts(g);
-        cands.sort((a, b) => Math.abs(ts(a) - gt) - Math.abs(ts(b) - gt));
+        cands.sort((a, b) => (b.leftInField ? 1 : 0) - (a.leftInField ? 1 : 0) || Math.abs(ts(a) - gt) - Math.abs(ts(b) - gt));   // o "deixado no mapa" tem prioridade
         const m = cands[0];
         used.add(m);
         m.manualDate = m.date;               // guarda a data que você tinha (dá para voltar editando o registro)
         m.date = g.date;
         m.dateFromGame = true;
+        delete m.leftInField;                // confirmado pelo jogo
         if (g.gameScore && !m.gameScore) m.gameScore = g.gameScore;
         if (g.gameWeight && !m.gameWeight) m.gameWeight = g.gameWeight;
         if (g.variation && !m.variation) m.variation = g.variation;
@@ -1116,7 +1118,7 @@ export function renderGreatOneHistoryView(container, animalName, slug, furName, 
             const kills = Number(stats.kills) || 0, nDia = Number(stats.diamonds) || 0, nRare = Number(stats.rares) || 0,
                   nSuper = Number(stats.super_raros) || 0, nTroll = Number(stats.trolls) || 0;
             const srcKind = (t.dateFromGame || t.fromGame) ? 'game' : (t.fromGrind ? 'grind' : 'manual');
-            const srcLabel = t.dateFromGame ? 'Data do jogo' : { game: 'Do jogo', grind: 'Do contador', manual: 'Manual' }[srcKind];
+            const srcLabel = t.leftInField ? 'Deixado no mapa' : t.dateFromGame ? 'Data do jogo' : { game: 'Do jogo', grind: 'Do contador', manual: 'Manual' }[srcKind];
             const reserveName = goReserveName(t.reserve);
             const dur = (t.startedAt && t.date) ? goFmtDuration(new Date(t.date) - new Date(t.startedAt)) : null;
             const metaBits = [

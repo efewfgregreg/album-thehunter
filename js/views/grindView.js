@@ -455,6 +455,40 @@ export function resolveNextPending(sessionId) {
     const p = listPending(sessionId)[0]; if (!p) return;
     resolvePending(p.id, () => setTimeout(() => resolveNextPending(sessionId), 250));
 }
+function hcChoiceModal({ title, text, note, buttons }) {
+    return new Promise((resolve) => {
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:100001;display:flex;align-items:center;justify-content:center;padding:14px;';
+        const card = document.createElement('div');
+        card.style.cssText = 'width:min(460px,100%);background:#161b20;border:1px solid rgba(0,188,212,.4);border-radius:16px;padding:20px;color:#fff;';
+        card.innerHTML = `<h3 style="margin:0 0 8px;color:var(--primary-color);letter-spacing:1px;font-size:1.05rem;">${title}</h3>
+            <p style="margin:0 0 6px;font-size:.92rem;line-height:1.4;">${text}</p>
+            ${note ? `<p style="margin:0 0 14px;font-size:.76rem;line-height:1.35;color:#9fb3bd;">${note}</p>` : '<div style="height:10px"></div>'}
+            <div class="hc-ch-btns" style="display:flex;flex-direction:column;gap:8px;"></div>`;
+        wrap.appendChild(card); document.body.appendChild(wrap);
+        const box = card.querySelector('.hc-ch-btns');
+        buttons.forEach((b) => {
+            const el = document.createElement('button');
+            el.className = 'btn-action';
+            el.style.cssText = 'cursor:pointer;padding:11px 14px;font-weight:700;' + (b.primary ? 'border-color:var(--primary-color);color:var(--primary-color);background:rgba(0,188,212,.15);' : '');
+            el.textContent = b.label;
+            el.onclick = () => { wrap.remove(); resolve(b.value); };
+            box.appendChild(el);
+        });
+    });
+}
+// depois de registrar um Great One: continuar com os mesmos números ou zerar o contador
+async function afterGreatRegistered(session, onDone) {
+    const ch = await hcChoiceModal({
+        title: 'GREAT ONE REGISTRADO!',
+        text: 'O que fazer com o contador deste grind?',
+        note: 'Os números do Great já ficaram guardados no histórico. Zerar mantém os Great Ones e dá para desfazer depois.',
+        buttons: [{ label: 'Continuar com os mesmos números', value: 'keep' }, { label: 'Zerar o contador', value: 'reset', primary: true }]
+    });
+    if (ch === 'reset') { resetSessionCounters(session.id); redrawIfCounter(session.id); showToast('Contadores zerados.'); }
+    if (onDone) onDone();
+}
+
 export function resetSessionCounters(sessionId) {
     const s = (savedData.grindSessions || []).find(x => x.id === sessionId); if (!s) return;
     const c = s.counts, arr = (k) => Array.isArray(c[k]) ? c[k] : [];
@@ -728,9 +762,19 @@ export async function renderGrindCounterView(sessionId) {
         window.addEventListener('hc-pending-changed', onPend);
         document.getElementById('btn-reset-counters').onclick = async () => {
             document.getElementById('gv-menu').hidden = true;
-            const ok = await showCustomAlert('Zera abates, diamantes, trolls, raros, super raros e as médias deste grind. Great One, pendências e o que já está marcado no álbum continuam. Dá para desfazer depois.', 'Zerar contadores?', true);
-            if (!ok) return;
-            resetSessionCounters(sessionId); renderGrindCounterView(sessionId); showToast('Contadores zerados.');
+            const doReset = () => { resetSessionCounters(sessionId); renderGrindCounterView(sessionId); showToast('Contadores zerados.'); };
+            const ch = await hcChoiceModal({
+                title: 'ZERAR CONTADORES',
+                text: 'Você encontrou um Great One neste grind?',
+                note: 'Zera abates, diamantes, trolls, raros, super raros e as médias. Great One, pendências e o que já está marcado no álbum continuam. Dá para desfazer depois.',
+                buttons: [
+                    { label: 'Só zerar (não encontrei Great)', value: 'reset' },
+                    { label: 'Sim, encontrei e deixei no mapa', value: 'great', primary: true },
+                    { label: 'Cancelar', value: 'cancel' }
+                ]
+            });
+            if (ch === 'reset') doReset();
+            else if (ch === 'great') openGrindDetailModal(sessionId, 'great_ones', 0, { leftInField: true, onDone: doReset });
         };
         const ub = document.getElementById('btn-undo-reset');
         if (ub) ub.onclick = () => { if (undoResetCounters(sessionId)) { renderGrindCounterView(sessionId); showToast('Zeragem desfeita.'); } };
@@ -1478,6 +1522,7 @@ function openGrindDetailModal(sessionId, type, killCount, opts = {}) {
                         furName: baseFurName,
                         variation: selectedVariation || null,
                         fromGrind: true,                              // veio do contador (aparece como "Do contador")
+                        ...(opts.leftInField ? { leftInField: true } : {}),   // achou e deixou no mapa: o primeiro Great do jogo da mesma pelagem assume este registro
                         reserve: session.reserveKey || null,
                         startedAt: session.startDate || null,         // início do grind: o histórico mostra a duração
                         grindId: session.id,
@@ -1511,7 +1556,7 @@ function openGrindDetailModal(sessionId, type, killCount, opts = {}) {
                     if (pendEntry) { pendEntry.furName = baseFurName; pendEntry.variation = selectedVariation || null; delete pendEntry.pending; }   // já estava contado: só completa
                     else {
                         session.counts.great_ones.push({ id: Date.now(), furName: baseFurName, variation: selectedVariation || null });
-                        if (!pend) session.counts.total++;
+                        if (!pend && !opts.leftInField) session.counts.total++;   // deixado no mapa: não houve abate
                     }
                     if (pend) dropPending(pend.id);
                     saved.v = true;
@@ -1521,7 +1566,8 @@ function openGrindDetailModal(sessionId, type, killCount, opts = {}) {
                     window.dispatchEvent(new CustomEvent('hc-session-changed', { detail: { id: session.id } }));
                     redrawIfCounter(sessionId);
                     showToast(`GREAT ONE: ${baseFurName.toUpperCase()} REGISTRADO!`, 'success');
-                    if (opts.onDone) opts.onDone();
+                    if (opts.leftInField) { if (opts.onDone) opts.onDone(); }
+                    else afterGreatRegistered(session, opts.onDone);
                 };
 
                 // Se houver combos, apresenta o menu tático de botões imediatos
