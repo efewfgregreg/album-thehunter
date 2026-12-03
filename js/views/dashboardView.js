@@ -83,29 +83,61 @@ export function renderDashboardView(container, savedData, navigateCallback) {
         .gs-box b { display: block; font-size: 1.05rem; color: #fff; line-height: 1; }
         .gs-avg { margin-top: 8px; font-size: .72rem; color: #9fb3bd; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
         .gs-avg b { color: #fff; }
+        #info-card { --ic: #00bcd4; position: relative; overflow: hidden; padding: 14px 14px 12px; border-color: color-mix(in srgb, var(--ic) 35%, rgba(255,255,255,.08)); background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--ic) 16%, transparent), transparent 60%), linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,.012)); transition: border-color .5s, background .5s; }
         .ic-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-        .ic-head .sc-title { margin: 0; }
+        .ic-head .sc-title { margin: 0; color: #cfd6dd; }
+        .ic-head .sc-title i { color: var(--ic); transition: color .5s; }
         .ic-dots { display: flex; gap: 5px; }
-        .ic-dots button { width: 7px; height: 7px; padding: 0; border-radius: 50%; border: none; background: rgba(255,255,255,.22); cursor: pointer; transition: all .25s; }
-        .ic-dots button.on { background: var(--primary-color, #00bcd4); width: 18px; border-radius: 99px; }
-        .ic-stage { display: grid; }
-        .ic-slide { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .45s, transform .45s, visibility .45s; }
+        .ic-dots button { width: 6px; height: 6px; padding: 0; border-radius: 50%; border: none; background: rgba(255,255,255,.22); cursor: pointer; transition: all .25s; }
+        .ic-dots button.on { background: var(--ic); width: 16px; border-radius: 99px; box-shadow: 0 0 8px var(--ic); }
+        .ic-stage { display: grid; height: 236px; }
+        .ic-slide { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; transform: translateX(10px); transition: opacity .45s, transform .45s, visibility .45s; }
         .ic-slide.on { opacity: 1; visibility: visible; transform: none; }
-        .ic-big { text-align: center; padding: 6px 0 2px; }
-        .ic-big b { display: block; font-family: 'Bebas Neue', cursive; font-size: 2.6rem; line-height: 1; color: #fff; letter-spacing: 1px; }
-        .ic-big span { font-size: .7rem; color: #8b94a0; letter-spacing: 1.5px; text-transform: uppercase; }
-        .ic-note { margin-top: 8px; font-size: .74rem; color: #9fb3bd; text-align: center; line-height: 1.4; }
-        .ic-note b { color: #fff; }
-        .pg-row { margin-bottom: 9px; }
-        .pg-row:last-child { margin-bottom: 0; }
-        .pg-top { display: flex; justify-content: space-between; font-size: .74rem; color: #cfd6dd; margin-bottom: 4px; }
-        .pg-top b { color: #fff; }
-        .pg-bar { height: 7px; border-radius: 99px; background: rgba(0,0,0,.4); overflow: hidden; }
-        .pg-bar i { display: block; height: 100%; border-radius: 99px; background: var(--c, #00bcd4); }
-        .ic-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-        .ic-kv > div { background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.06); border-radius: 10px; padding: 8px 6px; text-align: center; }
-        .ic-kv b { display: block; font-size: 1.15rem; color: #fff; line-height: 1.1; }
-        .ic-kv span { font-size: .62rem; color: #8b94a0; letter-spacing: .8px; text-transform: uppercase; }
+        .ic-slide > * { min-width: 0; }
+        .rt-item { border-left: 3px solid var(--k, #00bcd4); }
+        .ic-hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .ic-hero .hero-ic { width: 66px; height: 66px; object-fit: contain; filter: drop-shadow(0 0 14px var(--ic)); animation: icFloat 3.2s ease-in-out infinite; }
+        @keyframes icFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+        .ic-hero .hero-n { font-family: 'Bebas Neue', cursive; font-size: 3.1rem; line-height: 1; color: #fff; letter-spacing: 1px; text-shadow: 0 0 22px var(--ic); }
+        .ic-hero .hero-l { font-size: .66rem; letter-spacing: 2px; text-transform: uppercase; color: var(--ic); font-weight: 800; }
+        .ic-hero .hero-a { font-size: 1.05rem; font-weight: 800; color: #fff; margin-top: 4px; }
+        .ic-hero .hero-s { font-size: .74rem; color: #9fb3bd; }
+        .ic-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+        .ic-chip { font-size: .66rem; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.1); border-radius: 99px; padding: 3px 9px; color: #cfd6dd; white-space: nowrap; }
+        .ic-chip b { color: #fff; }
+        .rings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; }
+        .ring { display: flex; align-items: center; gap: 9px; min-width: 0; }
+        .ring svg { flex: 0 0 56px; width: 56px; height: 56px; transform: rotate(-90deg); }
+        .ring circle { fill: none; stroke-width: 6; }
+        .ring .bg { stroke: rgba(255,255,255,.08); }
+        .ring .fg { stroke: var(--c); stroke-linecap: round; filter: drop-shadow(0 0 4px var(--c)); transition: stroke-dashoffset 1s ease; }
+        .ring .rt { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+        .ring .rt b { font-size: 1.05rem; color: #fff; }
+        .ring .rt em { font-style: normal; font-size: .62rem; color: #8b94a0; letter-spacing: .6px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ring .rt span { font-size: .66rem; color: var(--c); font-weight: 800; }
+        .wk { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; height: 92px; padding: 0 2px; }
+        .wk > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; min-width: 0; }
+        .wk i { display: block; width: 100%; max-width: 22px; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, var(--ic), color-mix(in srgb, var(--ic) 35%, transparent)); min-height: 3px; }
+        .wk span { font-size: .56rem; color: #8b94a0; }
+        .wk em { font-style: normal; font-size: .64rem; color: #fff; font-weight: 800; }
+        .rank { display: flex; flex-direction: column; gap: 8px; }
+        .rank-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 9px; align-items: center; }
+        .rank-n { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 900; color: #241800; background: var(--m, #888); box-shadow: 0 0 10px var(--m, transparent); }
+        .rank-t { min-width: 0; }
+        .rank-t b { display: block; font-size: .84rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rank-t div { height: 5px; border-radius: 99px; background: rgba(0,0,0,.4); margin-top: 4px; overflow: hidden; }
+        .rank-t i { display: block; height: 100%; background: linear-gradient(90deg, var(--ic), #fff3); border-radius: 99px; }
+        .rank-c { font-size: 1rem; font-weight: 900; color: #fff; }
+        .rank-c small { font-size: .58rem; color: #8b94a0; font-weight: 700; display: block; text-align: right; letter-spacing: .5px; }
+        .goal { display: flex; flex-direction: column; gap: 11px; }
+        .goal-row { min-width: 0; }
+        .goal-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .78rem; color: #cfd6dd; margin-bottom: 5px; }
+        .goal-top b { color: #fff; font-size: .95rem; }
+        .goal-top span { white-space: nowrap; color: var(--c); font-weight: 800; font-size: .72rem; }
+        .goal-bar { height: 9px; border-radius: 99px; background: rgba(0,0,0,.45); overflow: hidden; }
+        .goal-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 55%, #fff)); box-shadow: 0 0 10px var(--c); }
+        .ic-foot { margin-top: 10px; text-align: center; font-size: .7rem; color: #8b94a0; }
+        .ic-foot b { color: #fff; }
         .support-card { text-align: center; }
         .support-card .sc-title { justify-content: center; color: var(--primary-color, #00bcd4); font-family: 'Bebas Neue', cursive; font-size: 1.25rem; letter-spacing: 1px; text-transform: none; }
         .support-desc { font-size: .72rem; color: #8b94a0; line-height: 1.4; margin: 0 0 12px; }
@@ -188,14 +220,6 @@ export function renderDashboardView(container, savedData, navigateCallback) {
 
     const isDesk = !!(window.hunterDesktop && window.hunterDesktop.isDesktop);
     const recent = getRecentTrophies(savedData, 4);
-    const gsStats = (() => {
-        if (!activeGrind) return null;
-        const ss = (savedData.grindSessions || []).find((x) => x.id === activeGrind.id); const c = (ss && ss.counts) || {};
-        const n = (v) => (Array.isArray(v) ? v.length : Number(v) || 0);
-        const dia = n(c.diamonds), rare = n(c.rares), troll = n(c.trolls), go = n(c.great_ones), tot = Number(c.total) || 0;
-        const avg = (k) => (k > 0 ? '1 a cada ' + Math.round(tot / k).toLocaleString('pt-BR') : '—');
-        return { dia, rare, troll, go, avgDia: avg(dia + troll), avgRare: avg(rare) };
-    })();
     const facts = getAlbumFacts(savedData, stats);
     const sImg = (f, fb) => `<img src="icones/${f}" alt=""${fb ? ` onerror="this.onerror=null;this.src='icones/${fb}'"` : ''}>`;
     const PIX_CODE = '00020126360014BR.GOV.BCB.PIX0114+55629967649425204000053039865802BR5901N6001C62070503***6304B306';
@@ -263,50 +287,45 @@ export function renderDashboardView(container, savedData, navigateCallback) {
                     <div class="side-card" id="info-card">
                         <div class="ic-head"><div class="sc-title" id="ic-title"></div><div class="ic-dots" id="ic-dots"></div></div>
                         <div class="ic-stage" id="ic-stage">
-                            <div class="ic-slide" data-title="<i class='fas fa-clock-rotate-left'></i> Últimos troféus">
+                            <div class="ic-slide" data-ic="#00bcd4" data-title="<i class='fas fa-clock-rotate-left'></i> Últimos troféus">
                                 ${recent.length ? `<div class="rt-list">${recent.map((t) => `
-                                <div class="rt-item">${sImg(t.icon, t.iconFb)}<div class="rt-tx"><b>${t.name}</b><em>${t.kind}${t.fur && t.fur !== t.kind ? ' · ' + t.fur : ''}${t.score ? ' · ' + t.score : ''}</em></div><span class="rt-when">${t.when}</span></div>`).join('')}</div>`
+                                <div class="rt-item" style="--k:${t.color}">${sImg(t.icon, t.iconFb)}<div class="rt-tx"><b>${t.name}</b><em>${t.kind}${t.fur && t.fur !== t.kind ? ' · ' + t.fur : ''}${t.score ? ' · ' + t.score : ''}</em></div><span class="rt-when">${t.when}</span></div>`).join('')}</div>`
                                     : `<div class="rt-empty">Quando o app ler os troféus do seu save, os mais recentes aparecem aqui.</div>`}
                             </div>
-                            ${gsStats ? `<div class="ic-slide" data-title="<i class='fas fa-bolt'></i> Neste grind">
-                                <div class="gs-row">
-                                    <div class="gs-box">${sImg('diamante_save_icon.png', 'diamante_icon.png')}<b>${gsStats.dia}</b></div>
-                                    <div class="gs-box">${sImg('raro_save_icon.png', 'pata_icon.png')}<b>${gsStats.rare}</b></div>
-                                    <div class="gs-box">${sImg('greatone_save_icon.png', 'greatone_icon.png')}<b>${gsStats.go}</b></div>
-                                    <div class="gs-box">${sImg('troll_save_icon.png', 'fantasma_icon.png')}<b>${gsStats.troll}</b></div>
-                                </div>
-                                <div class="gs-avg"><span>Média diamante <b>${gsStats.avgDia}</b></span><span>Média raros <b>${gsStats.avgRare}</b></span></div>
-                                <div class="ic-note"><b>${activeGrind.kills.toLocaleString('pt-BR')}</b> abates em ${activeGrind.name}</div>
-                            </div>` : ''}
-                            <div class="ic-slide" data-title="<i class='fas fa-chart-pie'></i> Suas coleções">
-                                ${facts.coll.map((c) => `<div class="pg-row" style="--c:${c.color}"><div class="pg-top"><span>${c.label}</span><span><b>${c.done}</b> / ${c.total}</span></div><div class="pg-bar"><i style="width:${Math.max(c.done ? 2 : 0, Math.round(c.done / Math.max(1, c.total) * 100))}%"></i></div></div>`).join('')}
+                            <div class="ic-slide" data-ic="#ffd54f" data-title="<i class='fas fa-chart-pie'></i> Suas coleções">
+                                <div class="rings">${facts.coll.map((c) => { const pct = Math.min(100, c.done / Math.max(1, c.total) * 100), C = 2 * Math.PI * 22; return `
+                                    <div class="ring" style="--c:${c.color}"><svg viewBox="0 0 56 56"><circle class="bg" cx="28" cy="28" r="22"/><circle class="fg" cx="28" cy="28" r="22" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}"/></svg>
+                                    <div class="rt"><span>${pct < 10 && c.done ? pct.toFixed(1) : Math.round(pct)}%</span><b>${c.done}<small style="font-size:.62rem;color:#8b94a0;font-weight:600"> / ${c.total}</small></b><em>${c.label}</em></div></div>`; }).join('')}</div>
+                                <div class="ic-foot">Total no álbum: <b>${facts.totalAll}</b> troféus marcados</div>
                             </div>
-                            ${facts.grinds ? `<div class="ic-slide" data-title="<i class='fas fa-crosshairs'></i> Seus grinds">
-                                <div class="ic-big"><b>${facts.grinds.kills.toLocaleString('pt-BR')}</b><span>abates contados em ${facts.grinds.count} grind${facts.grinds.count > 1 ? 's' : ''}</span></div>
-                                <div class="ic-kv" style="margin-top:10px">
-                                    <div><b>${facts.grinds.dia}</b><span>Diamantes</span></div>
-                                    <div><b>${facts.grinds.rare}</b><span>Raros</span></div>
-                                    <div><b>${facts.grinds.go}</b><span>Great Ones</span></div>
-                                    <div><b>${facts.grinds.troll}</b><span>Trolls</span></div>
-                                </div>
-                                <div class="ic-note">Mais caçado: <b>${facts.grinds.topName}</b> (${facts.grinds.topKills.toLocaleString('pt-BR')} abates)</div>
-                            </div>` : ''}
-                            ${facts.bestDia ? `<div class="ic-slide" data-title="<i class='fas fa-gem'></i> Maior diamante">
-                                <div class="ic-big"><b>${facts.bestDia.score}</b><span>pontos · ${facts.bestDia.name}</span></div>
-                                <div class="ic-note">${facts.bestDia.fur ? facts.bestDia.fur + ' · ' : ''}${facts.bestDia.when}${facts.diaTop3 ? '<br>Seguintes: ' + facts.diaTop3 : ''}</div>
-                            </div>` : ''}
-                            ${facts.month ? `<div class="ic-slide" data-title="<i class='fas fa-calendar-check'></i> Seu ritmo">
-                                <div class="ic-kv">
-                                    <div><b>${facts.month.last30}</b><span>Troféus em 30 dias</span></div>
-                                    <div><b>${facts.month.total}</b><span>Troféus no álbum</span></div>
-                                    <div><b>${facts.month.sinceLast}</b><span>Último troféu</span></div>
-                                    <div><b>${facts.month.topKind}</b><span>Mais comum</span></div>
+                            ${facts.bestDia ? `<div class="ic-slide" data-ic="#00e5ff" data-title="<i class='fas fa-gem'></i> Maior diamante">
+                                <div class="ic-hero">${sImg('diamante_save_icon.png', 'diamante_icon.png').replace('<img', '<img class="hero-ic"')}
+                                    <div class="hero-n">${facts.bestDia.score}</div><div class="hero-l">pontos</div>
+                                    <div class="hero-a">${facts.bestDia.name}</div><div class="hero-s">${facts.bestDia.fur ? facts.bestDia.fur + ' · ' : ''}${facts.bestDia.when}</div>
+                                    ${facts.diaTop.length ? `<div class="ic-chips">${facts.diaTop.map((d) => `<span class="ic-chip">${d.name} <b>${d.score}</b></span>`).join('')}</div>` : ''}
                                 </div>
                             </div>` : ''}
-                            ${facts.near.length ? `<div class="ic-slide" data-title="<i class='fas fa-bullseye'></i> Quase lá">
-                                ${facts.near.map((c) => `<div class="pg-row" style="--c:${c.color}"><div class="pg-top"><span>${c.label}</span><span>faltam <b>${c.left}</b></span></div><div class="pg-bar"><i style="width:${Math.round(c.done / Math.max(1, c.total) * 100)}%"></i></div></div>`).join('')}
-                                <div class="ic-note">Para chegar a ${facts.nearGoal}</div>
+                            ${facts.lastGreat ? `<div class="ic-slide" data-ic="#ffd54f" data-title="<i class='fas fa-dragon'></i> Último Great One">
+                                <div class="ic-hero">${sImg('greatone_save_icon.png', 'greatone_icon.png').replace('<img', '<img class="hero-ic"')}
+                                    <div class="hero-l">Lenda abatida</div>
+                                    <div class="hero-a" style="font-size:1.35rem">${facts.lastGreat.name}</div>
+                                    <div class="hero-s">${facts.lastGreat.fur || 'Great One'}</div>
+                                    <div class="ic-chips"><span class="ic-chip"><b>${facts.lastGreat.when}</b></span><span class="ic-chip"><b>${facts.greatCount}</b> no total</span></div>
+                                </div>
                             </div>` : ''}
+                            ${facts.weeks ? `<div class="ic-slide" data-ic="#66bb6a" data-title="<i class='fas fa-chart-column'></i> Seu ritmo">
+                                <div class="wk">${facts.weeks.bars.map((w) => `<div><em>${w.n || ''}</em><i style="height:${Math.max(3, Math.round(w.n / Math.max(1, facts.weeks.max) * 100))}%"></i><span>${w.label}</span></div>`).join('')}</div>
+                                <div class="ic-chips"><span class="ic-chip"><b>${facts.weeks.last30}</b> em 30 dias</span><span class="ic-chip">último: <b>${facts.weeks.sinceLast}</b></span></div>
+                            </div>` : ''}
+                            ${facts.topAnimals.length ? `<div class="ic-slide" data-ic="#ff9800" data-title="<i class='fas fa-ranking-star'></i> Animais campeões">
+                                <div class="rank">${facts.topAnimals.map((a, i) => `<div class="rank-row" style="--m:${['#ffd54f', '#cfd6dd', '#cd8b4a'][i]}"><span class="rank-n">${i + 1}</span><div class="rank-t"><b>${a.name}</b><div><i style="width:${Math.round(a.n / facts.topAnimals[0].n * 100)}%"></i></div></div><span class="rank-c">${a.n}<small>TROFÉUS</small></span></div>`).join('')}</div>
+                            </div>` : ''}
+                            ${facts.topFurs.length ? `<div class="ic-slide" data-ic="#e040fb" data-title="<i class='fas fa-paw'></i> Pelagens mais comuns">
+                                <div class="rank">${facts.topFurs.map((a, i) => `<div class="rank-row" style="--m:${['#e040fb', '#ba68c8', '#9575cd', '#7986cb'][i]}"><span class="rank-n" style="color:#fff">${i + 1}</span><div class="rank-t"><b>${a.name}</b><div><i style="width:${Math.round(a.n / facts.topFurs[0].n * 100)}%"></i></div></div><span class="rank-c">${a.n}<small>ANIMAIS</small></span></div>`).join('')}</div>
+                            </div>` : ''}
+                            <div class="ic-slide" data-ic="#26c6da" data-title="<i class='fas fa-bullseye'></i> Quase lá">
+                                <div class="goal">${facts.near.map((c) => `<div class="goal-row" style="--c:${c.color}"><div class="goal-top"><div>${c.label} <b>${c.done}</b> / ${c.total}</div><span>faltam ${c.left}</span></div><div class="goal-bar"><i style="width:${Math.max(3, Math.round(c.done / c.total * 100))}%"></i></div></div>`).join('')}</div>
+                            </div>
                         </div>
                     </div>
 
@@ -398,6 +417,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
             slides.forEach((sl, k) => sl.classList.toggle('on', k === cur));
             [...dots.children].forEach((d, k) => d.classList.toggle('on', k === cur));
             title.innerHTML = slides[cur].dataset.title;
+            const card = dashElement.querySelector('#info-card'); if (card && slides[cur].dataset.ic) card.style.setProperty('--ic', slides[cur].dataset.ic);
         };
         const restart = () => { clearInterval(timer); if (slides.length > 1) timer = setInterval(() => { if (!dashElement.isConnected) return clearInterval(timer); if (!hover && !document.hidden) show(cur + 1); }, 7000); };
         const card = dashElement.querySelector('#info-card'); card.onmouseenter = () => { hover = true; }; card.onmouseleave = () => { hover = false; };
@@ -513,50 +533,73 @@ const timeAgo = (o) => {
 function getRecentTrophies(data, max) {
     const now = Date.now();
     return collectTrophies(data).filter((o) => o.ts <= now + 86400000).sort((a, b) => b.ts - a.ts).slice(0, max)
-        .map((o) => ({ name: getAnimalPresentationName(String(o.slug), items), kind: o.cat[1], fur: o.fur, score: o.score, icon: o.cat[2], iconFb: o.cat[3], when: timeAgo(o) }));
+        .map((o) => ({ name: getAnimalPresentationName(String(o.slug), items), kind: o.cat[1], fur: o.fur, score: o.score, icon: o.cat[2], iconFb: o.cat[3], when: timeAgo(o), color: ({ greats: '#ffd54f', super_raros: '#e040fb', diamantes: '#00e5ff', pelagens: '#ff9800' })[o.cat[0]] }));
 }
 
 // Curiosidades do álbum (alimentam o carrossel do card de informações)
 function getAlbumFacts(data, stats) {
-    const nm = (v) => (Array.isArray(v) ? v.length : Number(v) || 0);
+    const nsl = (k) => String(k).toLowerCase().replace(/-/g, '_');       // "onça-pintada" e "onça_pintada" são o mesmo animal
+    const now = Date.now();
+    const valid = collectTrophies(data).filter((o) => o.ts <= now + 86400000);
+
     const greatsTotal = Object.values(greatsFursData || {}).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0);
     const coll = [
         { label: 'Great Ones', done: stats.greats, total: Math.max(greatsTotal, stats.greats), color: '#ffd54f' },
         { label: 'Diamantes', done: stats.diamonds, total: stats.diamondsTotal, color: '#00e5ff' },
-        { label: 'Pelagens raras', done: stats.rares, total: stats.raresTotal, color: '#ff9800' },
+        { label: 'Pelagens', done: stats.rares, total: stats.raresTotal, color: '#ff9800' },
         { label: 'Super raros', done: stats.supers, total: stats.supersTotal, color: '#e040fb' },
     ].filter((c) => c.total > 0);
-    const ss = (data && data.grindSessions) || [];
-    let grinds = null;
-    if (ss.length) {
-        const g = { count: ss.length, kills: 0, dia: 0, rare: 0, go: 0, troll: 0, topKills: 0, topName: '' };
-        ss.forEach((x) => {
-            const c = x.counts || {}; const k = Number(c.total) || 0;
-            g.kills += k; g.dia += nm(c.diamonds); g.rare += nm(c.rares); g.go += nm(c.great_ones); g.troll += nm(c.trolls);
-            if (k > g.topKills) { g.topKills = k; g.topName = getAnimalPresentationName(x.animalSlug, items); }
-        });
-        if (g.kills > 0) grinds = g;
-    }
-    const now = Date.now();
-    const valid = collectTrophies(data).filter((o) => o.ts <= now + 86400000);
+    const totalAll = stats.greats + stats.diamonds + stats.rares + stats.supers;
+
+    // maior diamante
     const dias = valid.filter((o) => o.cat[0] === 'diamantes' && o.scoreNum > 0).sort((a, b) => b.scoreNum - a.scoreNum);
     const bestDia = dias[0] ? { score: dias[0].scoreNum.toFixed(2), name: getAnimalPresentationName(String(dias[0].slug), items), fur: dias[0].fur, when: timeAgo(dias[0]) } : null;
-    const diaTop3 = dias.slice(1, 3).map((o) => `${getAnimalPresentationName(String(o.slug), items)} ${o.scoreNum.toFixed(1)}`).join(' · ');
-    let month = null;
+    const diaTop = dias.slice(1, 3).map((o) => ({ name: getAnimalPresentationName(String(o.slug), items), score: o.scoreNum.toFixed(1) }));
+
+    // último great one
+    const gr = valid.filter((o) => o.cat[0] === 'greats').sort((a, b) => b.ts - a.ts);
+    const lastGreat = gr[0] ? { name: getAnimalPresentationName(String(gr[0].slug), items), fur: gr[0].fur, when: timeAgo(gr[0]) } : null;
+
+    // ritmo: troféus por semana nas últimas 8 semanas
+    let weeks = null;
     if (valid.length) {
-        const last = [...valid].sort((a, b) => b.ts - a.ts)[0];
-        const days = Math.floor((now - last.ts) / 86400000);
-        const kinds = {}; valid.forEach((o) => { kinds[o.cat[1]] = (kinds[o.cat[1]] || 0) + 1; });
-        const top = Object.entries(kinds).sort((a, b) => b[1] - a[1])[0];
-        month = { last30: valid.filter((o) => now - o.ts <= 30 * 86400000).length, total: valid.length, sinceLast: days <= 0 ? 'hoje' : days === 1 ? 'ontem' : days + ' dias', topKind: top ? top[0] : '—' };
+        const W = 7 * 86400000, bars = [];
+        for (let i = 7; i >= 0; i--) {
+            const to = now - i * W, from = to - W;
+            const n = valid.filter((o) => o.ts > from && o.ts <= to).length;
+            bars.push({ n, label: i === 0 ? 'esta' : '-' + i + 's' });
+        }
+        const last = [...valid].sort((a, b) => b.ts - a.ts)[0], days = Math.floor((now - last.ts) / 86400000);
+        weeks = { bars, max: Math.max(...bars.map((b) => b.n), 1), last30: valid.filter((o) => now - o.ts <= 30 * 86400000).length, sinceLast: days <= 0 ? 'hoje' : days === 1 ? 'ontem' : days + ' dias' };
+        if (!bars.some((b) => b.n)) weeks = null;
     }
+
+    // animais campeões e pelagens mais comuns (conta cada animal/pelagem uma vez, mesmo guardado com "-" e "_")
+    const seenFur = new Set();
+    const tmp = {};
+    const add = (slug, n) => { const key = nsl(slug); tmp[key] = Math.max(tmp[key] || 0, n); };
+    Object.entries((data && data.diamantes) || {}).forEach(([sl, arr]) => add(sl + '|d', Array.isArray(arr) ? arr.length : 0));
+    const sum = {};
+    Object.keys(tmp).forEach((k) => { const [sl] = k.split('|'); sum[sl] = (sum[sl] || 0) + tmp[k]; });
+    const fcount = {};
+    ['pelagens', 'super_raros'].forEach((cat) => Object.entries((data && data[cat]) || {}).forEach(([sl, o]) => Object.entries(o || {}).forEach(([fur, v]) => {
+        if (v !== true) return; const key = cat + '|' + nsl(sl) + '|' + fur; if (seenFur.has(key)) return; seenFur.add(key);
+        sum[nsl(sl)] = (sum[nsl(sl)] || 0) + 1;
+        if (cat === 'pelagens') { const f = String(fur).replace(/^(macho|fêmea|femea)\s/i, '').trim(); fcount[f] = (fcount[f] || 0) + 1; }
+    })));
+    valid.filter((o) => o.cat[0] === 'greats').forEach((o) => { sum[nsl(o.slug)] = (sum[nsl(o.slug)] || 0) + 1; });
+    const topAnimals = Object.entries(sum).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([sl, n]) => ({ name: getAnimalPresentationName(sl, items), n }));
+    const topFurs = Object.entries(fcount).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([name, n]) => ({ name, n }));
+
+    // quase lá
     const goalOf = (n) => [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000].find((g) => g > n) || n + 100;
     const near = [
-        { label: 'Diamantes', done: stats.diamonds, color: '#00e5ff' }, { label: 'Pelagens raras', done: stats.rares, color: '#ff9800' },
+        { label: 'Diamantes', done: stats.diamonds, color: '#00e5ff' }, { label: 'Pelagens', done: stats.rares, color: '#ff9800' },
         { label: 'Super raros', done: stats.supers, color: '#e040fb' }, { label: 'Great Ones', done: stats.greats, color: '#ffd54f' },
     ].map((c) => { const goal = goalOf(c.done); return { ...c, total: goal, left: goal - c.done, ratio: c.done / goal }; })
      .sort((a, b) => b.ratio - a.ratio).slice(0, 3);
-    return { coll, grinds, bestDia, diaTop3, month, near, nearGoal: near.map((c) => `${c.total} ${c.label.toLowerCase()}`).join(', ') };
+
+    return { coll, totalAll, bestDia, diaTop, lastGreat, greatCount: gr.length || stats.greats, weeks, topAnimals, topFurs, near };
 }
 
 function getMostRecentGrind(data) {
