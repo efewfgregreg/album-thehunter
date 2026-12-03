@@ -53,12 +53,15 @@ export function compKey(z) {
 }
 export function zoneCounts(z) {
     const h = z.herdType || 'solo';
+    if (Array.isArray(z.gameGroups) && z.gameGroups.length > 1) return { m: +z.males || 0, f: +z.females || 0, u: 0 };
     if (h === 'casal') return { m: 1, f: 1, u: 0 };
     if (h === 'rebanho') return { m: +z.males || 0, f: +z.females || 0, u: 0 };
     const k = compKey(z);
     return { m: k === 'solo_m' ? 1 : 0, f: k === 'solo_f' ? 1 : 0, u: k === 'solo_u' ? 1 : 0 };
 }
 const totalOf = (z) => { const c = zoneCounts(z); return c.m + c.f + c.u; };
+const groupsText = (z) => (Array.isArray(z.gameGroups) && z.gameGroups.length > 1) ? z.gameGroups.map((g) => g.n).join(' + ') : '';
+const PIN_DEF = 0.6;
 const isMarker = (z) => z.kind === 'marker';
 const glyphColor = (hex) => {
     const n = parseInt(String(hex).replace('#', ''), 16); if (isNaN(n)) return '#fff';
@@ -109,7 +112,7 @@ function injectStyle() {
     .tm-pin.sel{z-index:20}
     .tm-g{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px;pointer-events:none;line-height:1}
     .tm-bdg{position:absolute;min-width:15px;height:15px;padding:0 3px;border-radius:99px;background:#fff;color:#0b0d10;font:800 9.5px/15px var(--tm-f);text-align:center;border:1.5px solid #0b0d10;pointer-events:none;box-sizing:border-box}
-    .tm-bdg.br{right:-5px;bottom:-4px}.tm-bdg.tr{right:-5px;top:-5px;background:#ffb02e}.tm-bdg.tr.hot{background:#ff3d3d;color:#fff}
+    .tm-bdg.bl{left:-6px;bottom:-4px;background:#7dd3fc}.tm-bdg.br{right:-5px;bottom:-4px}.tm-bdg.tr{right:-5px;top:-5px;background:#ffb02e}.tm-bdg.tr.hot{background:#ff3d3d;color:#fff}
     .tm-pl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;white-space:nowrap;font:700 10.5px/1.1 var(--tm-f);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;pointer-events:none}
     .tm-text{position:absolute;pointer-events:auto;cursor:pointer;white-space:nowrap;font-weight:800;text-shadow:0 0 3px #000,0 0 3px #000;transform:translate(0,-50%) scale(var(--inv,1));transform-origin:0 50%;touch-action:none}
     .tm-text.sel{outline:1.5px dashed #fff;outline-offset:3px}
@@ -422,6 +425,8 @@ export function renderTacticalMap(host, session, ctx) {
         else if (k === 'casal') badge = '<span class="tm-bdg br">♂♀</span>';
         else if (COMP[k].sym) badge = `<span class="tm-bdg br">${COMP[k].sym}</span>`;
         const kills = +z.kills || 0;
+        const ng = Array.isArray(z.gameGroups) ? z.gameGroups.length : 0;
+        if (ng > 1) badge += `<span class="tm-bdg bl">${ng}×</span>`;
         const kb = kills > 0 ? `<span class="tm-bdg tr${kills >= 3 ? ' hot' : ''}">${kills}</span>` : '';
         return `${bodySVG(t, c, main)}<i class="fas ${TYPES[t].icon} tm-g" style="color:${glyphColor(c)}"></i>${badge}${kb}`;
     };
@@ -434,7 +439,7 @@ export function renderTacticalMap(host, session, ctx) {
             if (!zoneVisible(z)) return;
             const d = document.createElement('div');
             d.className = 'tm-pin' + (sel && sel.k === 'z' && sel.i === i ? ' sel' : '');
-            d.style.left = z.x + '%'; d.style.top = z.y + '%'; d.style.setProperty('--ps', parseFloat(z.scale) || 1);
+            d.style.left = z.x + '%'; d.style.top = z.y + '%'; d.style.setProperty('--ps', (parseFloat(z.scale) || 1) * (prefs.pinScale || PIN_DEF));
             d.style.setProperty('--c', isMarker(z) ? (z.color || '#f5a020') : COMP[compKey(z)].color);
             d.innerHTML = pinHTML(z) + (labelOf(z) ? `<div class="tm-pl">${esc(labelOf(z))}</div>` : '');
             d.addEventListener('pointerdown', (e) => startDrag(e, 'z', i));
@@ -455,6 +460,7 @@ export function renderTacticalMap(host, session, ctx) {
             <div class="r"><span>Grupo</span><span style="color:${COMP[k].color}">${COMP[k].label}</span></div>
             <div class="r"><span>Prioridade</span><span>${(z.priority || 'main') === 'main' ? '★ Principal' : 'Secundária'}</span></div>
             <div class="r"><span>Animais</span><span>♂ ${c.m} · ♀ ${c.f}${c.u ? ' · ? ' + c.u : ''}</span></div>
+            ${groupsText(z) ? `<div class="r"><span>${z.gameGroups.length} grupos</span><span>${groupsText(z)}</span></div>` : ''}
             ${z.time ? `<div class="r"><span>Horário</span><span>${esc(z.time)}</span></div>` : ''}
             <div class="r"><span>Abates</span><span style="color:${(+z.kills || 0) >= 3 ? '#ff6b6b' : '#fff'}">${+z.kills || 0}/3</span></div>
             ${z.notes ? `<div class="r"><span>${esc(String(z.notes).slice(0, 110))}</span></div>` : ''}`;
@@ -698,7 +704,8 @@ export function renderTacticalMap(host, session, ctx) {
     const editZoneHTML = (z) => {
         const k = compKey(z), t = z.type || 'drink', kills = +z.kills || 0;
         const times = schedOf(zSp(z)).filter((s) => TYPES[t].sched.includes(s.type)).map((s) => s.time);
-        return `
+        const gg = Array.isArray(z.gameGroups) && z.gameGroups.length ? `<div class="tm-card"><h4>Do jogo · ${z.gameGroups.length} ${z.gameGroups.length > 1 ? 'grupos usam esta zona' : 'grupo'}</h4><div style="font-size:.8rem;color:#cfd6dd;line-height:1.7">${z.gameGroups.map((g, n) => `Grupo ${n + 1}: <b>${g.n}</b> ${g.n > 1 ? 'animais' : 'animal'} (♂ ${g.m} · ♀ ${g.f})`).join('<br>')}${z.goneFromGame ? '<br><span style="color:#ff9d6b">Esta zona não está mais no save.</span>' : ''}</div></div>` : '';
+        return gg + `
         <div class="tm-sec"><span class="tm-lbl">Animal</span><select class="tm-in" data-f="species">${animals.map((a) => `<option value="${esc(a.slug)}"${cl(a.slug) === cl(zSp(z)) ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
         <div class="tm-sec"><span class="tm-lbl">Nome da zona</span><input class="tm-in" data-f="name" value="${esc(z.name)}" placeholder="Ex.: Lago do norte"></div>
         <div class="tm-sec"><span class="tm-lbl">Tipo</span><div class="tm-seg c3">${Object.entries(TYPES).map(([key, v]) => `<button class="tm-b${t === key ? ' on' : ''}" data-act="set" data-k="type" data-v="${key}"><i class="fas ${v.icon}"></i>${v.label}</button>`).join('')}</div></div>
@@ -804,7 +811,18 @@ export function renderTacticalMap(host, session, ctx) {
     };
 
     /* ---------- painel: dados ---------- */
+    const alignHTML = () => {
+        if (!session.zones.some((z) => z.gameId)) return '';
+        const a = session.mapPrefs.gameAlign || { dx: 0, dy: 0, sc: 1 };
+        const bt = (d, ic, t) => `<button class="tm-b" data-act="al" data-d="${d}" title="${t}"><i class="fas ${ic}"></i></button>`;
+        return `<div class="tm-card"><h4>Alinhamento das zonas do jogo</h4>
+          <div style="font-size:.76rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Se as zonas importadas estiverem deslocadas, mova todas juntas. Arrastes manuais de zonas são mantidos.</div>
+          <div class="tm-actions" style="flex-wrap:wrap">${bt('l', 'fa-arrow-left', 'Esquerda')}${bt('u', 'fa-arrow-up', 'Cima')}${bt('d', 'fa-arrow-down', 'Baixo')}${bt('r', 'fa-arrow-right', 'Direita')}${bt('s-', 'fa-minus', 'Aproximar do centro')}${bt('s+', 'fa-plus', 'Afastar do centro')}<button class="tm-b" data-act="al" data-d="0">Zerar</button></div>
+          <div style="font-size:.72rem;color:#8b94a0;margin-top:6px">Desloc. ${a.dx.toFixed(1)}% / ${a.dy.toFixed(1)}% · escala ${(a.sc || 1).toFixed(3)}</div></div>`;
+    };
     const dataHTML = () => `
+        <div class="tm-card"><h4>Tamanho dos pinos</h4><div class="tm-rng"><input type="range" min="0.3" max="1.5" step="0.05" id="tm-pinsc" value="${prefs.pinScale || PIN_DEF}"><span id="tm-pinsc-o">${Math.round((prefs.pinScale || PIN_DEF) * 100)}%</span></div></div>
+        ${alignHTML()}
         <div class="tm-card"><h4>Este mapa</h4><div style="font-size:.84rem;color:#cfd6dd;line-height:1.7">${session.zones.filter((z) => !isMarker(z)).length} zonas · ${session.zones.filter(isMarker).length} pinos livres · ${session.shapes.length} formas · ${session.texts.length} textos</div></div>
         <div class="tm-card"><h4>Zonas do jogo</h4><div style="font-size:.78rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Traz para este mapa as zonas de comida, bebida e descanso que você já descobriu no jogo, com espécie, solo/casal/rebanho e sexo.</div><div class="tm-actions"><button class="tm-b on" data-act="gameimport"><i class="fas fa-gamepad"></i> Importar do jogo</button></div></div>
         <div class="tm-actions"><button class="tm-b on" data-act="export"><i class="fas fa-download"></i> Exportar</button><button class="tm-b" data-act="import"><i class="fas fa-upload"></i> Importar</button></div>
@@ -836,6 +854,7 @@ export function renderTacticalMap(host, session, ctx) {
 
     body.addEventListener('input', (e) => {
         const o = cur(); if (e.target.id === 'tm-q') { listQ = e.target.value; renderList(); return; }
+        if (e.target.id === 'tm-pinsc') { prefs.pinScale = parseFloat(e.target.value) || PIN_DEF; const out = $('tm-pinsc-o'); if (out) out.textContent = Math.round(prefs.pinScale * 100) + '%'; renderPins(); scheduleSave(); return; }
         if (!o) return;
         const f = e.target.dataset.f, nf = e.target.dataset.nf;
         if (f) {
@@ -856,6 +875,9 @@ export function renderTacticalMap(host, session, ctx) {
         if (act === 'export') return doExport();
         if (act === 'import') return doImport();
         if (act === 'gameimport') return doGameImport();
+        if (act === 'al') { const d = chip.dataset.d, a = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs.gameAlign), n = Object.assign({}, a); const st = 0.2;
+            if (d === 'l') n.dx -= st; else if (d === 'r') n.dx += st; else if (d === 'u') n.dy -= st; else if (d === 'd') n.dy += st; else if (d === 's-') n.sc -= 0.005; else if (d === 's+') n.sc += 0.005; else { n.dx = 0; n.dy = 0; n.sc = 1; }
+            applyAlign(a, n); return; }
         if (act === 'clear') { if (await ctx.confirm('Apagar TODOS os pinos, formas e textos deste mapa?', 'Apagar tudo')) { session.zones = []; session.texts = []; session.shapes = []; sel = null; commit(); renderAll(); scheduleSave(); hint('Mapa limpo (Ctrl+Z desfaz)'); } return; }
         if (!o) return;
         if (act === 'set') { o[chip.dataset.k] = chip.dataset.v; }
@@ -885,6 +907,13 @@ export function renderTacticalMap(host, session, ctx) {
         catch (err) { console.error(err); }
         ctx.toast('Exportação concluída!');
     };
+    /* ---------- alinhamento das zonas do jogo ---------- */
+    const alignPos = (gx, gy, a) => ({ x: Math.min(100, Math.max(0, 50 + (gx - 50) * (a.sc || 1) + a.dx)), y: Math.min(100, Math.max(0, 50 + (gy - 50) * (a.sc || 1) + a.dy)) });
+    const applyAlign = (a, n) => {
+        session.zones.forEach((z) => { if (z.gx == null) return; const o = alignPos(z.gx, z.gy, a), p = alignPos(z.gx, z.gy, n); z.x = Math.min(100, Math.max(0, z.x + p.x - o.x)); z.y = Math.min(100, Math.max(0, z.y + p.y - o.y)); });
+        session.mapPrefs.gameAlign = n; renderPins(); renderPanel(); scheduleSave(); commitSoon();
+    };
+
     /* ---------- importar zonas descobertas no jogo (app Windows) ---------- */
     const doGameImport = async () => {
         if (!ctx.gameZones) { ctx.toast('A importação do jogo funciona no app Hunter Companion (Windows).'); return; }
@@ -897,7 +926,7 @@ export function renderTacticalMap(host, session, ctx) {
         const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const bySp = {}; d.zones.forEach((z) => { const k = z.species || '?'; bySp[k] = (bySp[k] || 0) + 1; });
         const inAlbum = (sp) => animals.some((a) => cl(a.slug) === cl(sp));
-        const go = session.mapPrefs.gameOffset || { dx: 0, dy: 0 };
+        const al = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs.gameAlign);
         const q = d.calibration && d.calibration.quality;
         const rows = Object.keys(bySp).sort((a, b) => bySp[b] - bySp[a]).map((sp) => {
             const ok = inAlbum(sp), on = ok && cl(sp) === cl(prefs.active);
@@ -908,8 +937,7 @@ export function renderTacticalMap(host, session, ctx) {
           <div class="tm-gi-sub">${esc(d.reserveName || '')} · ${d.zones.length} zonas descobertas no save</div>
           ${q === 'low' ? '<div class="tm-gi-warn">O alinhamento automático ficou incerto nesta reserva (poucas zonas). Confira no mapa e ajuste abaixo, se precisar.</div>' : ''}
           <div class="tm-gi-h">Quais animais trazer?</div><div class="tm-gi-list">${rows}</div>
-          <div class="tm-gi-h">Ajuste fino do alinhamento (% do mapa)</div>
-          <div class="tm-gi-off"><label>← →<input type="number" step="0.1" id="tm-gi-dx" value="${go.dx}"></label><label>↑ ↓<input type="number" step="0.1" id="tm-gi-dy" value="${go.dy}"></label></div>
+          <div class="tm-gi-sub">Se ficar deslocado, use "Alinhamento das zonas do jogo" na aba Dados.</div>
           <div class="tm-gi-sub">Zonas já importadas são atualizadas, sem perder principal/secundária, abates e anotações.</div>
           <div class="tm-actions" style="margin-top:12px"><button class="tm-b on" id="tm-gi-ok"><i class="fas fa-check"></i> Importar</button><button class="tm-b" id="tm-gi-cancel">Cancelar</button></div></div>`;
         root.appendChild(ov);
@@ -918,13 +946,10 @@ export function renderTacticalMap(host, session, ctx) {
         ov.querySelector('#tm-gi-ok').onclick = () => {
             const picked = [...ov.querySelectorAll('[data-sp]:checked')].map((c) => c.dataset.sp);
             if (!picked.length) { ctx.toast('Escolha ao menos um animal.'); return; }
-            const dx = parseFloat(ov.querySelector('#tm-gi-dx').value) || 0, dy = parseFloat(ov.querySelector('#tm-gi-dy').value) || 0;
-            session.mapPrefs.gameOffset = { dx, dy };
-            const clamp = (v) => Math.min(100, Math.max(0, v));
             let added = 0, updated = 0, gone = 0; const seen = new Set();
             d.zones.filter((z) => picked.includes(z.species)).forEach((z) => {
                 const slug = canon(z.species); seen.add(z.gameId);
-                const fields = { species: slug, type: z.type, herdType: z.herdType || 'rebanho', sex: z.herdType === 'solo' ? (z.sex || '') : '', males: z.males || 0, females: z.females || 0, x: clamp(z.px + dx), y: clamp(z.py + dy), gameId: z.gameId, goneFromGame: false };
+                const fields = { species: slug, type: z.type, herdType: z.herdType || 'rebanho', sex: z.herdType === 'solo' ? (z.sex || '') : '', males: z.males || 0, females: z.females || 0, x: alignPos(z.px, z.py, al).x, y: alignPos(z.px, z.py, al).y, gx: z.px, gy: z.py, gameGroups: z.groupList || [], gameId: z.gameId, goneFromGame: false };
                 if (z.start != null && z.end != null && z.start !== z.end) fields.time = `${String(z.start).padStart(2, '0')}h–${String(z.end).padStart(2, '0')}h`;
                 const ex = session.zones.find((o) => o.gameId === z.gameId);
                 if (ex) { Object.assign(ex, fields); updated++; }
@@ -1021,7 +1046,7 @@ export async function generateMapSnapshot(session, imgElement, opts = {}) {
 
     (session.zones || []).forEach((z) => {
         if (!vis(z)) return;
-        const x = z.x / 100 * W, y = z.y / 100 * H, r = 19 * k * Math.max(0.5, parseFloat(z.scale) || 1);
+        const x = z.x / 100 * W, y = z.y / 100 * H, r = 19 * k * Math.max(0.5, parseFloat(z.scale) || 1) * ((session.mapPrefs && session.mapPrefs.pinScale) || PIN_DEF);
         if (z.kind === 'marker') {
             const c = z.color || '#f5a020'; g.beginPath(); g.arc(x, y, r * 0.85, 0, Math.PI * 2); g.fillStyle = c; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2.6 * k; g.stroke();
             g.fillStyle = gc(c); g.beginPath(); g.arc(x, y, r * 0.25, 0, Math.PI * 2); g.fill();
