@@ -65,6 +65,32 @@ export function renderDashboardView(container, savedData, navigateCallback) {
         @keyframes updPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,213,79,.55); } 50% { box-shadow: 0 0 0 6px rgba(255,213,79,0); } }
         .trophy-card-big.has-update { border-color: rgba(255,213,79,.55); }
         .dash-right { display: flex; flex-direction: column; gap: 0; position: sticky; top: 24px; align-self: start; }
+        .side-card { margin-top: 18px; background: linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,.015)); border: 1px solid rgba(255,255,255,.09); border-radius: 16px; padding: 16px 16px 14px; }
+        .sc-title { display: flex; align-items: center; gap: 8px; font-size: .68rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #8a9096; margin-bottom: 10px; }
+        .sc-title i { color: var(--primary-color, #00bcd4); }
+        .rt-list { display: flex; flex-direction: column; gap: 7px; }
+        .rt-item { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.06); border-radius: 10px; padding: 7px 10px; min-width: 0; }
+        .rt-item img { width: 26px; height: 26px; object-fit: contain; flex: 0 0 26px; }
+        .rt-tx { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; flex: 1; }
+        .rt-tx b { font-size: .86rem; color: #fff; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rt-tx em { font-style: normal; font-size: .66rem; color: #8b94a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rt-when { font-size: .66rem; color: #9fb3bd; white-space: nowrap; font-weight: 700; }
+        .rt-empty { font-size: .78rem; color: #8b94a0; line-height: 1.45; }
+        .sc-sep { height: 1px; background: rgba(255,255,255,.08); margin: 12px 0; }
+        .gs-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .gs-box { background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.06); border-radius: 10px; padding: 7px 4px; text-align: center; }
+        .gs-box img { width: 20px; height: 20px; object-fit: contain; display: block; margin: 0 auto 3px; }
+        .gs-box b { display: block; font-size: 1.05rem; color: #fff; line-height: 1; }
+        .gs-avg { margin-top: 8px; font-size: .72rem; color: #9fb3bd; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .gs-avg b { color: #fff; }
+        .support-card { text-align: center; }
+        .support-card .sc-title { justify-content: center; color: var(--primary-color, #00bcd4); font-family: 'Bebas Neue', cursive; font-size: 1.25rem; letter-spacing: 1px; text-transform: none; }
+        .support-desc { font-size: .72rem; color: #8b94a0; line-height: 1.4; margin: 0 0 12px; }
+        .pix-qr-box { background: #fff; padding: 8px; border-radius: 10px; width: 132px; height: 132px; margin: 0 auto 12px; box-shadow: 0 0 20px rgba(0,0,0,.5); }
+        .pix-qr-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .pix-copy { background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .pix-copy span { font-size: .62rem; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: monospace; }
+        .pix-copy button { background: transparent; border: none; color: var(--primary-color, #00bcd4); cursor: pointer; font-size: .9rem; }
 
         .sec-title { display: flex; align-items: center; gap: 12px; font-size: .7rem; font-weight: 800; letter-spacing: 3px; color: #8a9096; text-transform: uppercase; margin: 0 0 12px; }
         .sec-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,.14), transparent); }
@@ -138,6 +164,17 @@ export function renderDashboardView(container, savedData, navigateCallback) {
     const img = (f, fb) => `<img src="icones/${f}" alt=""${fb ? ` onerror="this.onerror=null;this.src='icones/${fb}'"` : ''}>`;
 
     const isDesk = !!(window.hunterDesktop && window.hunterDesktop.isDesktop);
+    const recent = getRecentTrophies(savedData, 4);
+    const gsStats = (() => {
+        if (!activeGrind) return null;
+        const ss = (savedData.grindSessions || []).find((x) => x.id === activeGrind.id); const c = (ss && ss.counts) || {};
+        const n = (v) => (Array.isArray(v) ? v.length : Number(v) || 0);
+        const dia = n(c.diamonds), rare = n(c.rares), troll = n(c.trolls), go = n(c.great_ones), tot = Number(c.total) || 0;
+        const avg = (k) => (k > 0 ? '1 a cada ' + Math.round(tot / k).toLocaleString('pt-BR') : '—');
+        return { dia, rare, troll, go, avgDia: avg(dia + troll), avgRare: avg(rare) };
+    })();
+    const sImg = (f, fb) => `<img src="icones/${f}" alt=""${fb ? ` onerror="this.onerror=null;this.src='icones/${fb}'"` : ''}>`;
+    const PIX_CODE = '00020126360014BR.GOV.BCB.PIX0114+55629967649425204000053039865802BR5901N6001C62070503***6304B306';
     const dashElement = document.createElement('div');
     dashElement.className = 'app-layout';
     dashElement.innerHTML = `
@@ -199,6 +236,29 @@ export function renderDashboardView(container, savedData, navigateCallback) {
                         <span class="as-label" style="margin-top:8px;">Conte seus abates e raros</span>
                         <span class="as-cta">Novo grind <i class="fas fa-arrow-right"></i></span>
                     </div>`}
+                    <div class="side-card" id="info-card">
+                        <div class="sc-title"><i class="fas fa-clock-rotate-left"></i> Últimos troféus</div>
+                        ${recent.length ? `<div class="rt-list">${recent.map((t) => `
+                            <div class="rt-item">${sImg(t.icon, t.iconFb)}<div class="rt-tx"><b>${t.name}</b><em>${t.kind}${t.fur && t.fur !== t.kind ? ' · ' + t.fur : ''}${t.score ? ' · ' + t.score : ''}</em></div><span class="rt-when">${t.when}</span></div>`).join('')}</div>`
+                            : `<div class="rt-empty">Quando o app ler os troféus do seu save, os mais recentes aparecem aqui.</div>`}
+                        ${gsStats ? `
+                        <div class="sc-sep"></div>
+                        <div class="sc-title"><i class="fas fa-bolt"></i> Neste grind</div>
+                        <div class="gs-row">
+                            <div class="gs-box">${sImg('diamante_save_icon.png', 'diamante_icon.png')}<b>${gsStats.dia}</b></div>
+                            <div class="gs-box">${sImg('raro_save_icon.png', 'pata_icon.png')}<b>${gsStats.rare}</b></div>
+                            <div class="gs-box">${sImg('greatone_save_icon.png', 'greatone_icon.png')}<b>${gsStats.go}</b></div>
+                            <div class="gs-box">${sImg('troll_save_icon.png', 'fantasma_icon.png')}<b>${gsStats.troll}</b></div>
+                        </div>
+                        <div class="gs-avg"><span>Média diamante <b>${gsStats.avgDia}</b></span><span>Média raros <b>${gsStats.avgRare}</b></span></div>` : ''}
+                    </div>
+
+                    <div class="side-card support-card">
+                        <div class="sc-title"><i class="fas fa-heart"></i> Apoie o criador</div>
+                        <p class="support-desc">Ajude a manter as atualizações e os servidores do Hunter Companion ativos.</p>
+                        <div class="pix-qr-box"><img src="icones/pix_qr.png" alt="PIX QR Code" onerror="this.onerror=null;this.src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(window.__hcPix||'')"></div>
+                        <div class="pix-copy"><span id="pix-key-value"></span><button id="copy-pix-btn" title="Copiar chave PIX"><i class="fa-solid fa-copy"></i></button></div>
+                    </div>
                 </aside>
             </div>
         </main>
@@ -270,6 +330,15 @@ export function renderDashboardView(container, savedData, navigateCallback) {
         next(0);
     }
 
+    // Apoie o criador: chave PIX (copia e cola)
+    window.__hcPix = PIX_CODE;
+    const pixTxt = dashElement.querySelector('#pix-key-value'); if (pixTxt) pixTxt.textContent = PIX_CODE;
+    const pixBtn = dashElement.querySelector('#copy-pix-btn');
+    if (pixBtn) pixBtn.onclick = async () => {
+        try { await navigator.clipboard.writeText(PIX_CODE); } catch (e) { const t = document.createElement('textarea'); t.value = PIX_CODE; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e2) {} t.remove(); }
+        const ic = pixBtn.querySelector('i'); ic.className = 'fa-solid fa-check'; setTimeout(() => { if (ic) ic.className = 'fa-solid fa-copy'; }, 1500);
+    };
+
     const resumeBtn = dashElement.querySelector('#btn-resume-grind');
     if (resumeBtn && activeGrind) {
         resumeBtn.onclick = () => {
@@ -331,6 +400,42 @@ function getAnimalPresentationName(slug, itemsList) {
     return slug
         .replace(/[-_]/g, ' ')
         .replace(/\b\w/g, l => l.toUpperCase());
+}
+
+// Troféus mais recentes (lidos do save ou marcados à mão): percorre great ones, super raros, diamantes e pelagens
+function getRecentTrophies(data, max) {
+    const CATS = [
+        ['greats', 'Great One', 'greatone_save_icon.png', 'greatone_icon.png'],
+        ['super_raros', 'Super raro', 'superaro_save_icon.png', 'coroa_icon.png'],
+        ['diamantes', 'Diamante', 'diamante_save_icon.png', 'diamante_icon.png'],
+        ['pelagens', 'Pelagem rara', 'raro_save_icon.png', 'pata_icon.png'],
+    ];
+    const seen = new Set(), out = [];
+    const add = (t, slug, fur, cat) => {
+        if (!t || typeof t !== 'object' || !t.date) return;
+        const ts = new Date(t.date).getTime(); if (isNaN(ts)) return;
+        const key = cat[0] + '|' + String(slug).toLowerCase().replace(/-/g, '_') + '|' + ts;     // evita contar duas vezes o mesmo (slug com - e com _)
+        if (seen.has(key)) return; seen.add(key);
+        out.push({ ts, slug, fur: t.furName || fur || '', score: t.score ? Number(t.score).toFixed(2) : '', cat, midnight: /T00:00:00(\.0+)?Z$/.test(String(t.date)) });
+    };
+    const walk = (node, slug, fur, cat, depth) => {
+        if (!node || depth > 4) return;
+        if (Array.isArray(node)) { node.forEach((x) => { if (x && typeof x === 'object' && x.date) add(x, slug, fur, cat); else walk(x, slug, fur, cat, depth + 1); }); return; }
+        if (typeof node !== 'object') return;
+        Object.entries(node).forEach(([k, v]) => {
+            if (k === 'trophies' || Array.isArray(v) || (v && typeof v === 'object')) walk(v, slug, k === 'trophies' || k === 'furs' ? fur : k, cat, depth + 1);
+        });
+    };
+    CATS.forEach((cat) => Object.entries((data && data[cat[0]]) || {}).forEach(([slug, node]) => walk(node, slug, '', cat, 0)));
+    const now = Date.now();
+    const when = (o) => {
+        if (o.midnight) { const d = new Date(o.ts); return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }); }
+        const m = Math.round((now - o.ts) / 60000);
+        if (m < 2) return 'agora'; if (m < 60) return `há ${m} min`; if (m < 1440) return `há ${Math.round(m / 60)} h`; if (m < 2880) return 'ontem';
+        return new Date(o.ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    };
+    return out.filter((o) => o.ts <= now + 86400000).sort((a, b) => b.ts - a.ts).slice(0, max)
+        .map((o) => ({ name: getAnimalPresentationName(String(o.slug), items), kind: o.cat[1], fur: o.fur, score: o.score, icon: o.cat[2], iconFb: o.cat[3], when: when(o) }));
 }
 
 function getMostRecentGrind(data) {
