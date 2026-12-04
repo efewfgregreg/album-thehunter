@@ -67,6 +67,8 @@ const GAME_IMPORT = true;   // só aparece no app com leitura do save (ctx.gameZ
 // Mapa oficial do jogo: cobre uma célula de 16384 m do mundo. [X, Z] do canto superior esquerdo de cada reserva (índice do save).
 // Posição na imagem (em %) = (X - Xo) / 16384 * 100 e (Z - Zo) / 16384 * 100. Valores validados com as zonas reais de cada reserva.
 const GAME_CELL = 16384;
+// Peru (21): ainda sem mapa oficial; a imagem do álbum (mapas/intisuyu_peru_mapa.jpg, 800x600) foi alinhada ao mundo do jogo por correspondência de imagem.
+const PERU_XFORM = (x, z) => ({ x: (0.0739 * (x - 2450) - 23.04) / 8, y: (0.0739 * (z + 13500) - 92.31) / 6 });
 const GAME_ORIGIN = { 0: [-16384, 0], 1: [0, 0], 2: [-16384, -16384], 3: [0, -16384], 4: [-16384, 0], 6: [-16384, -16384], 8: [-16384, 0], 9: [-13002, -17170], 10: [0, 0], 11: [-16384, 0], 12: [0, 0], 13: [-16384, 0], 14: [0, 0], 16: [-16384, -16384], 17: [-16384, -4096], 18: [0, -16384], 19: [0, 0], 20: [0, -16384] };
 const isMarker = (z) => z.kind === 'marker';
 const glyphColor = (hex) => {
@@ -989,8 +991,10 @@ export function renderTacticalMap(host, session, ctx) {
         let added = 0, updated = 0, gone = 0; const seen = new Set();
         d.zones.filter((z) => picked.some((p) => cl(p) === cl(z.species))).forEach((z) => {
             const slug = canon(z.species); seen.add(z.gameId);
-            const go = GAME_ORIGIN[ctx.reserveIndex], useW = prefs.mapSrc === 'game' && go && z.x != null && z.z != null;
-            const bx = useW ? (z.x - go[0]) / GAME_CELL * 100 : z.px, by = useW ? (z.z - go[1]) / GAME_CELL * 100 : z.py;
+            const go = GAME_ORIGIN[ctx.reserveIndex], hasW = z.x != null && z.z != null;
+            const useW = prefs.mapSrc === 'game' && go && hasW, usePeru = ctx.reserveIndex === 21 && hasW && prefs.mapSrc !== 'game';
+            const pw = usePeru ? PERU_XFORM(z.x, z.z) : null;
+            const bx = useW ? (z.x - go[0]) / GAME_CELL * 100 : pw ? pw.x : z.px, by = useW ? (z.z - go[1]) / GAME_CELL * 100 : pw ? pw.y : z.py;
             const pos = alignPos(bx, by, al);
             const fields = { species: slug, type: z.type, herdType: z.herdType || 'rebanho', sex: z.herdType === 'solo' ? (z.sex || '') : '', males: z.males || 0, females: z.females || 0, gx: bx, gy: by, gameGroups: z.groupList || [], gameId: z.gameId, goneFromGame: false };
             if (z.start != null && z.end != null && z.start !== z.end) fields.time = `${String(z.start).padStart(2, '0')}h–${String(z.end).padStart(2, '0')}h`;
