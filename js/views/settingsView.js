@@ -243,7 +243,7 @@ export function renderSettingsView(container) {
                     <h4 style="color: #ff5252;"><i class="fa-solid fa-triangle-exclamation"></i> Zona de Perigo</h4>
                     
                     <p class="danger-description" style="color: #ff8a80; font-size: 0.8rem; margin-bottom: 20px;">
-                        As ações abaixo são irreversíveis. Ao resetar, todos os seus grinds, troféus e marcações de mapa serão apagados permanentemente.
+                        As ações abaixo são irreversíveis. Ao resetar, apenas os dados do seu <b>álbum</b> (grinds, troféus e marcações de mapa) serão apagados permanentemente. O <b>save do jogo não é alterado</b>: o app só lê esse arquivo, e ele continua intacto.
                     </p>
 
                     <button id="reset-data-btn" class="btn-danger" style="width: 100%; padding: 15px; border-radius: 8px; background: #c62828; color: white; border: none; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.3s;">
@@ -414,7 +414,7 @@ function setupSettingsEvents() {
         resetBtn.addEventListener('click', async () => {
             // Utilizamos o showCustomAlert com o parâmetro 'true' para modo de confirmação
             const confirmacao = await showCustomAlert(
-                "Isso apagará permanentemente TODOS os seus grinds, troféus e zonas. Esta ação não pode ser desfeita.", 
+                "Isso apagará permanentemente TODOS os grinds, troféus e zonas do seu álbum. O save do jogo não é alterado. Esta ação não pode ser desfeita.", 
                 "Confirmar Reset Total", 
                 true
             );
