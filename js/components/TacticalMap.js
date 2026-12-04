@@ -62,6 +62,8 @@ export function zoneCounts(z) {
 const totalOf = (z) => { const c = zoneCounts(z); return c.m + c.f + c.u; };
 const groupsText = (z) => (Array.isArray(z.gameGroups) && z.gameGroups.length > 1) ? z.gameGroups.map((g) => g.n).join(' + ') : '';
 const PIN_DEF = 0.6;
+// Importação de zonas do jogo: pronta, mas desligada até a próxima atualização (mude para true para ativar)
+const GAME_IMPORT = false;
 const isMarker = (z) => z.kind === 'marker';
 const glyphColor = (hex) => {
     const n = parseInt(String(hex).replace('#', ''), 16); if (isNaN(n)) return '#fff';
@@ -277,6 +279,13 @@ export function renderTacticalMap(host, session, ctx) {
     injectStyle();
 
     const prefs = session.mapPrefs;
+    // fundo do mapa: 'album' (imagem antiga) ou 'game' (mapa oficial do jogo). Mapas já marcados continuam no antigo para as marcações não saírem do lugar.
+    const hasGameMap = !!ctx.gameMapUrl;
+    const mapIsEmpty = !session.zones.length && !session.texts.length && !session.shapes.length;
+    if (!prefs.mapSrc) prefs.mapSrc = (hasGameMap && mapIsEmpty) ? 'game' : 'album';
+    if (prefs.mapSrc === 'game' && !hasGameMap) prefs.mapSrc = 'album';
+    const mapIsEmptyNow = () => !session.zones.length && !session.texts.length && !session.shapes.length;
+    const curMapUrl = () => (prefs.mapSrc === 'game' && hasGameMap) ? ctx.gameMapUrl : ctx.mapUrl;
     const animals = (ctx.animals || []).slice();
     const canon = (slug) => { const k = cl(slug); const a = animals.find((x) => cl(x.slug) === k); return a ? a.slug : slug; };
     if (!animals.some((a) => cl(a.slug) === cl(session.animalSlug))) animals.unshift({ slug: session.animalSlug, name: ctx.animalName || session.animalSlug });
@@ -822,7 +831,7 @@ export function renderTacticalMap(host, session, ctx) {
 
     /* ---------- painel: dados ---------- */
     const alignHTML = () => {
-        if (!session.zones.some((z) => z.gameId)) return '';
+        if (!GAME_IMPORT || !session.zones.some((z) => z.gameId)) return '';
         const a = session.mapPrefs.gameAlign || { dx: 0, dy: 0, sc: 1 };
         const bt = (d, ic, t) => `<button class="tm-b" data-act="al" data-d="${d}" title="${t}"><i class="fas ${ic}"></i></button>`;
         return `<div class="tm-card"><h4>Alinhamento das zonas do jogo</h4>
@@ -832,19 +841,23 @@ export function renderTacticalMap(host, session, ctx) {
           <div style="font-size:.72rem;color:#8b94a0;margin-top:6px">Desloc. ${a.dx.toFixed(1)}% / ${a.dy.toFixed(1)}% · escala ${(a.sc || 1).toFixed(3)}</div></div>`;
     };
     const syncHTML = () => {
-        if (!ctx.onGameZonesChanged) return '';
+        if (!GAME_IMPORT || !ctx.onGameZonesChanged) return '';
         const on = !!prefs.autoSync, n = (prefs.gameSpecies || []).length;
         return `<div class="tm-card"><h4>Sincronização automática</h4>
           <div style="font-size:.76rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Quando o jogo gravar o save com zonas novas, elas aparecem aqui sozinhas.${n ? '' : ' Faça uma importação antes para escolher os animais.'}</div>
           <div class="tm-actions"><button class="tm-b${on ? ' on' : ''}" data-act="autosync"><i class="fas fa-${on ? 'toggle-on' : 'toggle-off'}"></i> ${on ? 'Ligada' : 'Desligada'}</button></div>
           ${prefs.lastSync ? `<div style="font-size:.72rem;color:#8b94a0;margin-top:6px">Última sincronização: ${esc(prefs.lastSync)}</div>` : ''}</div>`;
     };
+    const mapSrcHTML = () => !hasGameMap ? '' : `<div class="tm-card"><h4>Fundo do mapa</h4>
+          <div style="font-size:.76rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Use o mapa oficial do jogo (o mesmo da tela de mapa) ou a imagem anterior.${mapIsEmpty ? '' : ' <b style="color:#ffb74d">Marcações já feitas ficam presas ao fundo em que foram criadas: ao trocar, elas podem aparecer deslocadas.</b>'}</div>
+          <div class="tm-actions"><button class="tm-b${prefs.mapSrc === 'game' ? ' on' : ''}" data-act="msrc" data-v="game"><i class="fas fa-map"></i> Mapa do jogo</button><button class="tm-b${prefs.mapSrc !== 'game' ? ' on' : ''}" data-act="msrc" data-v="album"><i class="fas fa-image"></i> Imagem anterior</button></div></div>`;
     const dataHTML = () => `
+        ${mapSrcHTML()}
         <div class="tm-card"><h4>Tamanho dos pinos</h4><div class="tm-rng"><input type="range" min="0.3" max="1.5" step="0.05" id="tm-pinsc" value="${prefs.pinScale || PIN_DEF}"><span id="tm-pinsc-o">${Math.round((prefs.pinScale || PIN_DEF) * 100)}%</span></div></div>
         ${syncHTML()}
         ${alignHTML()}
         <div class="tm-card"><h4>Este mapa</h4><div style="font-size:.84rem;color:#cfd6dd;line-height:1.7">${session.zones.filter((z) => !isMarker(z)).length} zonas · ${session.zones.filter(isMarker).length} pinos livres · ${session.shapes.length} formas · ${session.texts.length} textos</div></div>
-        <div class="tm-card"><h4>Zonas do jogo</h4><div style="font-size:.78rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Traz para este mapa as zonas de comida, bebida e descanso que você já descobriu no jogo, com espécie, solo/casal/rebanho e sexo.</div><div class="tm-actions"><button class="tm-b on" data-act="gameimport"><i class="fas fa-gamepad"></i> Importar do jogo</button></div></div>
+        ${GAME_IMPORT ? `<div class="tm-card"><h4>Zonas do jogo</h4><div style="font-size:.78rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Traz para este mapa as zonas de comida, bebida e descanso que você já descobriu no jogo, com espécie, solo/casal/rebanho e sexo.</div><div class="tm-actions"><button class="tm-b on" data-act="gameimport"><i class="fas fa-gamepad"></i> Importar do jogo</button></div></div>` : ''}
         <div class="tm-actions"><button class="tm-b on" data-act="export"><i class="fas fa-download"></i> Exportar</button><button class="tm-b" data-act="import"><i class="fas fa-upload"></i> Importar</button></div>
         <div style="font-size:.74rem;color:#8b94a0;margin:10px 2px 18px;line-height:1.5">Exportar baixa o arquivo do mapa (.json) e uma imagem (.png) com tudo desenhado. Importar substitui os itens deste mapa.</div>
         <div class="tm-actions"><button class="tm-b tm-danger" data-act="clear"><i class="fas fa-trash"></i> Limpar o mapa</button></div>`;
@@ -898,6 +911,12 @@ export function renderTacticalMap(host, session, ctx) {
         if (act === 'autosync') {
             if (!prefs.autoSync && !(prefs.gameSpecies || []).length) { ctx.toast('Faça uma importação primeiro para escolher os animais.'); return; }
             prefs.autoSync = !prefs.autoSync; scheduleSave(); renderPanel(); ctx.toast(prefs.autoSync ? 'Sincronização automática ligada.' : 'Sincronização automática desligada.'); return;
+        }
+        if (act === 'msrc') {
+            const v = chip.dataset.v === 'game' ? 'game' : 'album';
+            if (v === prefs.mapSrc) return;
+            if (!mapIsEmptyNow() && !(await ctx.confirm('Trocar o fundo do mapa? As marcações já feitas foram posicionadas no fundo atual e podem ficar deslocadas no outro. Você pode voltar a qualquer momento.', 'Trocar fundo'))) return;
+            prefs.mapSrc = v; img.src = curMapUrl(); renderPanel(); scheduleSave(); commitSoon(); return;
         }
         if (act === 'calib') { calib = { pairs: [], pending: null }; tool !== 'select' && setTool('select'); renderCalibBar(); hint('Clique numa zona importada'); return; }
         if (act === 'al') { const d = chip.dataset.d, a = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs.gameAlign), n = Object.assign({}, a); const st = 0.2;
@@ -989,7 +1008,7 @@ export function renderTacticalMap(host, session, ctx) {
         if (res.added || res.gone) ctx.toast(`Jogo: ${res.added} zona(s) nova(s) no mapa${res.gone ? `, ${res.gone} removida(s)` : ''}.`);
         if (tab === 'data') renderPanel();
     };
-    if (ctx.onGameZonesChanged) {
+    if (GAME_IMPORT && ctx.onGameZonesChanged) {
         const un = ctx.onGameZonesChanged(() => { clearTimeout(syncT); syncT = setTimeout(autoSyncRun, 1500); });
         signal.addEventListener('abort', () => { clearTimeout(syncT); if (typeof un === 'function') un(); });
         if (prefs.autoSync) setTimeout(autoSyncRun, 800);
@@ -1078,7 +1097,7 @@ export function renderTacticalMap(host, session, ctx) {
     renderLegend(); renderSpBtn(); updateFCount(); renderCtx(); setTool('select');
     renderPanel(); renderStatus(); syncHist();
     img.onload = () => { content.style.width = img.naturalWidth + 'px'; content.style.height = img.naturalHeight + 'px'; doFit(); renderItems(); requestAnimationFrame(() => { if (!view.moved) doFit(); }); };
-    img.src = ctx.mapUrl;
+    img.src = curMapUrl();
     if (img.complete && img.naturalWidth) img.onload();
     if (window.innerWidth < 860) { panelOpen = false; root.classList.add('panel-closed'); }
 }

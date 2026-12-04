@@ -1106,6 +1106,7 @@ export function renderTacticalMapDedicatedView(sessionId) {
         toast: (msg) => showToast(msg),
         confirm: (msg, ok) => showCustomAlert(msg, ok, true),
         mapUrl: `mapas/${reserveFilename}_mapa.jpg`,
+        gameMapUrl: (GAME_RESERVE_INDEX[session.reserveKey] != null && GAME_RESERVE_INDEX[session.reserveKey] !== 21) ? `mapas/oficial/map_reserve_${GAME_RESERVE_INDEX[session.reserveKey]}.jpg` : null,
         reserveName,
         animalName,
         animals,
