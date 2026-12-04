@@ -71,13 +71,14 @@ const lvShown = (z, a, showGreat) => (a[2] && !showGreat) ? Math.max(1, +z.gameL
 const zoneHasLv = (z) => Array.isArray(z.gameGroups) && z.gameGroups.some((g) => Array.isArray(g.a) && g.a.length);
 const zoneGreat = (z) => Array.isArray(z.gameGroups) && z.gameGroups.some((g) => (g.a || []).some((x) => x[2]));
 function groupRows(z, showGreat) {
-    const map = new Map();
+    const out = [];
     (Array.isArray(z.gameGroups) ? z.gameGroups : []).forEach((g) => {
-        const an = (g.a || []).map((x) => ({ sex: x[0] === 1 ? 'm' : 'f', lv: lvShown(z, x, showGreat), great: !!x[2] && showGreat })).sort((p, q) => q.lv - p.lv || (p.sex < q.sex ? 1 : -1));
-        const key = g.n + '|' + an.map((q) => q.sex + q.lv + (q.great ? 'G' : '')).join(',');
-        const e = map.get(key); if (e) e.count++; else map.set(key, { n: g.n, count: 1, m: g.m, f: g.f, pills: an });
+        let an;
+        if (Array.isArray(g.a) && g.a.length) an = g.a.map((x) => ({ sex: x[0] === 1 ? 'm' : 'f', lv: lvShown(z, x, showGreat), great: !!x[2] && showGreat })).sort((p, q) => q.lv - p.lv || (p.sex < q.sex ? 1 : -1));
+        else { an = []; for (let i = 0; i < (+g.m || 0); i++) an.push({ sex: 'm', lv: 0 }); for (let i = 0; i < (+g.f || 0); i++) an.push({ sex: 'f', lv: 0 }); }
+        out.push({ n: g.n, m: g.m, f: g.f, pills: an });
     });
-    return [...map.values()].sort((a, b) => b.n - a.n || b.count - a.count);
+    return out.sort((a, b) => b.n - a.n);
 }
 // "2 rebanhos de 4 · 4 solos" (em vez de 4 + 4 + 1 + 1 + 1 + 1)
 function groupSummary(z) {
@@ -89,7 +90,7 @@ function lvTally(zs, showGreat) {
     const t = {}; zs.forEach((z) => (z.gameGroups || []).forEach((g) => (g.a || []).forEach((x) => { const l = lvShown(z, x, showGreat); t[l] = (t[l] || 0) + 1; })));
     return t;
 }
-const pillHTML = (p) => `<span class="tm-lv${p.great ? ' g' : ''}" style="--c:${LV_COL[p.lv] || '#8aa0b4'}">${p.sex === 'm' ? '♂' : '♀'}<b>${p.lv}</b></span>`;
+const pillHTML = (p) => p.lv ? `<span class="tm-lv${p.great ? ' g' : ''}" style="--c:${LV_COL[p.lv] || '#8aa0b4'}"><em style="font-style:normal;color:${p.sex === 'm' ? '#3b9eff' : '#ff5fa2'}">${p.sex === 'm' ? '♂' : '♀'}</em> Nv <b>${p.lv}</b></span>` : `<span class="tm-lv" style="--c:${p.sex === 'm' ? '#3b9eff' : '#ff5fa2'}">${p.sex === 'm' ? '♂' : '♀'}</span>`;
 const PIN_DEF = 0.6;
 // Importação de zonas do jogo: pronta, mas desligada até a próxima atualização (mude para true para ativar)
 const GAME_IMPORT = true;   // só aparece no app com leitura do save (ctx.gameZones)
@@ -294,6 +295,9 @@ function injectStyle() {
     .tm-gr .gp{display:flex;flex-wrap:wrap;gap:4px}
     .tm-lv{display:inline-flex;align-items:center;gap:3px;padding:1px 6px 1px 5px;border-radius:7px;font-size:.7rem;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
     .tm-lv b{font-weight:900;color:#fff}.tm-lv.g{box-shadow:0 0 8px rgba(255,215,0,.45)}
+    .tm-gb{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 9px;margin-top:6px}
+    .tm-gbh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;font-size:.76rem;font-weight:800;color:#e6ebf0}.tm-gbh i{color:#9fb3bd;margin-right:3px}.tm-gbh small{font-size:.68rem;color:#9aa5b0;font-weight:700}
+    .tm-gb .gp{display:flex;flex-wrap:wrap;gap:4px}
     .tm-lvbar{display:flex;height:11px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.07)}
     .tm-lvbar i{display:block;height:100%}
     .tm-lvleg{display:flex;flex-wrap:wrap;gap:3px 9px;margin-top:5px;font-size:.68rem;color:#aab3bd}.tm-lvleg span{display:inline-flex;align-items:center;gap:4px}.tm-lvleg em{width:8px;height:8px;border-radius:2px;display:inline-block}
@@ -521,18 +525,22 @@ export function renderTacticalMap(host, session, ctx) {
         const k = compKey(z), c = zoneCounts(z), t = z.type || 'drink', sg = getShowGreat(), tot = c.m + c.f + c.u;
         const title = z.name || (TYPES[t].label + ' · ' + COMP[k].short);
         const times = z.time || '';
-        const rows = zoneHasLv(z) ? groupRows(z, sg) : [];
-        const maxRows = inPanel ? 40 : 6;
-        const grHTML = rows.slice(0, maxRows).map((r) => `<div class="tm-gr"><span class="gn">${r.count > 1 ? r.count + '× ' : ''}${r.n >= 3 ? 'Rebanho' : r.n === 2 ? 'Casal' : 'Solo'}${r.n >= 3 ? ` <i>(${r.n})</i>` : ''}</span><span class="gp">${r.pills.map(pillHTML).join('')}</span></div>`).join('') + (rows.length > maxRows ? `<div class="tm-zc-s">+ ${rows.length - maxRows} outros grupos</div>` : '');
-        const sum = groupSummary(z);
+        const hasLv = zoneHasLv(z), rows = groupRows(z, sg);
+        const herds = rows.filter((r) => r.n >= 2), solos = rows.filter((r) => r.n < 2);
+        const blk = (ic, title, sub, pills) => `<div class="tm-gb"><div class="tm-gbh"><span><i class="fas ${ic}"></i> ${title}</span><small>${sub}</small></div><div class="gp">${pills.map(pillHTML).join('')}</div></div>`;
+        const herdsH = herds.slice(0, inPanel ? 20 : 4).map((r, i) => blk('fa-users', `${r.n === 2 ? 'Casal' : 'Rebanho'}${herds.length > 1 ? ' ' + (i + 1) : ''}`, `${r.n} animais · <span style="color:#3b9eff">♂${r.m}</span> <span style="color:#ff5fa2">♀${r.f}</span>`, r.pills)).join('');
+        const soloP = solos.flatMap((r) => r.pills).sort((a, b) => b.lv - a.lv || (a.sex < b.sex ? 1 : -1));
+        const solosH = soloP.length ? blk('fa-user', `Solo${soloP.length > 1 ? 's' : ''}`, `${soloP.length} ${soloP.length > 1 ? 'animais' : 'animal'}`, soloP) : '';
+        const grHTML = herdsH + solosH + (hasLv ? '' : '<div class="tm-zc-s" style="font-style:italic">Níveis indisponíveis: atualize o app e sincronize as zonas de novo.</div>');
+        const sum = rows.length ? 'x' : '';
         const lvOnly = zoneHasLv(z) ? lvTally([z], sg) : null;
         const greatNow = sg && zoneGreat(z);
         return `<div class="tm-zc">
           <div class="tm-zc-h"><span class="tm-zc-ic" style="background:${COMP[k].color};color:${glyphColor(COMP[k].color)}"><i class="fas ${TYPES[t].icon}"></i></span>
             <div><div class="tm-zc-t">${esc(title)}</div><div class="tm-zc-s">${esc(nameOf(zSp(z)))} · ${(z.priority || 'main') === 'main' ? '★ Principal' : 'Secundária'}</div></div></div>
           <div class="tm-chips"><span class="tm-chip" style="color:#3b9eff">♂ ${c.m}</span><span class="tm-chip" style="color:#ff5fa2">♀ ${c.f}</span>${c.u ? `<span class="tm-chip">? ${c.u}</span>` : ''}<span class="tm-chip">${tot} animais</span>${times ? `<span class="tm-chip"><i class="far fa-clock"></i> ${esc(times)}</span>` : ''}${z.greatMark ? '<span class="tm-chip gold">★ Great One (sua marcação)</span>' : ''}${greatNow ? '<span class="tm-chip gold">★ Great One no jogo</span>' : ''}</div>
-          ${sum ? `<div><div class="tm-zsec">Grupos desta zona</div><div style="font-size:.8rem;font-weight:700;color:#e6ebf0;margin-bottom:4px">${esc(sum)}</div>${grHTML}</div>` : `<div class="tm-chips"><span class="tm-chip" style="color:${COMP[k].color}">${COMP[k].label}</span></div>`}
-          ${lvOnly && Object.keys(lvOnly).length ? `<div><div class="tm-zsec">Níveis</div><div class="tm-chips">${Object.keys(lvOnly).map(Number).sort((a, b) => b - a).map((l) => `<span class="tm-lv${l === 10 ? ' g' : ''}" style="--c:${LV_COL[l]}"><b>${l === 10 ? '★ 10' : 'Nv ' + l}</b> × ${lvOnly[l]}</span>`).join('')}</div></div>` : ''}
+          ${sum ? `<div><div class="tm-zsec">Composição · ${esc(groupSummary(z))}</div>${grHTML}</div>` : `<div class="tm-chips"><span class="tm-chip" style="color:${COMP[k].color}">${COMP[k].label}</span></div>`}
+          ${hasLv && lvOnly && Object.keys(lvOnly).length > 0 && inPanel ? `<div><div class="tm-zsec">Resumo de níveis</div><div class="tm-chips">${Object.keys(lvOnly).map(Number).sort((a, b) => b - a).map((l) => `<span class="tm-lv${l === 10 ? ' g' : ''}" style="--c:${LV_COL[l]}"><b>${l === 10 ? '★ 10' : 'Nv ' + l}</b> × ${lvOnly[l]}</span>`).join('')}</div></div>` : ''}
           ${z.notes ? `<div class="tm-zc-s" style="color:#c3ccd4">${esc(String(z.notes).slice(0, inPanel ? 400 : 110))}</div>` : ''}
         </div>`;
     };
@@ -888,7 +896,9 @@ export function renderTacticalMap(host, session, ctx) {
         const all = allRows().filter((r) => r.vis), cnt = (t) => all.filter((r) => t === 'all' ? true : r.t === t).length;
         const tb = (v, l) => `<button class="tm-b${listFilter.type === v ? ' on' : ''}" data-act="listtype" data-v="${v}">${l} <small style="opacity:.7">${cnt(v)}</small></button>`;
         const sb = (v, l) => `<button class="tm-b${listFilter.sort === v ? ' on' : ''}" data-act="listsort" data-v="${v}">${l}</button>`;
-        return `<input class="tm-in" id="tm-q" placeholder="Buscar zona, animal, nota..." value="${esc(listQ)}" style="margin-bottom:8px">
+        const gp = getShowGreat();
+        return `<button class="tm-b${gp ? ' on' : ''}" data-act="greatpref" style="width:100%;margin-bottom:8px;justify-content:space-between" title="Ligado: Great One aparece como nível 10. Desligado: aparece como o nível máximo comum do animal."><span><i class="fas fa-${gp ? 'eye' : 'eye-slash'}"></i> Mostrar Great One (nível 10)</span><b>${gp ? 'LIGADO' : 'DESLIGADO'}</b></button>
+          <input class="tm-in" id="tm-q" placeholder="Buscar zona, animal, nota..." value="${esc(listQ)}" style="margin-bottom:8px">
           <div class="tm-fl">${tb('all', 'Todas')}${tb('drink', '<i class="fas fa-tint"></i>')}${tb('feed', '<i class="fas fa-leaf"></i>')}${tb('rest', '<i class="fas fa-bed"></i>')}${tb('pin', '<i class="fas fa-location-dot"></i>')}</div>
           <div class="tm-fl" style="align-items:center"><span class="tm-lbl" style="margin:0 4px 0 2px;flex:0 0 auto">Ordenar</span>${sb('type', 'Tipo')}${sb('animals', 'Mais animais')}${sb('name', 'Nome')}</div>
           <div id="tm-rows"></div>`;
