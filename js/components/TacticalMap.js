@@ -65,11 +65,12 @@ const groupsText = (z) => (Array.isArray(z.gameGroups) && z.gameGroups.length > 
 /* ---------- níveis dos animais (lidos do save pelo app) ---------- */
 const LV_NAMES = { 1: 'Trivial', 2: 'Insignificante', 3: 'Muito fácil', 4: 'Fácil', 5: 'Médio', 6: 'Difícil', 7: 'Muito difícil', 8: 'Mítico', 9: 'Lendário', 10: 'Great One' };
 const LV_COL = { 1: '#8aa0b4', 2: '#64b5f6', 3: '#4db6ac', 4: '#9ccc65', 5: '#ffd54a', 6: '#ffa726', 7: '#ff7043', 8: '#ef5350', 9: '#d32f2f', 10: '#ffd700' };
-const getShowGreat = () => !!lsGet('tmShowGreat', { on: false }).on;
+let ADV_ON = false;   // versão avançada (código liberado no app): só ela mostra Great One e zonas do jogo
+const getShowGreat = () => ADV_ON && !!lsGet('tmShowGreat', { on: false }).on;
 // Great One só aparece (nível 10) se o jogador escolheu ver. Senão é exibido como o nível máximo normal da espécie: indistinguível de um animal comum de nível máximo.
 const lvShown = (z, a, showGreat) => (a[2] && !showGreat) ? Math.max(1, +z.gameLmax || 5) : (a[2] ? 10 : a[1]);
 const zoneHasLv = (z) => Array.isArray(z.gameGroups) && z.gameGroups.some((g) => Array.isArray(g.a) && g.a.length);
-const zoneGreat = (z) => Array.isArray(z.gameGroups) && z.gameGroups.some((g) => (g.a || []).some((x) => x[2]));
+const zoneGreat = (z) => ADV_ON && Array.isArray(z.gameGroups) && z.gameGroups.some((g) => (g.a || []).some((x) => x[2]));
 function groupRows(z, showGreat) {
     const out = [];
     (Array.isArray(z.gameGroups) ? z.gameGroups : []).forEach((g) => {
@@ -342,7 +343,8 @@ export function renderTacticalMap(host, session, ctx) {
 
     const prefs = session.mapPrefs;
     // fundo do mapa: 'album' (imagem antiga) ou 'game' (mapa oficial do jogo). Mapas já marcados continuam no antigo para as marcações não saírem do lugar.
-    const hasGameMap = !!ctx.gameMapUrl;
+    ADV_ON = !!(ctx.advanced && ctx.advanced());
+    const hasGameMap = ADV_ON && !!ctx.gameMapUrl;
     const mapIsEmpty = !session.zones.length && !session.texts.length && !session.shapes.length;
     if (!prefs.mapSrc) prefs.mapSrc = (hasGameMap && mapIsEmpty) ? 'game' : 'album';
     if (prefs.mapSrc === 'game' && !hasGameMap) prefs.mapSrc = 'album';
@@ -538,7 +540,7 @@ export function renderTacticalMap(host, session, ctx) {
         return `<div class="tm-zc">
           <div class="tm-zc-h"><span class="tm-zc-ic" style="background:${COMP[k].color};color:${glyphColor(COMP[k].color)}"><i class="fas ${TYPES[t].icon}"></i></span>
             <div><div class="tm-zc-t">${esc(title)}</div><div class="tm-zc-s">${esc(nameOf(zSp(z)))} · ${(z.priority || 'main') === 'main' ? '★ Principal' : 'Secundária'}</div></div></div>
-          <div class="tm-chips"><span class="tm-chip" style="color:#3b9eff">♂ ${c.m}</span><span class="tm-chip" style="color:#ff5fa2">♀ ${c.f}</span>${c.u ? `<span class="tm-chip">? ${c.u}</span>` : ''}<span class="tm-chip">${tot} animais</span>${times ? `<span class="tm-chip"><i class="far fa-clock"></i> ${esc(times)}</span>` : ''}${z.greatMark ? '<span class="tm-chip gold">★ Great One (sua marcação)</span>' : ''}${greatNow ? '<span class="tm-chip gold">★ Great One no jogo</span>' : ''}</div>
+          <div class="tm-chips"><span class="tm-chip" style="color:#3b9eff">♂ ${c.m}</span><span class="tm-chip" style="color:#ff5fa2">♀ ${c.f}</span>${c.u ? `<span class="tm-chip">? ${c.u}</span>` : ''}<span class="tm-chip">${tot} animais</span>${times ? `<span class="tm-chip"><i class="far fa-clock"></i> ${esc(times)}</span>` : ''}${ADV_ON && z.greatMark ? '<span class="tm-chip gold">★ Great One (sua marcação)</span>' : ''}${greatNow ? '<span class="tm-chip gold">★ Great One no jogo</span>' : ''}</div>
           ${sum ? `<div><div class="tm-zsec">Composição · ${esc(groupSummary(z))}</div>${grHTML}</div>` : `<div class="tm-chips"><span class="tm-chip" style="color:${COMP[k].color}">${COMP[k].label}</span></div>`}
           ${hasLv && lvOnly && Object.keys(lvOnly).length > 0 && inPanel ? `<div><div class="tm-zsec">Resumo de níveis</div><div class="tm-chips">${Object.keys(lvOnly).map(Number).sort((a, b) => b - a).map((l) => `<span class="tm-lv${l === 10 ? ' g' : ''}" style="--c:${LV_COL[l]}"><b>${l === 10 ? '★ 10' : 'Nv ' + l}</b> × ${lvOnly[l]}</span>`).join('')}</div></div>` : ''}
           ${z.notes ? `<div class="tm-zc-s" style="color:#c3ccd4">${esc(String(z.notes).slice(0, inPanel ? 400 : 110))}</div>` : ''}
@@ -809,7 +811,7 @@ export function renderTacticalMap(host, session, ctx) {
         const k = compKey(z), t = z.type || 'drink', kills = +z.kills || 0;
         const times = schedOf(zSp(z)).filter((s) => TYPES[t].sched.includes(s.type)).map((s) => s.time);
         const gg = (Array.isArray(z.gameGroups) && z.gameGroups.length ? `<div class="tm-card"><h4>Do jogo</h4>${zoneCardHTML(z, true)}${z.goneFromGame ? '<div style="color:#ff9d6b;font-size:.76rem;margin-top:6px">Esta zona não está mais no save.</div>' : ''}</div>` : '')
-          + `<div class="tm-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:.84rem;font-weight:800;color:#ffe27a">◆ Great One</div><div style="font-size:.72rem;color:#8b94a0;margin-top:2px">Marque se você sabe que há um nesta zona.</div></div><button class="tm-b${z.greatMark ? ' on' : ''}" data-act="greatmark">${z.greatMark ? 'Tem Great' : 'Sem Great'}</button></div></div>`;
+          + (ADV_ON ? `<div class="tm-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:.84rem;font-weight:800;color:#ffe27a">◆ Great One</div><div style="font-size:.72rem;color:#8b94a0;margin-top:2px">Marque se você sabe que há um nesta zona.</div></div><button class="tm-b${z.greatMark ? ' on' : ''}" data-act="greatmark">${z.greatMark ? 'Tem Great' : 'Sem Great'}</button></div></div>` : '');
         return gg + `
         <div class="tm-sec"><span class="tm-lbl">Animal</span><select class="tm-in" data-f="species">${animals.map((a) => `<option value="${esc(a.slug)}"${cl(a.slug) === cl(zSp(z)) ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
         <div class="tm-sec"><span class="tm-lbl">Nome da zona</span><input class="tm-in" data-f="name" value="${esc(z.name)}" placeholder="Ex.: Lago do norte"></div>
@@ -879,7 +881,7 @@ export function renderTacticalMap(host, session, ctx) {
         let lvs = '';
         if (zoneHasLv(z)) { const tl = lvTally([z], sg); lvs = Object.keys(tl).map(Number).sort((a, b) => b - a).slice(0, 4).map((l) => `<span class="tm-lv${l === 10 ? ' g' : ''}" style="--c:${LV_COL[l]}"><b>${l === 10 ? '★10' : l}</b>×${tl[l]}</span>`).join(''); }
         const sum = groupSummary(z);
-        return { k: 'z', i, t, z, ic: TYPES[t].icon, col: COMP[key].color, name: z.name || `${TYPES[t].label} · ${COMP[key].short}`, sp: nameOf(zSp(z)), sum, c, lvs, gm: !!z.greatMark || (sg && zoneGreat(z)), time: z.time || '', kills: +z.kills || 0, tot: c.m + c.f + c.u, prio: (z.priority || 'main') === 'main' };
+        return { k: 'z', i, t, z, ic: TYPES[t].icon, col: COMP[key].color, name: z.name || `${TYPES[t].label} · ${COMP[key].short}`, sp: nameOf(zSp(z)), sum, c, lvs, gm: (ADV_ON && !!z.greatMark) || (sg && zoneGreat(z)), time: z.time || '', kills: +z.kills || 0, tot: c.m + c.f + c.u, prio: (z.priority || 'main') === 'main' };
     };
     const allRows = () => {
         const rows = [];
@@ -897,7 +899,7 @@ export function renderTacticalMap(host, session, ctx) {
         const tb = (v, l) => `<button class="tm-b${listFilter.type === v ? ' on' : ''}" data-act="listtype" data-v="${v}">${l} <small style="opacity:.7">${cnt(v)}</small></button>`;
         const sb = (v, l) => `<button class="tm-b${listFilter.sort === v ? ' on' : ''}" data-act="listsort" data-v="${v}">${l}</button>`;
         const gp = getShowGreat();
-        return `<button class="tm-b${gp ? ' on' : ''}" data-act="greatpref" style="width:100%;margin-bottom:8px;justify-content:space-between" title="Ligado: Great One aparece como nível 10. Desligado: aparece como o nível máximo comum do animal."><span><i class="fas fa-${gp ? 'eye' : 'eye-slash'}"></i> Mostrar Great One (nível 10)</span><b>${gp ? 'LIGADO' : 'DESLIGADO'}</b></button>
+        return `${ADV_ON ? `<button class="tm-b${gp ? ' on' : ''}" data-act="greatpref" style="width:100%;margin-bottom:8px;justify-content:space-between" title="Ligado: Great One aparece como nível 10. Desligado: aparece como o nível máximo comum do animal."><span><i class="fas fa-${gp ? 'eye' : 'eye-slash'}"></i> Mostrar Great One (nível 10)</span><b>${gp ? 'LIGADO' : 'DESLIGADO'}</b></button>` : ''}
           <input class="tm-in" id="tm-q" placeholder="Buscar zona, animal, nota..." value="${esc(listQ)}" style="margin-bottom:8px">
           <div class="tm-fl">${tb('all', 'Todas')}${tb('drink', '<i class="fas fa-tint"></i>')}${tb('feed', '<i class="fas fa-leaf"></i>')}${tb('rest', '<i class="fas fa-bed"></i>')}${tb('pin', '<i class="fas fa-location-dot"></i>')}</div>
           <div class="tm-fl" style="align-items:center"><span class="tm-lbl" style="margin:0 4px 0 2px;flex:0 0 auto">Ordenar</span>${sb('type', 'Tipo')}${sb('animals', 'Mais animais')}${sb('name', 'Nome')}</div>
@@ -942,7 +944,7 @@ export function renderTacticalMap(host, session, ctx) {
         const inside = (p, h) => (p.a <= p.b ? h >= p.a && h < p.b : h >= p.a || h < p.b);
         const KIND = { drink: ['Bebida', 'fa-tint', '#00bcd4'], eat: ['Comida', 'fa-leaf', '#4caf50'], feed: ['Comida', 'fa-leaf', '#4caf50'], rest: ['Descanso', 'fa-bed', '#ff9800'] };
         const sched = ((info && info.schedules) || []).map((s_) => ({ ...s_, p: parse(s_.time) }));
-        const n = zs.length, gm = zs.filter((z) => z.greatMark || (sg && zoneGreat(z))).length;
+        const n = zs.length, gm = zs.filter((z) => (ADV_ON && z.greatMark) || (sg && zoneGreat(z))).length;
         const withLv = zs.filter(zoneHasLv);
         const tl = lvTally(withLv, sg), tlKeys = Object.keys(tl).map(Number).sort((a, b) => a - b), tlTot = tlKeys.reduce((a, l) => a + tl[l], 0);
         const typeCards = Object.entries(TYPES).map(([k, v]) => {
@@ -971,9 +973,9 @@ export function renderTacticalMap(host, session, ctx) {
         ${sched.length ? `<div class="tm-card"><h4>Horários agora · ${esc(nameOf(prefs.active))}</h4>${sched.map((s_) => { const k = KIND[s_.type] || KIND.rest, on = s_.p && inside(s_.p, hh); return `<div class="tm-bar" style="${on ? 'background:rgba(255,255,255,.07);border-radius:8px;padding:3px 6px' : 'padding:3px 6px'}"><span class="nm" style="width:auto;flex:1;color:${k[2]}"><i class="fas ${k[1]}"></i> ${k[0]}</span><span>${esc(s_.time)}</span>${on ? '<span class="tm-chip" style="margin-left:6px;cursor:default;color:#7dffb0">agora</span>' : ''}</div>`; }).join('')}</div>` : ''}
         ${pop_ ? `<div class="tm-card"><h4>População no jogo · ${esc(nameOf(prefs.active))}</h4>
           <div class="tm-tilegrid" style="margin:0;grid-template-columns:repeat(4,1fr)"><div class="tm-tile"><b>${pop_.total ?? '-'}</b><span>Total</span></div><div class="tm-tile"><b>${pop_.zonasGrupo ?? '-'}</b><span>Grupos</span></div><div class="tm-tile"><b>${pop_.solos ?? '-'}</b><span>Solos</span></div><div class="tm-tile"><b style="font-size:.95rem;line-height:1.5">${pop_.machos ?? '-'}/${pop_.femeas ?? '-'}</b><span>♂ / ♀</span></div></div></div>` : ''}
-        <div class="tm-card"><h4>Great One</h4>
+        ${ADV_ON ? `<div class="tm-card"><h4>Great One</h4>
           <div style="font-size:.76rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Quem não quer saber se há um Great One nas zonas deixa desligado: ele aparece só como um animal do nível máximo comum, sem destaque. Ligado, o nível 10 e o selo ◆ aparecem.</div>
-          <div class="tm-actions"><button class="tm-b${sg ? ' on' : ''}" data-act="greatpref"><i class="fas fa-${sg ? 'eye' : 'eye-slash'}"></i> ${sg ? 'Mostrando Great One' : 'Great One oculto'}</button></div></div>
+          <div class="tm-actions"><button class="tm-b${sg ? ' on' : ''}" data-act="greatpref"><i class="fas fa-${sg ? 'eye' : 'eye-slash'}"></i> ${sg ? 'Mostrando Great One' : 'Great One oculto'}</button></div></div>` : ''}
         <div class="tm-card"><h4>Dicas de manejo</h4><ul class="tm-tips">
           <li>Evite passar de <b>3 abates por zona</b>: matar 4 ou mais pode apagar a zona e gerar pressão de caça.</li>
           <li>Se todos os animais de um grupo morrem, a zona some. Deixe sempre alguém lá.</li>

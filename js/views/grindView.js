@@ -1112,8 +1112,9 @@ export function renderTacticalMapDedicatedView(sessionId) {
         animals,
         getInfo,
         reserveIndex: GAME_RESERVE_INDEX[session.reserveKey],
-        onGameZonesChanged: (typeof window !== 'undefined' && window.hunterDesktop && window.hunterDesktop.onNeedZonesChanged) ? (cb) => window.hunterDesktop.onNeedZonesChanged(cb) : null,
-        gameZones: (typeof window !== 'undefined' && window.hunterDesktop && window.hunterDesktop.needZones) ? (i) => window.hunterDesktop.needZones(i) : null,
+        advanced: () => !!(typeof window !== 'undefined' && window.hcAdvanced),   // versão avançada liberada por código no app de PC
+        onGameZonesChanged: (typeof window !== 'undefined' && window.hcAdvanced && window.hunterDesktop && window.hunterDesktop.onNeedZonesChanged) ? (cb) => window.hunterDesktop.onNeedZonesChanged(cb) : null,
+        gameZones: (typeof window !== 'undefined' && window.hcAdvanced && window.hunterDesktop && window.hunterDesktop.needZones) ? (i) => window.hunterDesktop.needZones(i) : null,
         fileBase: `Grind_${slugify(animalName)}_${slugify(reserveName)}`
     });
 }
