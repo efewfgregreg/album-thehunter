@@ -63,7 +63,11 @@ const totalOf = (z) => { const c = zoneCounts(z); return c.m + c.f + c.u; };
 const groupsText = (z) => (Array.isArray(z.gameGroups) && z.gameGroups.length > 1) ? z.gameGroups.map((g) => g.n).join(' + ') : '';
 const PIN_DEF = 0.6;
 // Importação de zonas do jogo: pronta, mas desligada até a próxima atualização (mude para true para ativar)
-const GAME_IMPORT = false;
+const GAME_IMPORT = true;   // só aparece no app com leitura do save (ctx.gameZones)
+// Mapa oficial do jogo: cobre uma célula de 16384 m do mundo. [X, Z] do canto superior esquerdo de cada reserva (índice do save).
+// Posição na imagem (em %) = (X - Xo) / 16384 * 100 e (Z - Zo) / 16384 * 100. Valores validados com as zonas reais de cada reserva.
+const GAME_CELL = 16384;
+const GAME_ORIGIN = { 0: [-16384, 0], 1: [0, 0], 2: [-16384, -16384], 3: [0, -16384], 4: [-16384, 0], 6: [-16384, -16384], 8: [-16384, 0], 9: [-13002, -17170], 10: [0, 0], 11: [-16384, 0], 12: [0, 0], 13: [-16384, 0], 14: [0, 0], 16: [-16384, -16384], 17: [-16384, -4096], 18: [0, -16384], 19: [0, 0], 20: [0, -16384] };
 const isMarker = (z) => z.kind === 'marker';
 const glyphColor = (hex) => {
     const n = parseInt(String(hex).replace('#', ''), 16); if (isNaN(n)) return '#fff';
@@ -831,8 +835,8 @@ export function renderTacticalMap(host, session, ctx) {
 
     /* ---------- painel: dados ---------- */
     const alignHTML = () => {
-        if (!GAME_IMPORT || !session.zones.some((z) => z.gameId)) return '';
-        const a = session.mapPrefs.gameAlign || { dx: 0, dy: 0, sc: 1 };
+        if (!GAME_IMPORT || !ctx.gameZones || !session.zones.some((z) => z.gameId)) return '';
+        const a = session.mapPrefs[alKey()] || { dx: 0, dy: 0, sc: 1 };
         const bt = (d, ic, t) => `<button class="tm-b" data-act="al" data-d="${d}" title="${t}"><i class="fas ${ic}"></i></button>`;
         return `<div class="tm-card"><h4>Alinhamento das zonas do jogo</h4>
           <div style="font-size:.76rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Se as zonas importadas estiverem deslocadas, mova todas juntas. Arrastes manuais de zonas são mantidos.</div>
@@ -841,7 +845,7 @@ export function renderTacticalMap(host, session, ctx) {
           <div style="font-size:.72rem;color:#8b94a0;margin-top:6px">Desloc. ${a.dx.toFixed(1)}% / ${a.dy.toFixed(1)}% · escala ${(a.sc || 1).toFixed(3)}</div></div>`;
     };
     const syncHTML = () => {
-        if (!GAME_IMPORT || !ctx.onGameZonesChanged) return '';
+        if (!GAME_IMPORT || !ctx.gameZones || !ctx.onGameZonesChanged) return '';
         const on = !!prefs.autoSync, n = (prefs.gameSpecies || []).length;
         return `<div class="tm-card"><h4>Sincronização automática</h4>
           <div style="font-size:.76rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Quando o jogo gravar o save com zonas novas, elas aparecem aqui sozinhas.${n ? '' : ' Faça uma importação antes para escolher os animais.'}</div>
@@ -857,7 +861,7 @@ export function renderTacticalMap(host, session, ctx) {
         ${syncHTML()}
         ${alignHTML()}
         <div class="tm-card"><h4>Este mapa</h4><div style="font-size:.84rem;color:#cfd6dd;line-height:1.7">${session.zones.filter((z) => !isMarker(z)).length} zonas · ${session.zones.filter(isMarker).length} pinos livres · ${session.shapes.length} formas · ${session.texts.length} textos</div></div>
-        ${GAME_IMPORT ? `<div class="tm-card"><h4>Zonas do jogo</h4><div style="font-size:.78rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Traz para este mapa as zonas de comida, bebida e descanso que você já descobriu no jogo, com espécie, solo/casal/rebanho e sexo.</div><div class="tm-actions"><button class="tm-b on" data-act="gameimport"><i class="fas fa-gamepad"></i> Importar do jogo</button></div></div>` : ''}
+        ${GAME_IMPORT && ctx.gameZones ? `<div class="tm-card"><h4>Zonas do jogo</h4><div style="font-size:.78rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Traz para este mapa as zonas de comida, bebida e descanso que você já descobriu no jogo, com espécie, solo/casal/rebanho e sexo.</div><div class="tm-actions"><button class="tm-b on" data-act="gameimport"><i class="fas fa-gamepad"></i> Importar do jogo</button></div></div>` : ''}
         <div class="tm-actions"><button class="tm-b on" data-act="export"><i class="fas fa-download"></i> Exportar</button><button class="tm-b" data-act="import"><i class="fas fa-upload"></i> Importar</button></div>
         <div style="font-size:.74rem;color:#8b94a0;margin:10px 2px 18px;line-height:1.5">Exportar baixa o arquivo do mapa (.json) e uma imagem (.png) com tudo desenhado. Importar substitui os itens deste mapa.</div>
         <div class="tm-actions"><button class="tm-b tm-danger" data-act="clear"><i class="fas fa-trash"></i> Limpar o mapa</button></div>`;
@@ -919,7 +923,7 @@ export function renderTacticalMap(host, session, ctx) {
             prefs.mapSrc = v; img.src = curMapUrl(); renderPanel(); scheduleSave(); commitSoon(); return;
         }
         if (act === 'calib') { calib = { pairs: [], pending: null }; tool !== 'select' && setTool('select'); renderCalibBar(); hint('Clique numa zona importada'); return; }
-        if (act === 'al') { const d = chip.dataset.d, a = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs.gameAlign), n = Object.assign({}, a); const st = 0.2;
+        if (act === 'al') { const d = chip.dataset.d, a = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs[alKey()]), n = Object.assign({}, a); const st = 0.2;
             if (d === 'l') n.dx -= st; else if (d === 'r') n.dx += st; else if (d === 'u') n.dy -= st; else if (d === 'd') n.dy += st; else if (d === 's-') n.sc -= 0.005; else if (d === 's+') n.sc += 0.005; else { n.dx = 0; n.dy = 0; n.sc = 1; }
             applyAlign(a, n); return; }
         if (act === 'clear') { if (await ctx.confirm('Apagar TODOS os pinos, formas e textos deste mapa?', 'Apagar tudo')) { session.zones = []; session.texts = []; session.shapes = []; sel = null; commit(); renderAll(); scheduleSave(); hint('Mapa limpo (Ctrl+Z desfaz)'); } return; }
@@ -966,26 +970,29 @@ export function renderTacticalMap(host, session, ctx) {
         if (c.dataset.c === 'x') { calib = null; renderCalibBar(); return; }
         const [p, q] = calib.pairs, dg = Math.hypot(p.gx - q.gx, p.gy - q.gy), dm = Math.hypot(p.x - q.x, p.y - q.y);
         if (dg < 3) { ctx.toast('Escolha duas zonas mais afastadas entre si.'); return; }
-        const a = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs.gameAlign), sc = dm / dg;
+        const a = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs[alKey()]), sc = dm / dg;
         const dx = ((p.x - 50 - (p.gx - 50) * sc) + (q.x - 50 - (q.gx - 50) * sc)) / 2, dy = ((p.y - 50 - (p.gy - 50) * sc) + (q.y - 50 - (q.gy - 50) * sc)) / 2;
         calib = null; renderCalibBar(); applyAlign(a, { dx, dy, sc }); ctx.toast('Calibração aplicada a todas as zonas do jogo.');
     });
 
     /* ---------- alinhamento das zonas do jogo ---------- */
+    const alKey = () => (prefs.mapSrc === 'game' ? 'gameAlignG' : 'gameAlign');
     const alignPos = (gx, gy, a) => ({ x: Math.min(100, Math.max(0, 50 + (gx - 50) * (a.sc || 1) + a.dx)), y: Math.min(100, Math.max(0, 50 + (gy - 50) * (a.sc || 1) + a.dy)) });
     const applyAlign = (a, n) => {
         session.zones.forEach((z) => { if (z.gx == null) return; const o = alignPos(z.gx, z.gy, a), p = alignPos(z.gx, z.gy, n); z.x = Math.min(100, Math.max(0, z.x + p.x - o.x)); z.y = Math.min(100, Math.max(0, z.y + p.y - o.y)); });
-        session.mapPrefs.gameAlign = n; renderPins(); renderPanel(); scheduleSave(); commitSoon();
+        session.mapPrefs[alKey()] = n; renderPins(); renderPanel(); scheduleSave(); commitSoon();
     };
 
     /* aplica as zonas lidas do save: cria novas, atualiza as existentes (sem mexer em prioridade/abates/notas) */
     const applyGameData = (d, picked) => {
-        const al = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs.gameAlign);
+        const al = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs[alKey()]);
         let added = 0, updated = 0, gone = 0; const seen = new Set();
         d.zones.filter((z) => picked.some((p) => cl(p) === cl(z.species))).forEach((z) => {
             const slug = canon(z.species); seen.add(z.gameId);
-            const pos = alignPos(z.px, z.py, al);
-            const fields = { species: slug, type: z.type, herdType: z.herdType || 'rebanho', sex: z.herdType === 'solo' ? (z.sex || '') : '', males: z.males || 0, females: z.females || 0, gx: z.px, gy: z.py, gameGroups: z.groupList || [], gameId: z.gameId, goneFromGame: false };
+            const go = GAME_ORIGIN[ctx.reserveIndex], useW = prefs.mapSrc === 'game' && go && z.x != null && z.z != null;
+            const bx = useW ? (z.x - go[0]) / GAME_CELL * 100 : z.px, by = useW ? (z.z - go[1]) / GAME_CELL * 100 : z.py;
+            const pos = alignPos(bx, by, al);
+            const fields = { species: slug, type: z.type, herdType: z.herdType || 'rebanho', sex: z.herdType === 'solo' ? (z.sex || '') : '', males: z.males || 0, females: z.females || 0, gx: bx, gy: by, gameGroups: z.groupList || [], gameId: z.gameId, goneFromGame: false };
             if (z.start != null && z.end != null && z.start !== z.end) fields.time = `${String(z.start).padStart(2, '0')}h–${String(z.end).padStart(2, '0')}h`;
             const ex = session.zones.find((o) => o.gameId === z.gameId);
             if (ex) { Object.assign(ex, fields); if (!ex.gMoved) { ex.x = pos.x; ex.y = pos.y; } updated++; }
@@ -1018,6 +1025,9 @@ export function renderTacticalMap(host, session, ctx) {
     const doGameImport = async () => {
         if (!ctx.gameZones) { ctx.toast('A importação do jogo funciona no app Hunter Companion (Windows).'); return; }
         if (ctx.reserveIndex == null) { ctx.toast('Esta reserva ainda não é suportada pela importação.'); return; }
+        if (hasGameMap && prefs.mapSrc !== 'game' && GAME_ORIGIN[ctx.reserveIndex]) {
+            if (await ctx.confirm('Para as zonas do jogo ficarem na posição exata, este mapa precisa usar o mapa oficial do jogo como fundo. Trocar o fundo agora? (marcações já feitas podem ficar deslocadas)', 'Trocar fundo')) { prefs.mapSrc = 'game'; img.src = curMapUrl(); renderPanel(); scheduleSave(); }
+        }
         hint('Lendo o save do jogo…');
         let r; try { r = await ctx.gameZones(ctx.reserveIndex); } catch (e) { r = { ok: false, error: String(e) }; }
         if (!r || !r.ok) { ctx.toast(r && r.error === 'no-folder' ? 'Vincule a pasta do save no app primeiro.' : 'Não consegui ler o save: ' + ((r && r.error) || 'erro')); return; }
