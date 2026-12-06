@@ -1,5 +1,6 @@
 /* ==========================================================================
    MAPA TÁTICO v4 — tela completa reorganizada (estilo planejador de pinos)
+   - v5: registro de respawn (app v1.0.7+): abates e reposições por área, retorno, fujões, tempo
    - v4: camada "Áreas de spawn" (versão avançada, app v1.0.6+): contorno real das áreas de cada espécie,
          animais/grupos ao vivo do save, mínimo e máximo por área, pontos de comida/bebida/descanso do jogo
    - Barra de ferramentas à esquerda (selecionar, zona, pino livre, forma, texto)
@@ -1369,7 +1370,31 @@ export function renderTacticalMap(host, session, ctx) {
     const spOn = () => ADV_ON && prefs.spawnOn !== false;
     const spPts = () => Object.assign({ f: true, d: true, r: true }, prefs.spawnPts || {});
     const spAlpha = () => (prefs.spawnAlpha != null ? +prefs.spawnAlpha : 0.3);
-    const SPW = { st: null, live: null, err: null, loading: false, at: null, sel: null };
+    const SPW = { st: null, live: null, err: null, loading: false, at: null, sel: null, log: null };
+    const spLogOk = () => !!(spDesk() && typeof spDesk().spawnLog === 'function');
+    const spLogLoad = async (op) => {
+        if (!spLogOk() || ctx.reserveIndex == null) return;
+        try { const r = await spDesk().spawnLog(ctx.reserveIndex, op || 'get'); if (r && r.ok) SPW.log = r; } catch (e) { }
+    };
+    // resumo do registro de respawn de uma espécie desde o início do teste
+    const spLogStats = (s) => {
+        const L = SPW.log; if (!L || !s) return null;
+        const num = {}; s.areas.forEach((a) => { num[a.k | 0] = a.n; });
+        const ev = L.events.filter((e) => e.sp === s.key);
+        const ok = ev.filter((e) => !e.sus), sus = ev.filter((e) => e.sus && e.ev !== 'd').length;
+        const by = {}; const A = (k) => (by[k] = by[k] || { k: 0, km: 0, kf: 0, n: 0, nm: 0, nf: 0, ng: 0 });
+        const kills = [], news = [];
+        ok.forEach((e) => {
+            if (e.ev === 'k') { const a = A(e.a | 0); a.k++; e.s === 1 ? a.km++ : a.kf++; kills.push(e); }
+            else if (e.ev === 'n') { const a = A(e.a | 0); a.n++; e.s === 1 ? a.nm++ : a.nf++; if (!e.ge) a.ng++; news.push(e); }
+        });
+        const q = ok.filter((e) => e.ev === 'd').reduce((t, e) => t + Math.max(0, e.q1 - e.q0), 0);
+        // tempo aproximado: cada reposição pareada com o abate mais antigo ainda sem par
+        const fifo = kills.map((e) => e.t).sort((a, b) => a - b), delays = [];
+        news.slice().sort((a, b) => a.t - b.t).forEach((e) => { if (fifo.length && fifo[0] <= e.t) delays.push(e.t - fifo.shift()); });
+        return { by, num, kills: kills.length, news: news.length, q, sus, delays, last: ev.filter((e) => e.ev !== 'd').slice(-14).reverse() };
+    };
+    const fmtDur = (ms) => { const m = Math.round(ms / 60000); return m < 1 ? 'na mesma gravação' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
     const spColor = (n) => `hsl(${(n * 47) % 360},85%,58%)`;
     // posição no mapa (%) de um ponto do mundo (X, Z em metros), igual às zonas importadas (inclui o alinhamento feito na aba Dados)
     const spXform = () => {
@@ -1406,7 +1431,7 @@ export function renderTacticalMap(host, session, ctx) {
         try {
             const r = await d.spawnAreas(ctx.reserveIndex, { static: withStatic || !SPW.st });
             if (!r || !r.ok) { SPW.err = (r && r.error) || 'erro'; }
-            else { if (r.static) SPW.st = r.static; SPW.live = r.live; SPW.err = r.liveError || null; SPW.at = new Date().toLocaleTimeString('pt-BR'); }
+            else { if (r.static) SPW.st = r.static; SPW.live = r.live; SPW.err = r.liveError || null; SPW.at = new Date().toLocaleTimeString('pt-BR'); await spLogLoad(); }
         } catch (e) { SPW.err = String(e); }
         SPW.loading = false;
         renderSpawn(); if (tab === 'spawn') renderPanel();
@@ -1445,14 +1470,16 @@ export function renderTacticalMap(host, session, ctx) {
         });
         // número de cada área: agora · mín–máx
         if (prefs.spawnLabels === false) return;
-        const live = spLive(s);
+        const live = spLive(s), lgs = spLogStats(s);
         s.areas.forEach((ar) => {
             const p = xf(ar.c[0], ar.c[1]), now = spAreaNow(s, ar), rg = spRange(s, ar);
             const d = document.createElement('div');
             d.className = 'tm-sa' + (SPW.sel === ar.k ? ' on' : '') + (now && !now.a ? ' empty' : '');
             d.style.left = p.x + '%'; d.style.top = p.y + '%'; d.style.setProperty('--c', spColor(ar.n));
             const avg = s.def ? Math.round(s.def.total / s.areas.length) : null;
-            d.innerHTML = live ? `<b>${ar.n}</b> · ${now.a} 🐾<small>mín ${rg.min} · máx ${rg.max}</small>` : `<b>${ar.n}</b><small>~${avg} 🐾 (média)</small>`;
+            const ls = lgs && lgs.by[ar.k | 0];
+            const tl = ls ? `<small style="color:#ffd27a">teste: −${ls.k} / +${ls.n}</small>` : '';
+            d.innerHTML = (live ? `<b>${ar.n}</b> · ${now.a} 🐾<small>mín ${rg.min} · máx ${rg.max}</small>` : `<b>${ar.n}</b><small>~${avg} 🐾 (média)</small>`) + tl;
             d.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
             d.addEventListener('click', (e) => { e.stopPropagation(); openSCard(s, ar, d); });
             spawnLb.appendChild(d);
@@ -1491,6 +1518,7 @@ export function renderTacticalMap(host, session, ctx) {
           ${rg ? kv(rg.src === 'area' ? 'Mín / máx registrados nesta área' : 'Mín / máx por área (espécie agora)', `${rg.min} / ${rg.max} animais`) : ''}
           ${kv('Média do jogo por área', `${avg} animais`)}
           ${now ? kv('Suas zonas achadas aqui', now.z) : ''}
+          ${(() => { const g = spLogStats(s), b = g && g.by[ar.k | 0]; return b ? kv('Teste: abatidos aqui', `${b.k} (<span style="color:#3b9eff">♂${b.km}</span> <span style="color:#ff5fa2">♀${b.kf}</span>)`) + kv('Teste: apareceram aqui', `${b.n} (<span style="color:#3b9eff">♂${b.nm}</span> <span style="color:#ff5fa2">♀${b.nf}</span>)${b.ng ? ` · ${b.ng} em grupo novo` : ''}`) : ''; })()}
           ${kv('Pontos do jogo', `<span style="color:${SP_PTS.f.col}">${(ar.pf || []).length} comida</span> · <span style="color:${SP_PTS.d.col}">${(ar.pd || []).length} bebida</span> · <span style="color:${SP_PTS.r.col}">${(ar.pr || []).length} descanso</span>`)}
           <div class="tm-sp-note">${rg && rg.src === 'area' ? `Mín/máx = menor e maior número visto nesta área em ${rg.n} leituras do save.` : 'O app registra o menor e o maior número de cada área a cada vez que o jogo grava. Até mudar, mostra a faixa entre as áreas da espécie.'}${lv ? ` Fila de abatidos da espécie: ${lv.queue}.` : ''}</div>
           <div class="tm-actions" style="margin-top:8px"><button class="tm-b on" data-zoom="1"><i class="fas fa-magnifying-glass-plus"></i> Aproximar</button></div>`;
@@ -1547,6 +1575,7 @@ export function renderTacticalMap(host, session, ctx) {
           ${df.great_ones_limit ? `<div class="tm-sp-kv"><span>Limite de Great One</span><b>${df.great_ones_limit}</b></div>` : ''}
           <div class="tm-zsec" style="margin-top:8px">Composição definida</div>${grp}
           ${hrs ? `<div class="tm-zsec" style="margin-top:8px">Início de cada necessidade (hora do jogo)</div><div class="tm-chips">${hrs}</div>` : ''}</div>`;
+        h += spLogCardHTML(s);
         const rows = s.areas.map((ar) => {
             const now = spAreaNow(s, ar), rg = spRange(s, ar);
             return `<div class="tm-sp-row" data-sparea="${ar.k}"><i class="sw" style="background:${spColor(ar.n)}"></i><b>Área ${ar.n}</b><em>${now ? `${now.a} 🐾 · ${now.g} gr · mín ${rg.min} / máx ${rg.max}${now.z ? ` · ${now.z} zonas` : ''}` : `${String(ar.km2).replace('.', ',')} km²`}</em></div>`;
@@ -1554,11 +1583,41 @@ export function renderTacticalMap(host, session, ctx) {
         h += `<div class="tm-card"><h4>Áreas</h4>${rows}<div class="tm-sp-note">Clique numa área para ver os detalhes. Mín/máx: menor e maior número visto na área desde que o app começou a registrar; até a área mudar, mostra a faixa entre as áreas da espécie.</div></div>`;
         return h;
     };
+    const spLogCardHTML = (s) => {
+        if (!spLogOk()) return '<div class="tm-card"><h4>Registro de respawn</h4><div class="tm-sp-note">Atualize o app para a versão 1.0.7 para registrar abates e reposições.</div></div>';
+        const L = SPW.log, g = spLogStats(s);
+        const hasSince = !!(L && L.since > 1e12), since = hasSince ? new Date(L.since).toLocaleString('pt-BR') : 'desde que o app começou a registrar';
+        let h = `<div class="tm-card"><h4>Registro de respawn</h4>
+          <div class="tm-sp-note" style="margin:0 0 6px">O app compara cada gravação do save com a anterior e anota cada animal que sumiu (abatido) e cada um que apareceu (reposição), com a área. Contando ${hasSince ? 'desde ' + since : since}.</div>
+          <div class="tm-actions"><button class="tm-b on" data-act="sp-logmark"><i class="fas fa-flag-checkered"></i> Iniciar novo teste</button><button class="tm-b" data-act="sp-logopen"><i class="fas fa-folder-open"></i> Pasta</button></div>`;
+        if (!g || (!g.kills && !g.news)) return h + `<div class="tm-sp-note">Nenhum abate ou reposição de ${esc(spName(s))} registrado ainda. Faça os abates, volte ao menu principal do jogo para ele gravar e espere alguns segundos.</div></div>`;
+        const areas = Object.keys(g.by).map(Number).sort((a, b) => (g.by[b].k - g.by[a].k) || (g.by[b].n - g.by[a].n));
+        const killedAreas = areas.filter((k) => g.by[k].k);
+        const kSum = killedAreas.reduce((t, k) => t + g.by[k].k, 0), back = killedAreas.reduce((t, k) => t + Math.min(g.by[k].n, g.by[k].k), 0);
+        const outside = areas.filter((k) => !g.by[k].k && g.by[k].n);
+        const avgD = g.delays.length ? fmtDur(g.delays.reduce((a, b) => a + b, 0) / g.delays.length) : null;
+        h += `<div class="tm-sp-kv"><span>Abatidos (sumiram)</span><b>${g.kills}</b></div>
+          <div class="tm-sp-kv"><span>Reposições (apareceram)</span><b>${g.news}</b></div>
+          <div class="tm-sp-kv"><span>Fila de abatidos cresceu</span><b>${g.q}</b></div>
+          ${kSum ? `<div class="tm-sp-kv"><span>Voltaram para as áreas onde você abateu</span><b>${back} de ${kSum} (${Math.round(back / kSum * 100)}%)</b></div>` : ''}
+          ${outside.length ? `<div class="tm-sp-kv"><span>Fujões (apareceram em outras áreas)</span><b>${outside.map((k) => `área ${g.num[k] || '?'}: ${g.by[k].n}`).join(' · ')}</b></div>` : ''}
+          ${avgD ? `<div class="tm-sp-kv"><span>Tempo médio até reaparecer (aprox.)</span><b>${avgD}</b></div>` : ''}
+          ${g.kills && g.q < g.kills ? `<div class="tm-gi-warn" style="margin-top:6px">A fila de abatidos cresceu ${g.q}, mas ${g.kills} animais sumiram: ${g.kills - g.q} sumiço(s) não parecem abates seus (o jogo pode trocar animais sozinho, ou foi o APC). Conte como abate só o que você abateu.</div>` : ''}
+          ${g.sus ? `<div class="tm-gi-warn" style="margin-top:6px">${g.sus} mudanças ignoradas: o save mudou muitos animais de uma vez sem abates (APC ou reserva regenerada).</div>` : ''}
+          <div class="tm-zsec" style="margin-top:8px">Por área</div>
+          ${areas.map((k) => { const b = g.by[k]; return `<div class="tm-sp-row" data-sparea="${k}"><i class="sw" style="background:${spColor(g.num[k] || 0)}"></i><b>Área ${g.num[k] || '?'}</b><em>−${b.k} (♂${b.km} ♀${b.kf}) · +${b.n} (♂${b.nm} ♀${b.nf})${b.k ? ` · retorno ${Math.round(Math.min(b.n, b.k) / b.k * 100)}%` : ''}</em></div>`; }).join('')}
+          <div class="tm-zsec" style="margin-top:8px">Últimos eventos</div>
+          ${g.last.map((e) => `<div class="tm-sp-kv"><span>${new Date(e.t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${e.ev === 'k' ? '<span style="color:#ff8a8a">abatido</span>' : '<span style="color:#7dffb0">apareceu</span>'} ${e.s === 1 ? '♂' : '♀'} ${String(e.w).replace('.', ',')} kg</span><b>área ${g.num[e.a | 0] || '?'}${e.ev === 'n' ? (e.ge ? ' · grupo existente' : ' · grupo novo') : ''}</b></div>`).join('')}
+          <div class="tm-sp-note">"Retorno" = reposições que apareceram na mesma área ÷ abates nela. A reposição pode vir numa gravação seguinte: jogue algumas sessões antes de concluir.</div></div>`;
+        return h;
+    };
     const spawnAct = (act, chip) => {
         if (act === 'sp-on') { prefs.spawnOn = !spOn(); if (!prefs.spawnOn) closeSCard(); }
         else if (act === 'sp-lbl') prefs.spawnLabels = prefs.spawnLabels === false;
         else if (act === 'sp-pt') { const p = spPts(); p[chip.dataset.v] = !p[chip.dataset.v]; prefs.spawnPts = p; }
         else if (act === 'sp-reload') { hint('Lendo o save do jogo…'); spLoad(false); return; }
+        else if (act === 'sp-logopen') { if (spDesk() && spDesk().spawnLogOpen) spDesk().spawnLogOpen(); return; }
+        else if (act === 'sp-logmark') { (async () => { if (!(await ctx.confirm('Começar um teste novo? A contagem do registro volta a zero (o histórico antigo continua salvo na pasta).', 'Iniciar teste'))) return; await spLogLoad('mark'); renderSpawn(); renderPanel(); ctx.toast('Teste iniciado. Faça os abates e volte ao menu do jogo para gravar.'); })(); return; }
         scheduleSave(); renderSpawn(); renderPanel();
     };
     body.addEventListener('change', (e) => {
