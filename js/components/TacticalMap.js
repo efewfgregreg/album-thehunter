@@ -1155,7 +1155,8 @@ export function renderTacticalMap(host, session, ctx) {
     };
 
     /* aplica as zonas lidas do save: cria novas, atualiza as existentes (sem mexer em prioridade/abates/notas) */
-    const applyGameData = (d, picked) => {
+    const applyGameData = (d, picked, opts) => {
+        const showNew = !!(opts && opts.manual);          // só a importação manual liga o olho; sincronizar nunca reabre um animal que você escondeu
         const al = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs[alKey()]);
         let added = 0, updated = 0, gone = 0; const seen = new Set();
         d.zones.filter((z) => picked.some((p) => cl(p) === cl(z.species))).forEach((z) => {
@@ -1170,7 +1171,7 @@ export function renderTacticalMap(host, session, ctx) {
             const ex = session.zones.find((o) => o.gameId === z.gameId);
             if (ex) { Object.assign(ex, fields); if (!ex.gMoved) { ex.x = pos.x; ex.y = pos.y; } updated++; }
             else { session.zones.push(Object.assign({ id: Date.now() + Math.random(), kind: 'zone', priority: 'main', scale: 1, kills: 0, name: '', notes: '', time: '', x: pos.x, y: pos.y }, fields)); added++; }
-            if (!prefs.visible.some((v) => cl(v) === cl(slug))) prefs.visible.push(slug);
+            if (showNew && !(prefs.gameSpecies || []).some((g) => cl(g) === cl(slug)) && !prefs.visible.some((v) => cl(v) === cl(slug))) prefs.visible.push(slug);
         });
         // zonas que existiam e não estão mais no save (excluídas no jogo). Se a leitura veio sem NENHUMA zona das espécies, não apaga nada (evita perder tudo por uma leitura ruim)
         const anySeen = seen.size > 0;
@@ -1247,7 +1248,7 @@ export function renderTacticalMap(host, session, ctx) {
         ov.querySelector('#tm-gi-ok').onclick = () => {
             const picked = [...ov.querySelectorAll('[data-sp]:checked')].map((c) => c.dataset.sp);
             if (!picked.length) { ctx.toast('Escolha ao menos um animal.'); return; }
-            const r2 = applyGameData(d, picked); prefs.gameSpecies = picked; ov.remove();
+            const r2 = applyGameData(d, picked, { manual: true }); prefs.gameSpecies = picked; ov.remove();
             ctx.toast(`Importado: ${r2.added} novas, ${r2.updated} atualizadas${r2.removed ? `, ${r2.removed} excluídas removidas` : r2.gone ? `, ${r2.gone} sumiram do jogo` : ''}.`); return;
         };
     };
