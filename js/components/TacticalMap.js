@@ -149,6 +149,9 @@ function injectStyle() {
     .tm-pin-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
     .tm-pin.sel .tm-pin-svg{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px var(--c,#fff))}
     .tm-pin.sel{z-index:20}
+    .tm-pin.gone{opacity:.5}
+    .tm-pin.gone .tm-pin-svg{filter:grayscale(1) drop-shadow(0 2px 3px rgba(0,0,0,.65))}
+    .tm-pin.gone::after{content:'excluída';position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:9px;font-weight:700;color:#ffb199;background:#000a;padding:1px 4px;border-radius:4px;white-space:nowrap}
     .tm-g{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px;pointer-events:none;line-height:1}
     .tm-bdg{position:absolute;min-width:15px;height:15px;padding:0 3px;border-radius:99px;background:#fff;color:#0b0d10;font:800 9.5px/15px var(--tm-f);text-align:center;border:1.5px solid #0b0d10;pointer-events:none;box-sizing:border-box}
     .tm-calib{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:1100;display:none;align-items:center;gap:10px;background:rgba(10,12,16,.96);border:1px solid #00bcd4;border-radius:12px;padding:8px 12px;font:600 .8rem var(--tm-f);color:#e6ebf0;max-width:92%}
@@ -512,7 +515,7 @@ export function renderTacticalMap(host, session, ctx) {
         session.zones.forEach((z, i) => {
             if (!zoneVisible(z)) return;
             const d = document.createElement('div');
-            d.className = 'tm-pin' + (sel && sel.k === 'z' && sel.i === i ? ' sel' : '');
+            d.className = 'tm-pin' + (sel && sel.k === 'z' && sel.i === i ? ' sel' : '') + (z.goneFromGame ? ' gone' : '');
             d.style.left = z.x + '%'; d.style.top = z.y + '%'; d.style.setProperty('--ps', (parseFloat(z.scale) || 1) * (prefs.pinScale || PIN_DEF));
             d.style.setProperty('--c', isMarker(z) ? (z.color || '#f5a020') : COMP[compKey(z)].color);
             d.innerHTML = pinHTML(z) + (labelOf(z) ? `<div class="tm-pl">${esc(labelOf(z))}</div>` : '');
@@ -994,12 +997,16 @@ export function renderTacticalMap(host, session, ctx) {
           <div class="tm-actions" style="margin-top:8px"><button class="tm-b on" data-act="calib"><i class="fas fa-crosshairs"></i> Calibrar com 2 zonas</button></div>
           <div style="font-size:.72rem;color:#8b94a0;margin-top:6px">Desloc. ${a.dx.toFixed(1)}% / ${a.dy.toFixed(1)}% · escala ${(a.sc || 1).toFixed(3)}</div></div>`;
     };
+    const syncOn = () => prefs.autoSync !== false;          // ligada por padrão
+    const rmOn = () => prefs.autoRemove !== false;          // remover zonas excluídas do jogo: ligado por padrão
+    const goneCount = () => session.zones.filter((o) => o.gameId && o.goneFromGame).length;
     const syncHTML = () => {
         if (!GAME_IMPORT || !ctx.gameZones || !ctx.onGameZonesChanged) return '';
-        const on = !!prefs.autoSync, n = (prefs.gameSpecies || []).length;
+        const on = syncOn(), n = (prefs.gameSpecies || []).length, gc = goneCount();
         return `<div class="tm-card"><h4>Sincronização automática</h4>
-          <div style="font-size:.76rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Quando o jogo gravar o save com zonas novas, elas aparecem aqui sozinhas.${n ? '' : ' Faça uma importação antes para escolher os animais.'}</div>
-          <div class="tm-actions"><button class="tm-b${on ? ' on' : ''}" data-act="autosync"><i class="fas fa-${on ? 'toggle-on' : 'toggle-off'}"></i> ${on ? 'Ligada' : 'Desligada'}</button></div>
+          <div style="font-size:.76rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Quando o jogo gravar o save, as zonas novas aparecem e as excluídas somem daqui sozinhas. O jogo só grava o save de tempos em tempos (ao salvar/sair): se a zona acabou de ser excluída, use <b>Atualizar agora</b> depois que o jogo salvar.${n ? '' : ' Faça uma importação antes para escolher os animais.'}</div>
+          <div class="tm-actions"><button class="tm-b on" data-act="syncnow"><i class="fas fa-rotate"></i> Atualizar agora</button><button class="tm-b${on ? ' on' : ''}" data-act="autosync"><i class="fas fa-${on ? 'toggle-on' : 'toggle-off'}"></i> Automática ${on ? 'ligada' : 'desligada'}</button></div>
+          <div class="tm-actions" style="margin-top:6px"><button class="tm-b${rmOn() ? ' on' : ''}" data-act="autormv"><i class="fas fa-${rmOn() ? 'toggle-on' : 'toggle-off'}"></i> Remover zonas excluídas do jogo ${rmOn() ? '(sim)' : '(não, só marcar)'}</button>${gc ? `<button class="tm-b" data-act="rmgone"><i class="fas fa-trash"></i> Remover ${gc} excluída(s) agora</button>` : ''}</div>
           ${prefs.lastSync ? `<div style="font-size:.72rem;color:#8b94a0;margin-top:6px">Última sincronização: ${esc(prefs.lastSync)}</div>` : ''}</div>`;
     };
     const mapSrcHTML = () => !hasGameMap ? '' : `<div class="tm-card"><h4>Fundo do mapa</h4>
@@ -1062,9 +1069,17 @@ export function renderTacticalMap(host, session, ctx) {
         if (act === 'export') return doExport();
         if (act === 'import') return doImport();
         if (act === 'gameimport') return doGameImport();
+        if (act === 'syncnow') return syncNow();
+        if (act === 'autormv') { prefs.autoRemove = !rmOn(); scheduleSave(); renderPanel(); ctx.toast(rmOn() ? 'Zonas excluídas no jogo serão removidas do mapa.' : 'Zonas excluídas no jogo só serão marcadas.'); return; }
+        if (act === 'rmgone') {
+            const n = goneCount(); if (!n) return;
+            if (!(await ctx.confirm(`Remover ${n} zona(s) que não existem mais no jogo? Abates e anotações delas serão perdidos.`, 'Remover'))) return;
+            for (let i = session.zones.length - 1; i >= 0; i--) if (session.zones[i].gameId && session.zones[i].goneFromGame) session.zones.splice(i, 1);
+            sel = null; commit(); renderAll(); scheduleSave(); ctx.toast(`${n} zona(s) removida(s).`); return;
+        }
         if (act === 'autosync') {
-            if (!prefs.autoSync && !(prefs.gameSpecies || []).length) { ctx.toast('Faça uma importação primeiro para escolher os animais.'); return; }
-            prefs.autoSync = !prefs.autoSync; scheduleSave(); renderPanel(); ctx.toast(prefs.autoSync ? 'Sincronização automática ligada.' : 'Sincronização automática desligada.'); return;
+            if (!syncOn() && !(prefs.gameSpecies || []).length) { ctx.toast('Faça uma importação primeiro para escolher os animais.'); return; }
+            prefs.autoSync = !syncOn(); scheduleSave(); renderPanel(); ctx.toast(syncOn() ? 'Sincronização automática ligada.' : 'Sincronização automática desligada.'); return;
         }
         if (act === 'greatpref') { lsSet('tmShowGreat', { on: !getShowGreat() }); renderItems(); renderPanel(); ctx.toast(getShowGreat() ? 'Great One visível nos cards.' : 'Great One oculto.'); return; }
         if (act === 'lvfilter') { listFilter.lv = chip.dataset.v; renderPanel(); return; }
@@ -1157,26 +1172,45 @@ export function renderTacticalMap(host, session, ctx) {
             else { session.zones.push(Object.assign({ id: Date.now() + Math.random(), kind: 'zone', priority: 'main', scale: 1, kills: 0, name: '', notes: '', time: '', x: pos.x, y: pos.y }, fields)); added++; }
             if (!prefs.visible.some((v) => cl(v) === cl(slug))) prefs.visible.push(slug);
         });
-        session.zones.forEach((o) => { if (o.gameId && !seen.has(o.gameId) && picked.some((p) => cl(p) === cl(o.species)) && !o.goneFromGame) { o.goneFromGame = true; gone++; } });
+        // zonas que existiam e não estão mais no save (excluídas no jogo). Se a leitura veio sem NENHUMA zona das espécies, não apaga nada (evita perder tudo por uma leitura ruim)
+        const anySeen = seen.size > 0;
+        session.zones.forEach((o) => { if (o.gameId && !seen.has(o.gameId) && picked.some((p) => cl(p) === cl(o.species))) { if (!o.goneFromGame) gone++; o.goneFromGame = true; } });
+        let removed = 0;
+        if (rmOn() && anySeen) {
+            for (let i = session.zones.length - 1; i >= 0; i--) if (session.zones[i].gameId && session.zones[i].goneFromGame) { session.zones.splice(i, 1); removed++; }
+            if (removed) sel = null;
+        }
         commit(); renderAll(); scheduleSave();
-        return { added, updated, gone };
+        return { added, updated, gone, removed };
     };
 
     /* sincronização automática: o app avisa quando o save mudou */
     let syncT = null;
     const autoSyncRun = async () => {
-        if (!prefs.autoSync || !(prefs.gameSpecies || []).length || !ctx.gameZones || ctx.reserveIndex == null) return;
+        if (!syncOn() || !(prefs.gameSpecies || []).length || !ctx.gameZones || ctx.reserveIndex == null) return;
         let r; try { r = await ctx.gameZones(ctx.reserveIndex); } catch (e) { return; }
         if (!r || !r.ok || !r.data) return;
         const res = applyGameData(r.data, prefs.gameSpecies);
         prefs.lastSync = new Date().toLocaleTimeString('pt-BR'); scheduleSave();
-        if (res.added || res.gone) ctx.toast(`Jogo: ${res.added} zona(s) nova(s) no mapa${res.gone ? `, ${res.gone} removida(s)` : ''}.`);
+        if (res.added || res.gone || res.removed) ctx.toast(`Jogo: ${res.added} zona(s) nova(s)${res.removed ? `, ${res.removed} excluída(s) removida(s)` : res.gone ? `, ${res.gone} excluída(s) marcada(s)` : ''}.`);
+        if (tab === 'data') renderPanel();
+    };
+    /* botão "Atualizar agora": lê o save na hora, mesmo com a automática desligada */
+    const syncNow = async () => {
+        if (!ctx.gameZones || ctx.reserveIndex == null) { ctx.toast('Isso funciona no app Hunter Companion (Windows).'); return; }
+        if (!(prefs.gameSpecies || []).length) return doGameImport();
+        hint('Lendo o save do jogo…');
+        let r; try { r = await ctx.gameZones(ctx.reserveIndex); } catch (e) { r = { ok: false, error: String(e) }; }
+        if (!r || !r.ok || !r.data) { ctx.toast(r && r.error === 'no-folder' ? 'Vincule a pasta do save no app primeiro.' : 'Não consegui ler o save: ' + ((r && r.error) || 'erro')); return; }
+        const res = applyGameData(r.data, prefs.gameSpecies);
+        prefs.lastSync = new Date().toLocaleTimeString('pt-BR'); scheduleSave();
+        ctx.toast(`Atualizado: ${res.added} nova(s), ${res.updated} atualizada(s)${res.removed ? `, ${res.removed} excluída(s) removida(s)` : res.gone ? `, ${res.gone} excluída(s) marcada(s)` : ''}.${res.removed || res.gone ? '' : ' Se uma zona excluída no jogo ainda aparece, o jogo ainda não gravou o save: salve no jogo e atualize de novo.'}`);
         if (tab === 'data') renderPanel();
     };
     if (GAME_IMPORT && ctx.onGameZonesChanged) {
         const un = ctx.onGameZonesChanged(() => { clearTimeout(syncT); syncT = setTimeout(autoSyncRun, 1500); });
         signal.addEventListener('abort', () => { clearTimeout(syncT); if (typeof un === 'function') un(); });
-        if (prefs.autoSync) setTimeout(autoSyncRun, 800);
+        if (syncOn()) setTimeout(autoSyncRun, 800);
     }
 
     /* ---------- importar zonas descobertas no jogo (app Windows) ---------- */
@@ -1214,7 +1248,7 @@ export function renderTacticalMap(host, session, ctx) {
             const picked = [...ov.querySelectorAll('[data-sp]:checked')].map((c) => c.dataset.sp);
             if (!picked.length) { ctx.toast('Escolha ao menos um animal.'); return; }
             const r2 = applyGameData(d, picked); prefs.gameSpecies = picked; ov.remove();
-            ctx.toast(`Importado: ${r2.added} novas, ${r2.updated} atualizadas${r2.gone ? `, ${r2.gone} sumiram do jogo` : ''}.`); return;
+            ctx.toast(`Importado: ${r2.added} novas, ${r2.updated} atualizadas${r2.removed ? `, ${r2.removed} excluídas removidas` : r2.gone ? `, ${r2.gone} sumiram do jogo` : ''}.`); return;
         };
     };
 
