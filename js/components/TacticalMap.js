@@ -1,5 +1,11 @@
 /* ==========================================================================
    MAPA TÁTICO v4 — tela completa reorganizada (estilo planejador de pinos)
+   - v7 (só versão avançada, como toda a aba Spawn): aba Spawn: card "Vagas de fujão" (bandos de fora que ainda aceitam macho, fêmeas para fechar, chance
+     do fujão cair fora da trap), trap detectada pelo save (áreas só com machos) e aviso dos Great Ones de
+     fevereiro (alce-de-roosevelt, veado das montanhas rochosas, cervo canadense).
+   - v6: planejador de grind na aba Spawn: "Como grindar" (regras do respawn por espécie), spawn trap (★,
+         contorno dourado, círculo de 512 m, próxima área a receber, capacidade e áreas de fuga), lagos por área,
+         comparação da espécie entre reservas
    - v5: registro de respawn (app v1.0.7+): abates e reposições por área, retorno, fujões, tempo
    - v4: camada "Áreas de spawn" (versão avançada, app v1.0.6+): contorno real das áreas de cada espécie,
          animais/grupos ao vivo do save, mínimo e máximo por área, pontos de comida/bebida/descanso do jogo
@@ -185,6 +191,22 @@ function injectStyle() {
     .tm-sa.on{outline:2px solid #fff;z-index:5}
     .tm-spawn-lb.compact .tm-sa small{display:none}.tm-spawn-lb.compact .tm-sa{padding:1px 5px;font-size:11px}
     .tm-sa.empty{opacity:.55}
+    .tm-sa.trap{border-width:2.5px;border-color:#ffd24a;box-shadow:0 0 0 2px rgba(255,210,74,.35),0 2px 6px rgba(0,0,0,.5)}
+    .tm-sa .nx{display:block;font:800 9.5px/1.2 var(--tm-f);color:#7dffb0;letter-spacing:.02em}
+    .tm-sa .tr{display:block;font:800 9.5px/1.2 var(--tm-f);color:#ffd24a}
+    .tm-gp{border:1px solid rgba(255,210,74,.28);background:linear-gradient(180deg,rgba(255,210,74,.07),rgba(255,210,74,.02))}
+    .tm-gp h4 i{color:#ffd24a}
+    .tm-st{display:flex;gap:9px;align-items:flex-start;padding:8px 9px;border-radius:9px;font-size:.78rem;line-height:1.45;margin:6px 0}
+    .tm-st.ok{background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.35)}.tm-st.warn{background:rgba(241,196,15,.12);border:1px solid rgba(241,196,15,.35)}.tm-st.bad{background:rgba(231,76,60,.13);border:1px solid rgba(231,76,60,.38)}.tm-st.info{background:rgba(52,152,219,.11);border:1px solid rgba(52,152,219,.3)}
+    .tm-st>i{margin-top:2px}.tm-st.ok>i{color:#2ecc71}.tm-st.warn>i{color:#f1c40f}.tm-st.bad>i{color:#e74c3c}.tm-st.info>i{color:#5dade2}
+    .tm-tips{margin:4px 0 0;padding-left:17px;font-size:.76rem;line-height:1.55;color:#cfd6dd}.tm-tips li{margin:2px 0}.tm-tips b{color:#fff}
+    .tm-badge{display:inline-block;font:800 9.5px/1 var(--tm-f);padding:3px 6px;border-radius:20px;margin-left:5px;vertical-align:1px}
+    .tm-badge.t{background:#ffd24a;color:#1a1a1a}.tm-badge.s{background:#7c4dff;color:#fff}.tm-badge.m{background:#3b9eff;color:#06223f}.tm-badge.n{background:#2ecc71;color:#0b2a17}.tm-badge.b{background:rgba(255,255,255,.12);color:#e6ebf0}
+    .tm-sp-row>b{white-space:nowrap;flex:0 0 auto}.tm-sp-row .tm-badge{white-space:nowrap;flex:0 0 auto}
+    .tm-sp-row .st{border:none;background:transparent;color:#5b6570;cursor:pointer;font-size:.95rem;padding:0 2px}.tm-sp-row .st.on{color:#ffd24a}
+    .tm-cmp{width:100%;border-collapse:collapse;font-size:.74rem}.tm-cmp th{color:#8b94a0;font-weight:700;text-align:right;padding:4px 3px;border-bottom:1px solid rgba(255,255,255,.1)}.tm-cmp th:first-child,.tm-cmp td:first-child{text-align:left}
+    .tm-cmp td{padding:4px 3px;text-align:right;border-bottom:1px solid rgba(255,255,255,.05)}.tm-cmp tr.cur td{color:#ffd24a;font-weight:800}
+    .tm-meter{height:7px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin:3px 0 6px}.tm-meter i{display:block;height:100%;background:linear-gradient(90deg,#2ecc71,#ffd24a)}
     .tm-scard{position:absolute;z-index:820;background:rgba(10,12,16,.97);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 13px;width:300px;font-size:.78rem;box-shadow:0 8px 24px rgba(0,0,0,.5);color:#e6ebf0}
     .tm-scard h5{margin:0 0 2px;font-size:.92rem}.tm-scard .s{color:#8b94a0;font-size:.72rem;margin-bottom:8px}
     .tm-scard .kv{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}.tm-scard .kv span{color:#aab3bd}.tm-scard .kv b{text-align:right}
@@ -1468,18 +1490,39 @@ export function renderTacticalMap(host, session, ctx) {
             g.fillStyle = SP_PTS[t].col; g.strokeStyle = '#0b0d10'; g.lineWidth = 1;
             s.areas.forEach((ar) => (ar[k] || []).forEach(([wx, wz]) => { g.beginPath(); g.arc(px(wx), pz(wz), t === 'd' ? 3.2 : 2.2, 0, 6.2832); g.fill(); g.stroke(); }));
         });
+        // spawn trap escolhida: contorno dourado + círculo de 512 m (dentro dele o jogo não repõe a área)
+        const TR = spTraps(s);
+        if (TR.length) {
+            const ti = new Set(s.areas.map((a, i) => TR.includes(a.k) ? i : -1).filter((i) => i >= 0));
+            g.globalAlpha = 1; g.fillStyle = '#ffd24a';
+            for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+                const v = own[y * 256 + x]; if (!ti.has(v)) continue;
+                if (x === 255 || own[y * 256 + x + 1] !== v) g.fillRect(x * T + T - 2, y * T, 2, T);
+                if (x === 0 || own[y * 256 + x - 1] !== v) g.fillRect(x * T, y * T, 2, T);
+                if (y === 255 || own[(y + 1) * 256 + x] !== v) g.fillRect(x * T, y * T + T - 2, T, 2);
+                if (y === 0 || own[(y - 1) * 256 + x] !== v) g.fillRect(x * T, y * T, T, 2);
+            }
+            if (prefs.spawnRing !== false) {
+                const R = 512 / SPW.st.tile * T;
+                g.setLineDash([6, 4]); g.lineWidth = 1.6; g.strokeStyle = 'rgba(255,210,74,.95)'; g.fillStyle = 'rgba(255,210,74,.06)';
+                s.areas.filter((a) => TR.includes(a.k)).forEach((a) => { g.beginPath(); g.arc(px(a.c[0]), pz(a.c[1]), R, 0, 6.2832); g.fill(); g.stroke(); });
+                g.setLineDash([]);
+            }
+        }
         // número de cada área: agora · mín–máx
         if (prefs.spawnLabels === false) return;
-        const live = spLive(s), lgs = spLogStats(s);
+        const live = spLive(s), lgs = spLogStats(s), nx = spNext(s);
         s.areas.forEach((ar) => {
             const p = xf(ar.c[0], ar.c[1]), now = spAreaNow(s, ar), rg = spRange(s, ar);
             const d = document.createElement('div');
-            d.className = 'tm-sa' + (SPW.sel === ar.k ? ' on' : '') + (now && !now.a ? ' empty' : '');
+            d.className = 'tm-sa' + (SPW.sel === ar.k ? ' on' : '') + (now && !now.a && !TR.includes(ar.k) ? ' empty' : '') + (TR.includes(ar.k) ? ' trap' : '');
             d.style.left = p.x + '%'; d.style.top = p.y + '%'; d.style.setProperty('--c', spColor(ar.n));
             const avg = s.def ? Math.round(s.def.total / s.areas.length) : null;
             const ls = lgs && lgs.by[ar.k | 0];
             const tl = ls ? `<small style="color:#ffd27a">teste: −${ls.k} / +${ls.n}</small>` : '';
-            d.innerHTML = (live ? `<b>${ar.n}</b> · ${now.a} 🐾<small>mín ${rg.min} · máx ${rg.max}</small>` : `<b>${ar.n}</b><small>~${avg} 🐾 (média)</small>`) + tl;
+            const isNext = nx && nx.tied.length <= 3 && nx.tied.some((r) => r.ar.k === ar.k);
+            d.innerHTML = (TR.includes(ar.k) ? '<span class="tr">★ SPAWN TRAP</span>' : '') + (live ? `<b>${ar.n}</b> · ${now.a} 🐾<small>mín ${rg.min} · máx ${rg.max}</small>` : `<b>${ar.n}</b><small>~${avg} 🐾 (média)</small>`) + tl
+                + (isNext ? `<span class="nx">➜ ${nx.tied.length > 1 ? 'próxima (empate)' : 'próxima reposição'}</span>` : '');
             d.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
             d.addEventListener('click', (e) => { e.stopPropagation(); openSCard(s, ar, d); });
             spawnLb.appendChild(d);
@@ -1506,6 +1549,7 @@ export function renderTacticalMap(host, session, ctx) {
         return Object.keys(by).map(Number).sort((a, b) => b - a).map((n) => { const c = by[n]; return n >= 3 ? (c > 1 ? `${c} rebanhos de ${n}` : `rebanho de ${n}`) : n === 2 ? (c > 1 ? `${c} casais` : 'casal') : (c > 1 ? `${c} solos` : 'solo'); }).join(' · ');
     };
     const openSCard = (s, ar, el, cx, cy) => {
+        if (!ADV_ON) return;                 // aba Spawn e planejador: só versão avançada
         if (scard) scard.remove();
         SPW.sel = ar.k; renderSpawn();
         const now = spAreaNow(s, ar), rg = spRange(s, ar), lv = spLive(s);
@@ -1520,8 +1564,10 @@ export function renderTacticalMap(host, session, ctx) {
           ${now ? kv('Suas zonas achadas aqui', now.z) : ''}
           ${(() => { const g = spLogStats(s), b = g && g.by[ar.k | 0]; return b ? kv('Teste: abatidos aqui', `${b.k} (<span style="color:#3b9eff">♂${b.km}</span> <span style="color:#ff5fa2">♀${b.kf}</span>)`) + kv('Teste: apareceram aqui', `${b.n} (<span style="color:#3b9eff">♂${b.nm}</span> <span style="color:#ff5fa2">♀${b.nf}</span>)${b.ng ? ` · ${b.ng} em grupo novo` : ''}`) : ''; })()}
           ${kv('Pontos do jogo', `<span style="color:${SP_PTS.f.col}">${(ar.pf || []).length} comida</span> · <span style="color:${SP_PTS.d.col}">${(ar.pd || []).length} bebida</span> · <span style="color:${SP_PTS.r.col}">${(ar.pr || []).length} descanso</span>`)}
+          ${(() => { const lk = spLakes(ar); return lk.pts ? kv(lk.drink ? 'Lagos para checar' : 'Locais para checar', `${lk.n} · ${lk.ext >= 1000 ? spNum((lk.ext / 1000).toFixed(1)) + ' km' : lk.ext + ' m'} de ponta a ponta`) : ''; })()}
+          ${(() => { const nx = spNext(s); if (!nx) return ''; const me = nx.rows.find((r) => r.ar.k === ar.k); const pos = nx.rows.indexOf(me) + 1; return kv('Fila de reposição', me.a === nx.min ? `<span style="color:#7dffb0">${nx.tied.length > 1 ? 'empatada como a mais vazia' : 'é a próxima a receber'}</span>` : `${pos}ª mais vazia (${me.a - nx.min} a mais que a área ${nx.first.ar.n})`); })()}
           <div class="tm-sp-note">${rg && rg.src === 'area' ? `Mín/máx = menor e maior número visto nesta área em ${rg.n} leituras do save.` : 'O app registra o menor e o maior número de cada área a cada vez que o jogo grava. Até mudar, mostra a faixa entre as áreas da espécie.'}${lv ? ` Fila de abatidos da espécie: ${lv.queue}.` : ''}</div>
-          <div class="tm-actions" style="margin-top:8px"><button class="tm-b on" data-zoom="1"><i class="fas fa-magnifying-glass-plus"></i> Aproximar</button></div>`;
+          <div class="tm-actions" style="margin-top:8px"><button class="tm-b on" data-zoom="1"><i class="fas fa-magnifying-glass-plus"></i> Aproximar</button><button class="tm-b${spIsTrap(s, ar) ? ' on' : ''}" data-trap="1"><i class="fas fa-star" style="color:#ffd24a"></i> ${spIsTrap(s, ar) ? 'Tirar da spawn trap' : 'Usar como spawn trap'}</button></div>`;
         stage.appendChild(c); scard = c;
         const sr = stage.getBoundingClientRect();
         let left, top;
@@ -1532,6 +1578,7 @@ export function renderTacticalMap(host, session, ctx) {
         c.style.left = Math.max(8, left) + 'px'; c.style.top = Math.max(8, top) + 'px';
         c.querySelector('.x').onclick = closeSCard;
         c.querySelector('[data-zoom]').onclick = () => spFocus(s, ar);
+        c.querySelector('[data-trap]').onclick = () => { spToggleTrap(s, ar.k); renderSpawn(); if (tab === 'spawn') renderPanel(); openSCard(s, ar, [...spawnLb.children].find((x) => x.classList.contains('on')) || null, cx, cy); };
         c.addEventListener('pointerdown', (e) => e.stopPropagation());
     };
     const spFocus = (s, ar) => {
@@ -1539,6 +1586,246 @@ export function renderTacticalMap(host, session, ctx) {
         const p = xf(ar.c[0], ar.c[1]), w = img.naturalWidth, h = img.naturalHeight;
         view.s = Math.min(maxS(), Math.max(view.s, view.fit * 2.6));
         view.x = vp.clientWidth / 2 - (p.x / 100) * w * view.s; view.y = vp.clientHeight / 2 - (p.y / 100) * h * view.s; view.moved = true; apply();
+    };
+
+
+    /* ==========================================================================
+       PLANEJADOR DE GRIND (v6) — regras de respawn descobertas no jogo + spawn trap
+       Regras usadas (lidas no código do jogo e testadas em dez/2026):
+       - o grupo/solo reposto vai para a ÁREA da espécie com MENOS animais, a mais de 512 m de todo jogador;
+       - abate parcial completa um grupo sorteado em qualquer área (fujões);
+       - grupo que fica com 1 animal deixa de contar como grupo e nunca é completado;
+       - cada espécie confere a fila a cada ~5–6 min reais (onça/tigre 15 min);
+       - abate recolhido entra na fila na hora; não recolhido só depois (~60 min) ou ao sair do mapa.
+       ========================================================================== */
+    const SP_IV = { bengal_tiger: 900, jaguar: 900, eu_rabbit: 1800, canada_goose: 60, greylag_goose: 60, snow_goose: 60, tundra_bean_goose: 60, wild_haggis: 3600 };
+    const SP_RES = { 0: 'Hirschfelden', 1: 'Layton Lake', 2: 'Medved-Taiga', 3: 'Vurhonga Savanna', 4: 'Parque Fernando', 6: 'Yukon Valley', 8: 'Cuatro Colinas', 9: 'Silver Ridge Peaks', 10: 'Te Awaroa', 11: 'Rancho del Arroyo', 12: 'Mississippi Acres', 13: 'Revontuli Coast', 14: 'New England', 16: 'Emerald Coast', 17: 'Sundarpatan', 18: 'Salzwiesen', 19: 'Askiy Ridge', 20: 'Torr nan Sithean', 21: 'Intisuyu (Peru)' };
+    // Great Ones anunciados (ainda sem dados no jogo): aparecem como aviso no planejador
+    const SP_SOON = { roosevelt_elk: 'fevereiro', rockymountain_elk: 'fevereiro', manitoban_elk: 'fevereiro' };
+    const spIvTxt = (s) => { const v = SP_IV[s.key] || 300; return v < 120 ? '1–2 min' : v >= 3600 ? '60–61 min' : `${Math.round(v / 60)}–${Math.round(v / 60) + 1} min`; };
+    const spNum = (v) => String(v).replace('.', ',');
+    // lagos de uma área: pontos de bebida a menos de 120 m um do outro contam como o mesmo lago
+    const spLakes = (ar) => {
+        if (ar._lk) return ar._lk;
+        const drink = (ar.pd || []).length > 0, P = drink ? ar.pd : (ar.pf || []).concat(ar.pr || []);
+        const n = P.length, par = P.map((_, i) => i), f = (i) => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+        let ext = 0;
+        for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+            const d = Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]); if (d > ext) ext = d;
+            if (d <= 120) par[f(i)] = f(j);
+        }
+        const roots = new Set(); for (let i = 0; i < n; i++) roots.add(f(i));
+        return (ar._lk = { n: roots.size, pts: n, ext: Math.round(ext), drink });
+    };
+    // perfil da espécie a partir do que o jogo define para a reserva
+    const spProfile = (s) => {
+        const G = (s.def && s.def.grupos) || [];
+        const solo = G.filter((g) => g.max === 1), multi = G.filter((g) => g.max > 1);
+        const soloM = solo.filter((g) => g.machos).reduce((t, g) => t + g.machos, 0), soloF = solo.filter((g) => g.femeas).reduce((t, g) => t + g.femeas, 0);
+        const grpM = multi.reduce((t, g) => t + (g.machos || 0), 0), grpF = multi.reduce((t, g) => t + (g.femeas || 0), 0);
+        const pairs = multi.filter((g) => g.max === 2 && (g.min_m || 0) >= 1 && (g.min_f || 0) >= 1);
+        const mixed = multi.filter((g) => (g.max_m || 0) > 0 && (g.max_f || 0) > 0);
+        const maxM = Math.max(0, ...multi.map((g) => g.max_m != null ? g.max_m : (g.machos ? g.max : 0)));
+        const maxMixM = mixed.length ? Math.max(...mixed.map((g) => g.max_m || 0)) : null;
+        const kind = !multi.length ? 'solo' : (pairs.length === multi.length ? 'casal' : 'rebanho');
+        return { solo, multi, soloM, soloF, grpM, grpF, pairs, mixed, maxM, maxMixM, kind, go: !!(s.def && s.def.great_ones_limit), goLim: s.def && s.def.great_ones_limit };
+    };
+    const spTrapKey = (s) => `${ctx.reserveIndex}|${s.key}`;
+    const spTraps = (s) => { const t = (prefs.spawnTraps || {})[spTrapKey(s)]; return Array.isArray(t) ? t.filter((k) => s.areas.some((a) => a.k === k)) : []; };
+    const spIsTrap = (s, ar) => spTraps(s).includes(ar.k);
+    const spToggleTrap = (s, k) => {
+        prefs.spawnTraps = Object.assign({}, prefs.spawnTraps || {});
+        const cur = spTraps(s); prefs.spawnTraps[spTrapKey(s)] = cur.includes(k) ? cur.filter((x) => x !== k) : cur.concat([k]);
+        scheduleSave();
+    };
+    // ranking de áreas como trap (conforto): menos lagos para checar, mais juntos
+    const spRank = (s) => s.areas.map((ar) => ({ ar, lk: spLakes(ar) })).filter((x) => x.lk.pts > 0)
+        .sort((a, b) => (a.lk.n - b.lk.n) || (a.lk.ext - b.lk.ext) || (a.ar.km2 - b.ar.km2));
+    // situação de respawn agora: para onde vai a próxima reposição
+    const spNext = (s) => {
+        const lv = spLive(s); if (!lv) return null;
+        const rows = s.areas.map((ar) => ({ ar, a: (spAreaNow(s, ar) || { a: 0 }).a })).sort((x, y) => x.a - y.a);
+        const min = rows[0].a, tied = rows.filter((r) => r.a === min);
+        return { rows, min, tied, first: rows[0] };
+    };
+    const spTrapState = (s) => {
+        const lv = spLive(s), T = spTraps(s); if (!lv || !T.length) return null;
+        const rows = s.areas.map((ar) => ({ ar, a: (spAreaNow(s, ar) || { a: 0 }).a, trap: T.includes(ar.k) }));
+        const tr = rows.filter((r) => r.trap), ot = rows.filter((r) => !r.trap).sort((x, y) => x.a - y.a);
+        if (!ot.length) return { all: true, tr, ot };
+        const tMin = Math.min(...tr.map((r) => r.a)), tMax = Math.max(...tr.map((r) => r.a)), tSum = tr.reduce((t, r) => t + r.a, 0);
+        const oMin = ot[0].a;
+        const status = tMin < oMin ? 'ok' : tMin === oMin ? 'tie' : 'bad';
+        // capacidade: cada área da trap recebe enquanto tiver menos animais que a área de fora mais vazia
+        const cap = oMin * tr.length;
+        const risk = ot.slice(0, 4).map((r) => ({ ...r, gap: r.a - tMax }));
+        return { tr, ot, tMin, tMax, tSum, oMin, status, cap, risk };
+    };
+
+    // card "Como grindar": método e regras da espécie nesta reserva
+    const spGuideHTML = (s) => {
+        const P = spProfile(s), lv = spLive(s), df = s.def || {};
+        const nm = esc(spName(s));
+        const KIND = {
+            solo: ['Só solitários', 'Cada animal vive sozinho. Grind por <b>spawn trap</b>: o abatido renasce na área com menos animais da espécie.'],
+            casal: ['Solitários e casais', 'Grind por <b>spawn trap</b>. O casal só renasce quando há um macho <b>e</b> uma fêmea na fila: abata os dois.'],
+            rebanho: ['Rebanhos', P.soloM + P.soloF ? 'Dá para grindar em <b>zonas fixas</b> (rebanhos que não se desfazem) ou em <b>spawn trap</b> (área mais vazia).' : 'Grind em <b>zonas fixas</b> (rebanhos) ou <b>spawn trap</b>.']
+        }[P.kind];
+        const tips = [];
+        tips.push('<b>Recolha todo abate.</b> Recolhido entra na fila na hora; deixado no chão continua contando no grupo e só sai depois (~60 min) ou quando você sai do mapa.');
+        tips.push(`<b>Respawn a cada ${spIvTxt(s)}</b> (tempo real, contado desde que você entrou na reserva). Descansar ou mudar a hora não acelera.`);
+        tips.push('<b>Fique a mais de 512 m</b> do centro da área-trap enquanto espera: perto de você o jogo manda a reposição para outra área.');
+        if (P.go) tips.push('<b>Great One:</b> não saia pro menu com abates ainda na fila (abates que passam por salvar/sair perdem a chance). A chance é só na reposição.');
+        if (P.multi.length) tips.push('<b>Deixe no mínimo 2 animais em cada zona.</b> Grupo com 1 animal vira "solo" e nunca mais é completado; os abatidos criam zona nova em outro lugar.');
+        if (P.multi.length) tips.push('<b>Abate parcial gera fujão:</b> quem sobra no grupo fica, e o abatido vai completar um grupo sorteado em qualquer área. Para a trap, abata o grupo inteiro.');
+        if (P.maxMixM) tips.push(`<b>Máximo de ${P.maxMixM} machos por grupo misto.</b> Grupo que já tem ${P.maxMixM} machos não recebe outro.${P.maxM > P.maxMixM ? ` (grupos só de machos aceitam até ${P.maxM})` : ''}`);
+        const sexSplit = P.multi.length && P.multi.every((g) => !((g.max_m || 0) > 0 && (g.max_f || 0) > 0) && !(g.machos && g.femeas));
+        if (sexSplit) tips.push('<b>Machos e fêmeas em bandos separados.</b> Macho abatido só volta como solitário ou num bando de machos; fêmea, só num bando de fêmeas. Bando de machos fecha só com machos.');
+        if (P.pairs.length) tips.push('<b>Casal = 1 ♂ + 1 ♀ obrigatório.</b> Matar só o macho deixa a fêmea sozinha e o macho fica parado na fila até entrar uma fêmea.');
+        if (P.soloM && P.multi.length) tips.push(`<b>Solos são limitados a ${P.soloM} ♂${P.soloF ? ` e ${P.soloF} ♀` : ''}.</b> Deixar um macho sozinho cria um solo extra; abater um solo grande depois faz ele voltar dentro de um rebanho.`);
+        tips.push('<b>Trocas (macho × fêmea):</b> abata a fêmea na área do grind (pode deixar no chão) e um macho em outra área (recolha), sem sair do mapa. As duas áreas ficam empatadas e o macho volta em uma delas (~50%).');
+        const pop = lv ? `<div class="tm-sp-kv"><span>Vivos / definido pelo jogo</span><b>${lv.animals} / ${df.total || '?'}</b></div>` : '';
+        const stuck = lv && lv.queue > 0 && df.total && lv.animals >= df.total;
+        return `<div class="tm-card tm-gp"><h4><i class="fas fa-crosshairs"></i> Como grindar ${nm}${P.go ? '<span class="tm-badge t">GREAT ONE</span>' : ''}${SP_SOON[s.key] ? `<span class="tm-badge s">GREAT ONE EM ${SP_SOON[s.key].slice(0, 3).toUpperCase()}.</span>` : ''}</h4>
+          ${SP_SOON[s.key] ? `<div class="tm-st info"><i class="fas fa-star"></i><div><b>Great One chega em ${SP_SOON[s.key]}</b> (anúncio oficial da Expansive Worlds). O limite de Great Ones desta espécie ainda não existe nos arquivos do jogo; o app mostra quando o patch sair. Dá para preparar a trap e fechar os bandos de fora desde já.</div></div>` : ''}
+          <div class="tm-sp-kv"><span>Tipo</span><b>${KIND[0]}</b></div>
+          <div class="tm-sp-kv"><span>Solitários</span><b><span style="color:#3b9eff">♂${P.soloM}</span> <span style="color:#ff5fa2">♀${P.soloF}</span></b></div>
+          ${P.multi.length ? `<div class="tm-sp-kv"><span>Em grupos</span><b><span style="color:#3b9eff">♂${P.grpM}</span> <span style="color:#ff5fa2">♀${P.grpF}</span></b></div>` : ''}
+          ${P.maxMixM ? `<div class="tm-sp-kv"><span>Máx. de machos por grupo misto</span><b>${P.maxMixM}</b></div>` : ''}
+          <div class="tm-sp-kv"><span>Respawn (cada conferência)</span><b>${spIvTxt(s)}</b></div>
+          ${P.go ? `<div class="tm-sp-kv"><span>Great One</span><b>até ${P.goLim} vivos · 1 por grupo</b></div>` : ''}
+          ${pop}
+          ${stuck ? `<div class="tm-st warn"><i class="fas fa-triangle-exclamation"></i><div><b>${lv.queue} abates parados na fila.</b> A população já está no número definido pelo jogo, então eles só voltam quando abrir vaga (abata mais da espécie).</div></div>` : ''}
+          <div class="tm-st info"><i class="fas fa-lightbulb"></i><div>${KIND[1]}</div></div>
+          <ul class="tm-tips">${tips.map((t) => `<li>${t}</li>`).join('')}</ul></div>`;
+    };
+    // card "Spawn trap": situação da trap escolhida
+    const spTrapHTML = (s) => {
+        const T = spTraps(s), lv = spLive(s), rk = spRank(s);
+        const sug = rk.slice(0, 3).map((x, i) => `<div class="tm-sp-row" data-sparea="${x.ar.k}"><i class="sw" style="background:${spColor(x.ar.n)}"></i><b>Área ${x.ar.n}</b>${i === 0 ? '<span class="tm-badge b">mais prática</span>' : ''}<em>${x.lk.n} ${x.lk.drink ? 'lago' : 'local'}${x.lk.n > 1 ? 's' : ''} · ${x.lk.ext >= 1000 ? spNum((x.lk.ext / 1000).toFixed(1)) + ' km' : x.lk.ext + ' m'}</em><button class="st" data-act="sp-trap" data-v="${x.ar.k}" title="Usar como spawn trap">★</button></div>`).join('');
+        let h = `<div class="tm-card tm-gp"><h4><i class="fas fa-star"></i> Spawn trap</h4>`;
+        if (!T.length) return h + `<div class="tm-sp-note" style="margin:0 0 6px">Qualquer área da espécie funciona como trap se for a mais vazia e você estiver a mais de 512 m dela. Marque a sua com ★ (na lista de áreas ou no card da área). Sugestões pelo número de lagos para checar:</div>${sug}${spAutoHTML(s)}</div>`;
+        const st = spTrapState(s), names = s.areas.filter((a) => T.includes(a.k)).map((a) => a.n).join(' + ');
+        h += `<div class="tm-sp-kv"><span>Trap escolhida</span><b style="color:#ffd24a">Área ${names}</b></div>`;
+        if (!lv || !st) return h + `<div class="tm-sp-note">Sem save desta reserva: entre na reserva uma vez para o app ler as contagens.</div><div class="tm-actions" style="margin-top:6px"><button class="tm-b" data-act="sp-trapclear">Limpar trap</button></div></div>`;
+        if (st.all) return h + `<div class="tm-st info"><i class="fas fa-circle-info"></i><div>Todas as áreas da espécie estão na trap: não há para onde fugir.</div></div></div>`;
+        const o = st.ot[0];
+        const S = {
+            ok: ['ok', 'fa-circle-check', `<b>A trap é a mais vazia.</b> A próxima reposição vai para ela (${st.tMin} animais; a área de fora mais vazia, a ${o.ar.n}, tem ${o.a}).`],
+            tie: ['warn', 'fa-scale-balanced', `<b>Empate com a área ${o.ar.n}</b> (${o.a} animais). A reposição pode ir para qualquer uma das duas: abata mais um na trap ou deixe a área ${o.ar.n} encher.`],
+            bad: ['bad', 'fa-circle-xmark', `<b>A área ${o.ar.n} está mais vazia (${o.a})</b> que a trap (${st.tMin}). As reposições vão para lá até ela passar a trap.`]
+        }[st.status];
+        const back = Math.min(st.tSum, st.cap), pct = st.cap ? Math.min(100, Math.round(st.tSum / st.cap * 100)) : 0;
+        h += `<div class="tm-st ${S[0]}"><i class="fas ${S[1]}"></i><div>${S[2]}</div></div>
+          <div class="tm-sp-kv"><span>Animais na trap agora</span><b>${st.tSum}</b></div>
+          <div class="tm-sp-kv"><span>Capacidade da trap (aprox.)</span><b>${st.cap}</b></div>
+          <div class="tm-meter"><i style="width:${pct}%"></i></div>
+          <div class="tm-sp-note" style="margin:0 0 6px">A trap recebe enquanto tiver menos animais que a área de fora mais vazia (${o.a}). Se você abater tudo o que está nela (${st.tSum}), cerca de <b>${back}</b> volta${back === 1 ? '' : 'm'} para a trap${st.tSum > back ? ` e ${st.tSum - back} ${st.tSum - back === 1 ? 'vai' : 'vão'} para fora` : ''}.</div>
+          <div class="tm-zsec">Áreas de fora mais vazias (para onde os animais fogem)</div>
+          ${st.risk.map((r, i) => `<div class="tm-sp-row" data-sparea="${r.ar.k}"><i class="sw" style="background:${spColor(r.ar.n)}"></i><b>Área ${r.ar.n}</b>${i === 0 ? '<span class="tm-badge b">define o limite</span>' : ''}<em>${r.a} 🐾${r.a < st.tMin ? ' · <span style="color:#ff8a8a">recebe antes da trap</span>' : r.a === st.tMin ? ' · <span style="color:#ffd24a">empata com a trap</span>' : ''}</em></div>`).join('')}
+          <div class="tm-sp-note">A área de fora mais vazia define quanto a trap segura. Para a trap segurar mais, não abata nessas áreas (deixe-as cheias) e, nas trocas, mande para elas fêmeas e animais pequenos.</div>
+          <div class="tm-actions" style="margin-top:8px"><button class="tm-b${prefs.spawnRing !== false ? ' on' : ''}" data-act="sp-ring">${prefs.spawnRing !== false ? '<i class="fas fa-check"></i>' : ''} Círculo de 512 m</button><button class="tm-b" data-act="sp-trapclear">Limpar trap</button></div>${spAutoHTML(s)}</div>`;
+        return h;
+    };
+    // ---- v7: vagas de fujão ----
+    // tipos de bando da espécie (tamanho máx., máx. de machos, máx. de fêmeas)
+    const spTypesOf = (P) => P.multi.map((g) => ({ max: g.max, M: g.max_m != null ? g.max_m : (g.machos ? g.max : 0), F: g.max_f != null ? g.max_f : (g.femeas ? g.max : 0) }));
+    // conta, no save, os bandos (2+ animais) que ainda aceitam macho/fêmea, separando trap e fora da trap
+    const spFujao = (s) => {
+        const lv = spLive(s), P = spProfile(s); if (!lv || !P.multi.length) return null;
+        const TY = spTypesOf(P), T = spTraps(s);
+        const z = () => ({ g: 0, mo: 0, mv: 0, mc: 0, fo: 0, fv: 0, need: 0, onlyM: 0 });
+        const R = { tin: z(), out: z(), areas: [], hasTrap: T.length > 0 };
+        s.areas.forEach((ar) => {
+            const now = spAreaNow(s, ar); if (!now) return;
+            const isT = T.includes(ar.k), B = isT ? R.tin : R.out, A = { ar, g: 0, mo: 0, mv: 0, need: 0 };
+            (now.gs || []).forEach((gr) => {
+                const n = gr[0] | 0, m = gr[1] | 0, f = gr[2] | 0; if (n < 2) return;
+                const C = TY.filter((t) => n <= t.max && m <= t.M && f <= t.F); if (!C.length) return;
+                B.g++; A.g++;
+                const mRoom = Math.max(0, ...C.map((t) => Math.min(t.max - n, t.M - m)));
+                const fRoom = Math.max(0, ...C.map((t) => Math.min(t.max - n, t.F - f)));
+                if (mRoom > 0) {
+                    B.mo++; B.mv += mRoom; A.mo++; A.mv += mRoom;
+                    // fêmeas para lotar o bando (fecha para macho); se o bando não aceita fêmeas, só fecha com machos
+                    const t = C.filter((x) => Math.min(x.max - n, x.M - m) > 0).sort((a, b) => b.max - a.max)[0], fill = t.max - n;
+                    if (fill > 0 && f + fill <= t.F) { B.need += fill; A.need += fill; } else B.onlyM++;
+                } else B.mc++;
+                if (fRoom > 0) { B.fo++; B.fv += fRoom; }
+            });
+            if (!isT && A.mo) R.areas.push(A);
+        });
+        R.areas.sort((a, b) => (b.mv - a.mv) || (b.mo - a.mo));
+        const tot = R.tin.mo + R.out.mo; R.pOut = tot ? Math.round(R.out.mo / tot * 100) : 0;
+        return R;
+    };
+    const spFujaoHTML = (s) => {
+        const P = spProfile(s); if (!P.multi.length) return '';
+        let h = `<div class="tm-card tm-gp"><h4><i class="fas fa-person-running"></i> Vagas de fujão</h4>`;
+        const R = spFujao(s);
+        if (!R) return h + '<div class="tm-sp-note">Sem save desta reserva: entre na reserva uma vez para o app contar os bandos.</div></div>';
+        const O = R.out, where = R.hasTrap ? 'fora da trap' : 'em todas as áreas';
+        h += `<div class="tm-sp-note" style="margin:0 0 6px">Quando você abate só parte de um bando, o abatido volta completando um bando sorteado, em qualquer área, que ainda tenha lugar para ele. Esse é o "fujão". ${R.hasTrap ? '' : '<b>Marque a trap com ★</b> para separar o que está dentro e fora dela.'}</div>
+          <div class="tm-sp-kv"><span>Bandos (2+ animais) ${where}</span><b>${O.g}</b></div>
+          <div class="tm-sp-kv"><span>Aceitam mais um macho</span><b style="color:${O.mo ? '#ffd24a' : '#7dffb0'}">${O.mo} bandos · ${O.mv} vagas ♂</b></div>
+          <div class="tm-sp-kv"><span>Fechados para macho</span><b>${O.mc}</b></div>
+          <div class="tm-sp-kv"><span>Aceitam mais uma fêmea</span><b>${O.fo} bandos · ${O.fv} vagas ♀</b></div>
+          ${R.hasTrap ? `<div class="tm-sp-kv"><span>Na trap: aceitam macho</span><b>${R.tin.mo} bandos · ${R.tin.mv} vagas ♂</b></div>` : ''}`;
+        if (!O.mo) h += `<div class="tm-st ok"><i class="fas fa-circle-check"></i><div><b>Nenhum bando ${where} aceita macho.</b> Um macho de abate parcial não tem bando de fora para completar.</div></div>`;
+        else {
+            h += `<div class="tm-st warn"><i class="fas fa-triangle-exclamation"></i><div><b>${O.mo} bando${O.mo > 1 ? 's' : ''} ${where} ainda aceita${O.mo > 1 ? 'm' : ''} macho.</b>${R.hasTrap ? ` Se o sorteio for igual entre bandos, cerca de <b>${R.pOut}%</b> dos machos fujões vão para fora da trap.` : ''}</div></div>`;
+            const tips = [];
+            const mx = P.maxMixM ? `${P.maxMixM} nos mistos${P.maxM > P.maxMixM ? `, ${P.maxM} nos só de machos` : ''}` : P.maxM;
+            tips.push(`<b>${O.mv} machos fujões ainda cabem ${where}</b> antes de todos esses bandos fecharem. Bando só fecha para macho quando chega ao máximo de machos${mx ? ` (${mx})` : ''}${P.mixed.length ? ': fêmea não ocupa vaga de macho, porque o tamanho máximo do bando misto é a soma do máximo de machos com o de fêmeas' : ''}.`);
+            tips.push('<b>Para fechar os bandos de fora:</b> deixe vivos os machos que estão neles (não abata machos fora da trap) e, nas trocas, mande machos pequenos para eles.');
+            tips.push('<b>Para não gerar fujão:</b> abata o bando inteiro na trap, ou deixe sobrar 2 só quando quiser manter a zona.');
+            h += `<ul class="tm-tips">${tips.map((t) => `<li>${t}</li>`).join('')}</ul>`;
+            h += `<div class="tm-zsec">Áreas ${R.hasTrap ? 'de fora ' : ''}com mais vagas de macho</div>` + R.areas.slice(0, 5).map((A) => `<div class="tm-sp-row" data-sparea="${A.ar.k}"><i class="sw" style="background:${spColor(A.ar.n)}"></i><b>Área ${A.ar.n}</b><em>${A.mo} de ${A.g} bando${A.g > 1 ? 's' : ''} aberto${A.mo > 1 ? 's' : ''} · ${A.mv} vaga${A.mv > 1 ? 's' : ''} ♂</em></div>`).join('');
+        }
+        h += `<div class="tm-sp-note"><b>Confirmado no jogo:</b> o fujão completa um bando que tenha lugar, em qualquer área; bando de 1 nunca é completado. <b>Hipótese:</b> o save não diz o tipo de cada bando, então o app deduz pelo tamanho e pelos sexos; o sorteio igual entre bandos ainda não foi medido.</div></div>`;
+        return h;
+    };
+    // ---- v7: trap detectada pelo save (áreas só com machos, numa espécie que tem fêmeas) ----
+    const spAutoTraps = (s) => {
+        const lv = spLive(s), P = spProfile(s); if (!lv || !(P.soloF + P.grpF)) return [];
+        const T = spTraps(s);
+        const rows = s.areas.map((ar) => ({ ar, now: spAreaNow(s, ar) || { a: 0, m: 0, f: 0 } }));
+        const avg = rows.reduce((t, r) => t + r.now.a, 0) / Math.max(1, rows.length);
+        return rows.filter((r) => r.now.f === 0 && r.now.m >= 3 && r.now.a >= avg * 0.8 && !T.includes(r.ar.k)).sort((a, b) => b.now.m - a.now.m);
+    };
+    const spAutoHTML = (s) => {
+        const A = spAutoTraps(s); if (!A.length) return '';
+        return `<div class="tm-zsec" style="margin-top:6px">Detectado no seu save: área${A.length > 1 ? 's' : ''} só com machos</div>
+          ${A.slice(0, 6).map((r) => `<div class="tm-sp-row" data-sparea="${r.ar.k}"><i class="sw" style="background:${spColor(r.ar.n)}"></i><b>Área ${r.ar.n}</b><span class="tm-badge m">só ♂</span><em>${r.now.m} ♂ · 0 ♀</em><button class="st" data-act="sp-trap" data-v="${r.ar.k}" title="Usar como spawn trap">★</button></div>`).join('')}
+          <div class="tm-actions" style="margin-top:6px"><button class="tm-b" data-act="sp-trapauto"><i class="fas fa-wand-magic-sparkles"></i> Marcar ${A.length > 1 ? 'todas' : 'como trap'}</button></div>
+          <div class="tm-sp-note">Área só com machos, numa espécie que também tem fêmeas, costuma ser uma trap que você já montou.</div>`;
+    };
+    // card "Comparar reservas": mesma espécie em todas as reservas (para escolher o mapa)
+    const spCmpHTML = (s) => {
+        const C = SPW.cmp && SPW.cmp.key === s.key ? SPW.cmp : null;
+        let h = `<div class="tm-card"><h4><i class="fas fa-map"></i> Comparar reservas</h4>`;
+        if (!C) return h + `<div class="tm-sp-note" style="margin:0 0 6px">Veja ${esc(spName(s))} em todas as reservas: quantos animais, áreas, solos e a área mais prática para trap. Ajuda a escolher o mapa.</div><div class="tm-actions"><button class="tm-b on" data-act="sp-cmp"><i class="fas fa-table"></i> Comparar</button></div></div>`;
+        if (C.loading) return h + `<div class="tm-sp-note">Lendo as reservas… (${C.done}/${C.total})</div></div>`;
+        const rows = C.rows.map((r) => `<tr class="${r.idx === ctx.reserveIndex ? 'cur' : ''}"><td>${esc(r.name)}</td><td>${r.total}</td><td>${r.areas}</td><td>${spNum(r.per.toFixed(1))}</td><td>${r.soloM}</td><td>${r.maxM || '—'}</td><td>${r.best}</td></tr>`).join('');
+        return h + `<table class="tm-cmp"><tr><th>Reserva</th><th>Total</th><th>Áreas</th><th>🐾/área</th><th>Solos ♂</th><th>Máx ♂</th><th>Trap: lagos</th></tr>${rows}</table>
+          <div class="tm-sp-note">🐾/área = animais por área (quanto a trap segura). Máx ♂ = máximo de machos num grupo misto. Trap: lagos = menor número de lagos de uma área (a mais prática). Números definidos pelo jogo.</div></div>`;
+    };
+    const spCmpLoad = async (s) => {
+        const d = spDesk(); if (!d) return;
+        const idxs = Object.keys(SP_RES).map(Number);
+        SPW.cmp = { key: s.key, loading: true, done: 0, total: idxs.length, rows: [] }; renderPanel();
+        for (const i of idxs) {
+            try {
+                const r = await d.spawnAreas(i, { static: true });
+                const sp = r && r.ok && r.static && r.static.species.find((x) => x.key === s.key && x.def && x.def.total > 0);
+                if (sp) {
+                    const P = spProfile(sp), rk = spRank(sp);
+                    SPW.cmp.rows.push({ idx: i, name: SP_RES[i], total: sp.def.total, areas: sp.areas.length, per: sp.def.total / sp.areas.length, soloM: P.soloM, maxM: P.maxMixM, best: rk.length ? rk[0].lk.n : '—' });
+                }
+            } catch (e) { }
+            SPW.cmp.done++; if (tab === 'spawn') renderPanel();
+        }
+        SPW.cmp.rows.sort((a, b) => b.per - a.per); SPW.cmp.loading = false; if (tab === 'spawn') renderPanel();
     };
 
     const spawnPanelHTML = () => {
@@ -1550,7 +1837,7 @@ export function renderTacticalMap(host, session, ctx) {
         const s = spSpecies(), pts = spPts(), xf = spXform();
         const opts = SPW.st.species.filter((x) => x.def && x.def.total > 0 && x.used !== false).map((x) => ({ x, n: spName(x) })).sort((a, b) => a.n.localeCompare(b.n));
         const cur = s ? s.key : '';
-        const sel = `<select class="tm-in" data-spsel="1" style="width:100%"><option value=""${prefs.spawnSp ? '' : ' selected'}>Seguir o animal ativo do mapa</option>${opts.map(({ x, n }) => `<option value="${esc(x.slug || x.key)}"${prefs.spawnSp && x.key === cur ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+        const sel = `<select class="tm-in" data-spsel="1" style="width:100%"><option value=""${prefs.spawnSp ? '' : ' selected'}>Seguir o animal ativo do mapa</option>${opts.map(({ x, n }) => `<option value="${esc(x.slug || x.key)}"${prefs.spawnSp && x.key === cur ? ' selected' : ''}>${esc(n)}${x.def && x.def.great_ones_limit ? ' ★ Great One' : SP_SOON[x.key] ? ' ★ Great One (' + SP_SOON[x.key].slice(0, 3) + '.)' : ''}</option>`).join('')}</select>`;
         const tg = (act, on, label) => `<button class="tm-b${on ? ' on' : ''}" data-act="${act}">${on ? '<i class="fas fa-check"></i>' : ''} ${label}</button>`;
         let h = `<div class="tm-card"><h4>Áreas de spawn</h4>
           <div class="tm-actions">${tg('sp-on', spOn(), 'Mostrar áreas')}${tg('sp-lbl', prefs.spawnLabels !== false, 'Números')}</div>
@@ -1575,12 +1862,16 @@ export function renderTacticalMap(host, session, ctx) {
           ${df.great_ones_limit ? `<div class="tm-sp-kv"><span>Limite de Great One</span><b>${df.great_ones_limit}</b></div>` : ''}
           <div class="tm-zsec" style="margin-top:8px">Composição definida</div>${grp}
           ${hrs ? `<div class="tm-zsec" style="margin-top:8px">Início de cada necessidade (hora do jogo)</div><div class="tm-chips">${hrs}</div>` : ''}</div>`;
-        h += spLogCardHTML(s);
+        h = h.replace('<div class="tm-zsec" style="margin-top:8px">Composição definida</div>', '<div class="tm-zsec" style="margin-top:8px">Composição definida pelo jogo</div>');
+        h += spGuideHTML(s) + spTrapHTML(s) + spFujaoHTML(s);
+        const nx = spNext(s), rk = spRank(s), best = rk.length ? rk[0].ar.k : null;
         const rows = s.areas.map((ar) => {
-            const now = spAreaNow(s, ar), rg = spRange(s, ar);
-            return `<div class="tm-sp-row" data-sparea="${ar.k}"><i class="sw" style="background:${spColor(ar.n)}"></i><b>Área ${ar.n}</b><em>${now ? `${now.a} 🐾 · ${now.g} gr · mín ${rg.min} / máx ${rg.max}${now.z ? ` · ${now.z} zonas` : ''}` : `${String(ar.km2).replace('.', ',')} km²`}</em></div>`;
+            const now = spAreaNow(s, ar), rg = spRange(s, ar), lk = spLakes(ar), tr = spIsTrap(s, ar);
+            const isNx = nx && nx.tied.length <= 3 && nx.tied.some((r) => r.ar.k === ar.k);
+            return `<div class="tm-sp-row" data-sparea="${ar.k}"><i class="sw" style="background:${spColor(ar.n)}"></i><b>Área ${ar.n}</b>${isNx ? '<span class="tm-badge n">próxima</span>' : ''}${ar.k === best ? '<span class="tm-badge b">+ prática</span>' : ''}<em>${now ? `${now.a} 🐾 · ${now.g} gr · mín ${rg.min}/máx ${rg.max}` : `${spNum(ar.km2)} km²`}${lk.pts ? ` · ${lk.n} ${lk.drink ? 'lago' : 'local'}${lk.n > 1 ? 's' : ''}` : ''}</em><button class="st${tr ? ' on' : ''}" data-act="sp-trap" data-v="${ar.k}" title="${tr ? 'Tirar da spawn trap' : 'Usar como spawn trap'}">★</button></div>`;
         }).join('');
-        h += `<div class="tm-card"><h4>Áreas</h4>${rows}<div class="tm-sp-note">Clique numa área para ver os detalhes. Mín/máx: menor e maior número visto na área desde que o app começou a registrar; até a área mudar, mostra a faixa entre as áreas da espécie.</div></div>`;
+        h += `<div class="tm-card"><h4>Áreas</h4>${rows}<div class="tm-sp-note">Clique numa área para ver os detalhes; ★ marca a spawn trap. "Próxima" = área com menos animais, que recebe a próxima reposição. Lagos = pontos de bebida a menos de 120 m contam como um lago. Mín/máx: menor e maior número visto na área desde que o app começou a registrar.</div></div>`;
+        h += spLogCardHTML(s) + spCmpHTML(s);
         return h;
     };
     const spLogCardHTML = (s) => {
@@ -1616,6 +1907,11 @@ export function renderTacticalMap(host, session, ctx) {
         else if (act === 'sp-lbl') prefs.spawnLabels = prefs.spawnLabels === false;
         else if (act === 'sp-pt') { const p = spPts(); p[chip.dataset.v] = !p[chip.dataset.v]; prefs.spawnPts = p; }
         else if (act === 'sp-reload') { hint('Lendo o save do jogo…'); spLoad(false); return; }
+        else if (act === 'sp-trap') { const s = spSpecies(); if (s) spToggleTrap(s, +chip.dataset.v); }
+        else if (act === 'sp-trapauto') { const s = spSpecies(); if (s) { spAutoTraps(s).forEach((r) => spToggleTrap(s, r.ar.k)); } }
+        else if (act === 'sp-trapclear') { const s = spSpecies(); if (s) { prefs.spawnTraps = Object.assign({}, prefs.spawnTraps || {}); delete prefs.spawnTraps[spTrapKey(s)]; } }
+        else if (act === 'sp-ring') prefs.spawnRing = prefs.spawnRing === false;
+        else if (act === 'sp-cmp') { const s = spSpecies(); if (s) spCmpLoad(s); return; }
         else if (act === 'sp-logopen') { if (spDesk() && spDesk().spawnLogOpen) spDesk().spawnLogOpen(); return; }
         else if (act === 'sp-logmark') { (async () => { if (!(await ctx.confirm('Começar um teste novo? A contagem do registro volta a zero (o histórico antigo continua salvo na pasta).', 'Iniciar teste'))) return; await spLogLoad('mark'); renderSpawn(); renderPanel(); ctx.toast('Teste iniciado. Faça os abates e volte ao menu do jogo para gravar.'); })(); return; }
         scheduleSave(); renderSpawn(); renderPanel();
@@ -1627,6 +1923,7 @@ export function renderTacticalMap(host, session, ctx) {
         if (e.target.dataset && e.target.dataset.spalpha) { prefs.spawnAlpha = parseFloat(e.target.value); renderSpawn(); scheduleSave(); }
     }, { signal });
     body.addEventListener('click', (e) => {
+        if (e.target.closest('[data-act]')) return;
         const r = e.target.closest('[data-sparea]'); if (!r || !SPW.st) return;
         const s = spSpecies(); if (!s) return; const ar = s.areas.find((a) => String(a.k) === r.dataset.sparea); if (!ar) return;
         spFocus(s, ar); requestAnimationFrame(() => { const el = [...spawnLb.children].find((x) => x.classList.contains('on')) || null; openSCard(s, ar, el); });
