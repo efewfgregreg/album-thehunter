@@ -351,6 +351,10 @@ function injectStyle() {
     .tm-danger:hover{background:rgba(255,61,61,.25)!important}
     .tm-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:11px 12px;margin-bottom:10px}
     .tm-card h4{margin:0 0 8px;font-size:.74rem;color:#8b94a0;text-transform:uppercase;letter-spacing:.5px}
+    .tm-fold>h4{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}.tm-fold>h4:hover{color:#cfd6dd}.tm-fold>h4 .tm-chev{margin-left:auto;font-size:.7rem;transition:transform .15s;opacity:.7}
+    .tm-fold.shut>*:not(h4){display:none !important}.tm-fold.shut>h4{margin:0}.tm-fold.shut>h4 .tm-chev{transform:rotate(-90deg)}.tm-fold.shut{padding-top:10px;padding-bottom:10px}
+    .tm-spctl>h4 .tm-ico{margin-left:auto}.tm-spctl>h4 .tm-chev{margin-left:6px}
+    .tm-foldbar{display:flex;gap:6px;margin:0 0 8px}.tm-foldbar button{flex:1;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#aab3bd;border-radius:9px;padding:6px 8px;font:700 .72rem var(--tm-f);cursor:pointer}.tm-foldbar button:hover{color:#fff;border-color:rgba(255,255,255,.28)}
     .tm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
     .tm-stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:9px 6px;text-align:center}
     .tm-stat b{display:block;font-size:1.25rem;color:#fff}.tm-stat span{font-size:.64rem;color:#8b94a0;text-transform:uppercase;letter-spacing:.3px}
@@ -1156,7 +1160,7 @@ export function renderTacticalMap(host, session, ctx) {
             body.innerHTML = !o ? editEmptyHTML() : (sel.k === 'z' ? (isMarker(o) ? editMarkerHTML(o) : editZoneHTML(o)) : sel.k === 's' ? editShapeHTML(o) : editTextHTML(o));
         } else if (tab === 'list') { body.innerHTML = listShell(); renderList(); }
         else if (tab === 'manage') body.innerHTML = manageHTML();
-        else if (tab === 'spawn') body.innerHTML = spawnPanelHTML();
+        else if (tab === 'spawn') { body.innerHTML = spawnPanelHTML(); spFoldApply(); }
         else body.innerHTML = dataHTML();
     };
     host.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; renderPanel(); });
@@ -2053,6 +2057,42 @@ export function renderTacticalMap(host, session, ctx) {
         const r = e.target.closest('[data-sparea]'); if (!r || !SPW.st) return;
         const s = spSpecies(); if (!s) return; const ar = s.areas.find((a) => String(a.k) === r.dataset.sparea); if (!ar) return;
         spFocus(s, ar); requestAnimationFrame(() => { const el = [...spawnLb.children].find((x) => x.classList.contains('on')) || null; openSCard(s, ar, el); });
+    }, { signal });
+
+    // ---- cards da aba Spawn que abrem/fecham (clique no título). Fica salvo por card.
+    const spFoldKey = (card) => {
+        if (card.classList.contains('tm-spsp')) return 'especie';
+        const h = card.querySelector(':scope > h4'); if (!h) return null;
+        const t = (h.textContent || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ').trim().split(/\s+/).slice(0, 2).join('-');
+        return t || null;
+    };
+    const spFoldApply = () => {
+        const F = prefs.spawnFold || {};
+        body.querySelectorAll(':scope > .tm-card, .tm-card').forEach((card) => {
+            const h = card.querySelector(':scope > h4'), k = spFoldKey(card); if (!h || !k || card.dataset.fk) return;
+            card.dataset.fk = k; card.classList.add('tm-fold');
+            if (F[k]) card.classList.add('shut');
+            const c = document.createElement('i'); c.className = 'fas fa-chevron-down tm-chev'; h.appendChild(c);
+        });
+        if (!body.querySelector('.tm-foldbar')) {
+            const bar = document.createElement('div'); bar.className = 'tm-foldbar';
+            bar.innerHTML = '<button data-fold="shut"><i class="fas fa-compress"></i> Recolher todos</button><button data-fold="open"><i class="fas fa-expand"></i> Abrir todos</button>';
+            body.insertBefore(bar, body.firstChild);
+        }
+    };
+    body.addEventListener('click', (e) => {
+        if (tab !== 'spawn') return;
+        const fb = e.target.closest('[data-fold]');
+        if (fb) {
+            const shut = fb.dataset.fold === 'shut'; prefs.spawnFold = {};
+            body.querySelectorAll('.tm-card.tm-fold').forEach((c) => { if (c.classList.contains('tm-spctl')) return; c.classList.toggle('shut', shut); if (shut) prefs.spawnFold[c.dataset.fk] = 1; });
+            scheduleSave(); return;
+        }
+        const h = e.target.closest('.tm-card.tm-fold > h4'); if (!h || e.target.closest('button, select, input')) return;
+        const card = h.parentElement, k = card.dataset.fk, shut = !card.classList.contains('shut');
+        card.classList.toggle('shut', shut);
+        prefs.spawnFold = Object.assign({}, prefs.spawnFold || {}); if (shut) prefs.spawnFold[k] = 1; else delete prefs.spawnFold[k];
+        scheduleSave();
     }, { signal });
 
     const spawnInit = () => {
