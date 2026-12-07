@@ -205,6 +205,17 @@ function injectStyle() {
     .tm-comp td.up{color:#ffd24a}.tm-comp td.dn{color:#7dffb0}.tm-comp tr.sub td{color:#7f8a96;font-size:.68rem;text-align:left !important;font-weight:600;border:none;padding-top:2px}
     .tm-hbar{position:relative;height:12px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.06)}.tm-hbar i{position:absolute;top:0;bottom:0;opacity:.85;border-right:1px solid rgba(0,0,0,.35)}
     .tm-hax{display:flex;justify-content:space-between;font-size:.6rem;color:#7f8a96;margin-top:2px}
+    .tm-trhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}.tm-trhead>span{font-size:.76rem;color:#aab3bd}.tm-trhead .tm-achip{background:rgba(255,210,74,.14);color:#ffe08a;margin:0 0 0 4px}
+    .tm-achip small{font-weight:700;color:#cfd6dd;margin-left:2px}
+    .tm-todo>div{display:flex;gap:9px;padding:8px 9px;border-radius:9px;margin:5px 0;background:rgba(255,255,255,.04);font-size:.76rem;line-height:1.45;color:#cfd6dd}
+    .tm-todo>div>i{margin-top:3px;width:14px;text-align:center}.tm-todo .x{margin-top:5px}.tm-todo .x .tm-b{width:100%}
+    .tm-todo .go{background:rgba(46,204,113,.09)}.tm-todo .go>i{color:#2ecc71}.tm-todo .no>i{color:#ff8a8a}.tm-todo .lock>i{color:#8b94a0}.tm-todo .plus>i{color:#ffd24a}
+    .tm-more summary{cursor:pointer;color:#8b94a0;font-size:.7rem;margin-bottom:4px}
+    .tm-arow{display:grid;grid-template-columns:10px 26px 30px 1fr 34px auto 22px;align-items:center;gap:6px;padding:5px 4px;border-radius:7px;cursor:pointer;font-size:.78rem}
+    .tm-arow:hover{background:rgba(255,255,255,.05)}.tm-arow .sw{width:10px;height:10px;border-radius:3px;display:block}.tm-arow b{font-size:.82rem}.tm-arow .n{font-weight:800;text-align:right}
+    .tm-arow .sx{font-size:.7rem;white-space:nowrap}.tm-arow .sx i{font-style:normal;font-weight:700}.tm-arow .lk{text-align:center;color:#aab3bd;font-size:.72rem}.tm-arow .sit{text-align:right;white-space:nowrap}.tm-arow .sit .tm-badge{margin:0}
+    .tm-arow .st{border:none;background:none;color:#5b636c;cursor:pointer;font-size:.95rem;padding:0}.tm-arow .st.on{color:#ffd24a}
+    .tm-arow.tr{background:rgba(255,210,74,.07)}.tm-arow.hd{cursor:default;font:800 .58rem var(--tm-f);text-transform:uppercase;letter-spacing:.7px;color:#7f8a96;padding-bottom:2px}.tm-arow.hd:hover{background:none}.tm-arow.hd>*{font-size:.58rem !important;color:#7f8a96 !important}
         .tm-sa .tr{display:block;font:800 9.5px/1.2 var(--tm-f);color:#ffd24a}
     .tm-sa .sx{font:700 10px/1 var(--tm-f);margin-left:4px}.tm-sa .sx i{font-style:normal}
     .tm-sa .st{display:block;font:800 10px/1.25 var(--tm-f);margin-top:1px}
@@ -1743,10 +1754,11 @@ export function renderTacticalMap(host, session, ctx) {
         let add = null;
         if (st.ot.length > 1) {
             // entre as áreas de fora no limite, a mais prática (menos lagos para checar, mais juntos)
-            const lim = st.ot.filter((r) => r.a === st.oMin).map((r) => ({ r, lk: spLakes(r.ar) }))
-                .sort((x, y) => ((x.lk.n || 99) - (y.lk.n || 99)) || (x.lk.ext - y.lk.ext));
+            const mt = st.tr.every((r) => (spAreaNow(s, r.ar) || { f: 1 }).f === 0);
+            const lim = st.ot.filter((r) => r.a === st.oMin).map((r) => ({ r, lk: spLakes(r.ar), m: (spAreaNow(s, r.ar) || { m: 0 }).m }))
+                .sort((x, y) => (mt ? y.m - x.m : 0) || ((x.lk.n || 99) - (y.lk.n || 99)) || (x.lk.ext - y.lk.ext));
             const cand = lim[0].r, rest = st.ot.filter((r) => r !== cand), L2 = Math.min(...rest.map((r) => r.a));
-            add = { ar: cand.ar, a: cand.a, cap2: L2 * (T + 1), lk: lim[0].lk, many: lim.length > 1 };
+            add = { ar: cand.ar, a: cand.a, cap2: L2 * (T + 1), lk: lim[0].lk, many: lim.length > 1, m: lim[0].m, mt };
             if (add.cap2 <= st.cap) add = null;
         }
         const stuck = !!(lv && lv.queue > 0 && s.def && lv.animals >= s.def.total);
@@ -1800,33 +1812,37 @@ export function renderTacticalMap(host, session, ctx) {
         const sug = rk.slice(0, 3).map((x, i) => `<div class="tm-sp-row" data-sparea="${x.ar.k}"><i class="sw" style="background:${spColor(x.ar.n)}"></i><b>Área ${x.ar.n}</b>${i === 0 ? '<span class="tm-badge b">mais prática</span>' : ''}<em>${x.lk.n} ${x.lk.drink ? 'lago' : 'local'}${x.lk.n > 1 ? 's' : ''} · ${x.lk.ext >= 1000 ? spNum((x.lk.ext / 1000).toFixed(1)) + ' km' : x.lk.ext + ' m'}</em><button class="st" data-act="sp-trap" data-v="${x.ar.k}" title="Usar como spawn trap">★</button></div>`).join('');
         let h = `<div class="tm-card tm-gp"><h4><i class="fas fa-star"></i> Spawn trap</h4>`;
         if (!T.length) return h + `<div class="tm-sp-note" style="margin:0 0 6px">Qualquer área da espécie funciona como trap se for a mais vazia e você estiver a mais de 512 m dela. Marque a sua com ★ (na lista de áreas ou no card da área). Sugestões pelo número de lagos para checar:</div>${sug}${spAutoHTML(s)}</div>`;
-        const st = spTrapState(s), names = s.areas.filter((a) => T.includes(a.k)).map((a) => a.n).join(' + ');
-        h += `<div class="tm-sp-kv"><span>Trap escolhida</span><b style="color:#ffd24a">Área ${names}</b></div>`;
+        const st = spTrapState(s), trA = s.areas.filter((a) => T.includes(a.k));
+        const achip = (ar, extra) => `<span class="tm-achip" data-sparea="${ar.k}"><i style="background:${spColor(ar.n)}"></i>${ar.n}${extra != null ? ` <small>${extra}</small>` : ''}</span>`;
+        h += `<div class="tm-trhead"><span>Sua trap</span><div>${trA.map((a) => achip(a)).join('')}</div></div>`;
         if (!lv || !st) return h + `<div class="tm-sp-note">Sem save desta reserva: entre na reserva uma vez para o app ler as contagens.</div><div class="tm-actions" style="margin-top:6px"><button class="tm-b" data-act="sp-trapclear">Limpar trap</button></div></div>`;
         if (st.all) return h + `<div class="tm-st info"><i class="fas fa-circle-info"></i><div>Todas as áreas da espécie estão na trap: não há para onde fugir.</div></div></div>`;
-        const o = st.ot[0];
+        const P = spTrapPlan(s), o = st.ot[0], nTie = st.ot.filter((r) => r.a === o.a).length;
         const S = {
-            ok: ['ok', 'fa-circle-check', `<b>A trap é a mais vazia.</b> A próxima reposição vai para ela (${st.tMin} animais; a área de fora mais vazia, a ${o.ar.n}, tem ${o.a}).`],
-            tie: ['warn', 'fa-scale-balanced', `<b>Empate com a área ${o.ar.n}</b> (${o.a} animais). A reposição pode ir para qualquer uma das duas: abata mais um na trap ou deixe a área ${o.ar.n} encher.`],
-            bad: ['bad', 'fa-circle-xmark', `<b>A área ${o.ar.n} está mais vazia (${o.a})</b> que a trap (${st.tMin}). As reposições vão para lá até ela passar a trap.`]
+            ok: ['ok', 'fa-circle-check', `<b>Funcionando:</b> a trap é a área mais vazia, a próxima reposição vem para ela.`],
+            tie: ['warn', 'fa-scale-balanced', `<b>Empatada</b> com ${nTie > 1 ? `${nTie} áreas de fora` : `a área ${o.ar.n}`} (${o.a} cada). Ao abater na trap ela volta a ser a mais vazia.`],
+            bad: ['bad', 'fa-circle-xmark', `<b>Fora da trap tem área mais vazia</b> (área ${o.ar.n}, com ${o.a}). As reposições vão para lá até ela passar a trap. Não abata nela.`]
         }[st.status];
-        const P = spTrapPlan(s), pct = P.cap ? Math.min(100, Math.round(P.tSum / P.cap * 100)) : 0;
+        const pct = P.cap ? Math.min(100, Math.round(P.tSum / P.cap * 100)) : 0;
         h += `<div class="tm-st ${S[0]}"><i class="fas ${S[1]}"></i><div>${S[2]}</div></div>
-          <div class="tm-tiles"><div><b>${P.tSum}</b><span>na trap agora</span></div><div class="gold"><b>~${P.cap}</b><span>previsão: quanto ela segura</span></div></div>
+          <div class="tm-tiles" style="grid-template-columns:1fr 1fr 1fr"><div><b>${P.tSum}</b><span>na trap agora</span></div><div class="gold"><b>~${P.cap}</b><span>quanto segura</span></div><div><b style="color:${P.room ? '#7dffb0' : '#aab3bd'}">${P.room || '—'}</b><span>${P.room ? 'ainda cabem' : 'trap cheia'}</span></div></div>
           <div class="tm-meter"><i style="width:${pct}%"></i></div>
-          <div class="tm-sp-note" style="margin:0 0 4px">Cada área da trap recebe até empatar com a área de fora mais vazia (<b>${P.L}</b>). ${P.T > 1 ? `${P.T} áreas × ${P.L}` : `1 área × ${P.L}`} = ~${P.cap}.${P.room ? ` Ainda cabem <b>${P.room}</b>.` : ' <b>A trap está cheia.</b>'}</div>
-          
-          <div class="tm-blk"><h6><i class="fas fa-arrow-right-to-bracket" style="color:#2ecc71"></i> Puxar animais de fora para a trap</h6>
-          ${P.surplus.length ? `<p>Estas áreas têm animais <b>acima do limite (${P.L})</b>. Abata as sobras e <b>recolha</b>: ${P.room ? `elas renascem na trap. Dá para puxar até <b>${P.pull}</b> agora.` : 'como a trap está cheia, elas renascem nas áreas de fora mais vazias, e isso <b>sobe o limite</b> da trap.'}${P.herd ? ' Em rebanho, abata o bando inteiro para não gerar fujão.' : ''}${P.maxCap > P.cap ? ` Nivelando todas as áreas, a trap chega a <b>~${P.maxCap}</b>.` : ''}</p>
-          ${P.surplus.slice(0, 5).map((r) => `<div class="tm-sp-row" data-sparea="${r.ar.k}"><i class="sw" style="background:${spColor(r.ar.n)}"></i><b>Área ${r.ar.n}</b>${!P.maleTrap ? `<span class="tm-badge n">abata ${r.sob}</span>` : r.m ? `<span class="tm-badge n">abata ${Math.min(r.m, r.sob)} ♂</span>` : '<span class="tm-badge b">só ♀ · deixe</span>'}<em>${r.a} 🐾 · <span style="color:#3b9eff">♂${r.m}</span> <span style="color:#ff5fa2">♀${r.f}</span></em></div>`).join('')}${P.maleTrap && P.surplus.some((r) => r.f > 0) ? `<div class="tm-st warn"><i class="fas fa-venus"></i><div><b>Sua trap é só de machos.</b> Fêmea abatida fora renasce como fêmea na área mais vazia, e pode ser a trap. Para puxar para a trap, abata só os <b>machos</b> que sobram; as fêmeas sobrando ajudam a trap ficando onde estão.</div></div>` : ''}${P.surplus.length > 5 ? `<div class="tm-sp-note">+ ${P.surplus.length - 5} área${P.surplus.length - 5 > 1 ? 's' : ''} com sobra (${P.sobTot} no total)</div>` : ''}` : `<p>Nenhuma área de fora tem animal sobrando: todas estão no limite (${P.L}).</p>`}</div>
-          <div class="tm-blk"><h6><i class="fas fa-lock" style="color:#8b94a0"></i> Áreas de fora no limite (${P.atLim.length})</h6>
-          <p><b>Não precisa checar e não abata nelas.</b> Se uma cair abaixo de ${P.L}, ela vira a mais vazia, o limite da trap cai e as reposições vão para lá.</p>
-          <div>${spAreaChips(P.atLim, 14)}</div></div>
-          ${P.add ? `<div class="tm-blk"><h6><i class="fas fa-circle-plus" style="color:#ffd24a"></i> Quer mais animais na trap?</h6>
-          <p>Adicione a <b>área ${P.add.ar.n}</b>${P.add.many ? ` (entre as áreas no limite, é a mais prática: ${P.add.lk.n} ${P.add.lk.drink ? 'lago' : 'local'}${P.add.lk.n > 1 ? 's' : ''} para checar)` : ' (a de fora mais vazia)'}. A trap passa de <b>~${P.cap}</b> para <b>~${P.add.cap2}</b>.</p>
-          <div class="tm-actions"><button class="tm-b" data-act="sp-trap" data-v="${P.add.ar.k}"><i class="fas fa-star" style="color:#ffd24a"></i> Adicionar área ${P.add.ar.n}</button></div></div>` : ''}
-          <div class="tm-sp-note" style="margin-top:8px"><b>Confirmado no jogo:</b> a reposição vai para a área da espécie com menos animais; nenhuma área tem limite próprio. <b>Previsão</b> = conta feita com o save de agora; muda quando as áreas de fora mudam.</div>
-          <div class="tm-actions" style="margin-top:8px"><button class="tm-b${prefs.spawnRing !== false ? ' on' : ''}" data-act="sp-ring">${prefs.spawnRing !== false ? '<i class="fas fa-check"></i>' : ''} Círculo de 512 m</button><button class="tm-b" data-act="sp-trapclear">Limpar trap</button></div>${spAutoHTML(s)}</div>`;
+          <div class="tm-sp-note" style="margin:0 0 6px">${P.T} área${P.T > 1 ? 's' : ''} × ${P.L} (a área de fora mais vazia tem ${P.L}). A reposição vai sempre para a área com menos animais.</div>`;
+        // o que fazer agora
+        const todo = [];
+        const sur = P.surplus;
+        if (P.maleTrap) {
+            const mA = sur.filter((r) => r.m > 0), fA = sur.filter((r) => r.m === 0);
+            if (mA.length) todo.push(['go', 'fa-crosshairs', `<b>Abata os machos que sobram</b> e recolha: ${P.room ? 'eles voltam para a trap' : 'eles renascem nas áreas mais vazias e sobem o limite da trap'}.`, mA.map((r) => achip(r.ar, `${Math.min(r.m, r.sob)}♂`)).join('')]);
+            if (fA.length) todo.push(['no', 'fa-hand', `<b>Não abata aqui:</b> a sobra é só de fêmeas, e fêmea abatida pode renascer na sua trap de machos.`, fA.map((r) => achip(r.ar)).join('')]);
+        } else if (sur.length) {
+            todo.push(['go', 'fa-crosshairs', `<b>Abata as sobras</b> e recolha${P.herd ? ' (bando inteiro, para não gerar fujão)' : ''}: ${P.room ? 'elas voltam para a trap' : 'elas renascem nas áreas mais vazias e sobem o limite da trap'}.`, sur.slice(0, 10).map((r) => achip(r.ar, r.sob)).join('') + (sur.length > 10 ? `<span class="tm-achip more">+${sur.length - 10}</span>` : '')]);
+        }
+        if (P.atLim.length) todo.push(['lock', 'fa-lock', `<b>Não precisa checar:</b> ${P.atLim.length} área${P.atLim.length > 1 ? 's' : ''} no limite (${P.L}). Não abata nelas, senão o limite da trap cai.`, `<details class="tm-more"><summary>ver áreas</summary>${spAreaChips(P.atLim, 99)}</details>`]);
+        if (P.add) todo.push(['plus', 'fa-circle-plus', `<b>Quer mais animais?</b> Adicione a área ${P.add.ar.n}${P.add.mt && P.add.m ? ` (já tem ${P.add.m} ♂, ${P.add.lk.n} ${P.add.lk.drink ? 'lago' : 'local'}${P.add.lk.n > 1 ? 's' : ''})` : P.add.many ? ` (${P.add.lk.n} ${P.add.lk.drink ? 'lago' : 'local'}${P.add.lk.n > 1 ? 's' : ''}, a mais prática entre as do limite)` : ''}: a trap passa de ~${P.cap} para <b>~${P.add.cap2}</b>.`, `<button class="tm-b" data-act="sp-trap" data-v="${P.add.ar.k}"><i class="fas fa-star" style="color:#ffd24a"></i> Adicionar área ${P.add.ar.n}</button>`]);
+        if (todo.length) h += `<div class="tm-zsec" style="margin-top:4px">O que fazer agora</div><div class="tm-todo">${todo.map(([c, ic, t, x]) => `<div class="${c}"><i class="fas ${ic}"></i><div>${t}${x ? `<div class="x">${x}</div>` : ''}</div></div>`).join('')}</div>`;
+        const auto = '';
+        h += `<div class="tm-actions" style="margin-top:10px"><button class="tm-b${prefs.spawnRing !== false ? ' on' : ''}" data-act="sp-ring">${prefs.spawnRing !== false ? '<i class="fas fa-check"></i>' : ''} Círculo de 512 m</button><button class="tm-b" data-act="sp-trapclear">Limpar trap</button></div>${auto}</div>`;
         return h;
     };
     // ---- v7: vagas de fujão ----
@@ -1992,13 +2008,26 @@ export function renderTacticalMap(host, session, ctx) {
           <table class="tm-comp"><tr><th></th><th>jogo</th><th>agora</th></tr>${rowsC.join('')}</table>
           ${bar ? `<div class="tm-zsec" style="margin-top:10px">Rotina (hora do jogo)</div>${bar}` : ''}</div>`;
         h += spGuideHTML(s) + spTrapHTML(s) + spFujaoHTML(s);
-        const nx = spNext(s), rk = spRank(s), best = rk.length ? rk[0].ar.k : null;
-        const rows = s.areas.map((ar) => {
-            const now = spAreaNow(s, ar), rg = spRange(s, ar), lk = spLakes(ar), tr = spIsTrap(s, ar);
-            const isNx = nx && nx.tied.length <= 3 && nx.tied.some((r) => r.ar.k === ar.k);
-            return `<div class="tm-sp-row" data-sparea="${ar.k}"><i class="sw" style="background:${spColor(ar.n)}"></i><b>Área ${ar.n}</b>${isNx ? '<span class="tm-badge n">próxima</span>' : ''}${ar.k === best ? '<span class="tm-badge b">+ prática</span>' : ''}<em>${now ? `${now.a} 🐾 · ${now.g} gr · mín ${rg.min}/máx ${rg.max}` : `${spNum(ar.km2)} km²`}${lk.pts ? ` · ${lk.n} ${lk.drink ? 'lago' : 'local'}${lk.n > 1 ? 's' : ''}` : ''}</em><button class="st${tr ? ' on' : ''}" data-act="sp-trap" data-v="${ar.k}" title="${tr ? 'Tirar da spawn trap' : 'Usar como spawn trap'}">★</button></div>`;
+        const nx = spNext(s), rk = spRank(s), best = rk.length ? rk[0].ar.k : null, PLn = spTraps(s).length ? spTrapPlan(s) : null;
+        const sitOf = (ar, now) => {
+            if (!now) return '';
+            if (spIsTrap(s, ar)) return '<span class="tm-badge t">trap</span>';
+            if (PLn && !PLn.all) {
+                if (now.a > PLn.L) return PLn.maleTrap && now.m === 0 ? '<span class="tm-badge b">+' + (now.a - PLn.L) + ' ♀ deixe</span>' : '<span class="tm-badge n">+' + (now.a - PLn.L) + (PLn.maleTrap ? ' abata ♂' : ' sobra') + '</span>';
+                return '<span class="tm-badge b">🔒 limite</span>';
+            }
+            return nx && nx.tied.length <= 3 && nx.tied.some((r) => r.ar.k === ar.k) ? '<span class="tm-badge n">próxima</span>' : '';
+        };
+        const rows = s.areas.slice().sort((a, b) => (spIsTrap(s, b) - spIsTrap(s, a)) || (a.n - b.n)).map((ar) => {
+            const now = spAreaNow(s, ar), lk = spLakes(ar), tr = spIsTrap(s, ar);
+            return `<div class="tm-arow${tr ? ' tr' : ''}" data-sparea="${ar.k}"><i class="sw" style="background:${spColor(ar.n)}"></i><b>${ar.n}</b>
+              <span class="n">${now ? now.a : '—'}</span><span class="sx">${now ? `<i style="color:#3b9eff">♂${now.m}</i> <i style="color:#ff5fa2">♀${now.f}</i>` : ''}</span>
+              <span class="lk">${lk.pts ? `${lk.n}${ar.k === best ? '★' : ''}` : '—'}</span><span class="sit">${sitOf(ar, now)}</span>
+              <button class="st${tr ? ' on' : ''}" data-act="sp-trap" data-v="${ar.k}" title="${tr ? 'Tirar da spawn trap' : 'Usar como spawn trap'}">★</button></div>`;
         }).join('');
-        h += `<div class="tm-card"><h4>Áreas</h4>${rows}<div class="tm-sp-note">Clique numa área para ver os detalhes; ★ marca a spawn trap. "Próxima" = área com menos animais, que recebe a próxima reposição. Lagos = pontos de bebida a menos de 120 m contam como um lago. Mín/máx: menor e maior número visto na área desde que o app começou a registrar.</div></div>`;
+        h += `<div class="tm-card tm-areas"><h4>Áreas (${s.areas.length})</h4>
+          <div class="tm-arow hd"><i class="sw"></i><b>área</b><span class="n">🐾</span><span class="sx">♂ / ♀</span><span class="lk">lagos</span><span class="sit">situação</span><span class="st"></span></div>${rows}
+          <div class="tm-sp-note">Clique numa área para ver os detalhes; ★ à direita marca a trap. Lagos: pontos de bebida a menos de 120 m contam como um (★ = a área mais prática para checar).</div></div>`;
         h += spLogCardHTML(s) + spCmpHTML(s);
         return h;
     };
