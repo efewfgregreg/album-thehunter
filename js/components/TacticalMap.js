@@ -206,6 +206,9 @@ function injectStyle() {
     .tm-sp-row .st{border:none;background:transparent;color:#5b6570;cursor:pointer;font-size:.95rem;padding:0 2px}.tm-sp-row .st.on{color:#ffd24a}
     .tm-cmp{width:100%;border-collapse:collapse;font-size:.74rem}.tm-cmp th{color:#8b94a0;font-weight:700;text-align:right;padding:4px 3px;border-bottom:1px solid rgba(255,255,255,.1)}.tm-cmp th:first-child,.tm-cmp td:first-child{text-align:left}
     .tm-cmp td{padding:4px 3px;text-align:right;border-bottom:1px solid rgba(255,255,255,.05)}.tm-cmp tr.cur td{color:#ffd24a;font-weight:800}
+    .tm-pl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.tm-pl>div{background:rgba(255,255,255,.05);border-radius:9px;padding:7px 9px}.tm-pl b{display:block;font-size:1.35rem;line-height:1.1}.tm-pl span{font-size:.68rem;color:#8b94a0}.tm-pl .gold b{color:#ffd24a}
+    .tm-blk{border-top:1px solid rgba(255,255,255,.07);margin-top:8px;padding-top:7px}.tm-blk h6{margin:0 0 4px;font-size:.74rem;display:flex;align-items:center;gap:6px}.tm-blk p{margin:2px 0 5px;font-size:.72rem;color:#aab3bd;line-height:1.4}
+    .tm-achip{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:20px;background:rgba(255,255,255,.07);margin:0 4px 4px 0;cursor:pointer}.tm-achip i{width:8px;height:8px;border-radius:2px;display:inline-block}.tm-achip.more{cursor:default;color:#8b94a0}
     .tm-meter{height:7px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin:3px 0 6px}.tm-meter i{display:block;height:100%;background:linear-gradient(90deg,#2ecc71,#ffd24a)}
     .tm-scard{position:absolute;z-index:820;background:rgba(10,12,16,.97);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 13px;width:300px;font-size:.78rem;box-shadow:0 8px 24px rgba(0,0,0,.5);color:#e6ebf0}
     .tm-scard h5{margin:0 0 2px;font-size:.92rem}.tm-scard .s{color:#8b94a0;font-size:.72rem;margin-bottom:8px}
@@ -1585,6 +1588,12 @@ export function renderTacticalMap(host, session, ctx) {
           <div class="sec">Agora no seu save</div>
           ${now ? `<div class="big"><b>${now.a}</b><span>animais · ${sexTxt}</span></div>${kv('Como estão', esc(grpTxt(now.gs)))}` : '<div class="tm-sp-note" style="margin:0">Sem dados do save desta reserva. Entre na reserva uma vez para o app ler.</div>'}
           ${nextHTML ? `<div class="sec">Próxima reposição</div>${nextHTML}` : ''}
+          ${(() => {
+            const P = spTraps(s).length ? spTrapPlan(s) : null; if (!P || P.all || !now) return '';
+            if (isTrap) return `<div class="sec">Sua trap</div>${kv('Esta área deve segurar', `~${P.L}`, `agora tem ${now.a}${now.a < P.L ? ` · ainda cabem ${P.L - now.a}` : ' · cheia'}`)}${kv('Trap inteira', `${P.tSum} de ~${P.cap}`, `${P.T} área${P.T > 1 ? 's' : ''} na trap`)}`;
+            if (now.a > P.L) return `<div class="sec">Em relação à sua trap</div><div class="nx ok"><i class="fas fa-arrow-right-to-bracket"></i><div><b>${now.a - P.L} sobrando aqui.</b> Abata ${now.a - P.L === 1 ? 'esse' : `esses ${now.a - P.L}`} e recolha: ${now.a - P.L === 1 ? 'ele renasce' : 'eles renascem'} ${P.room ? 'na sua trap' : 'nas áreas mais vazias (a trap está cheia), e isso sobe o limite da trap'}. Pare quando esta área chegar a ${P.L}.</div></div>`;
+            return `<div class="sec">Em relação à sua trap</div><div class="nx no"><i class="fas fa-lock"></i><div><b>No limite (${P.L}). Não precisa checar.</b> Não abata aqui: se esta área cair, o limite da trap cai junto e as reposições vêm para cá.</div></div>`;
+          })()}
           <div class="sec">Números da área</div>
           ${kv('Média por área', `~${avg} animais`, 'total que o jogo define ÷ nº de áreas')}
           ${rg && rg.src === 'area' ? kv('Já variou entre', `${rg.min} e ${rg.max}`, `em ${rg.n} leituras do save`) : ''}
@@ -1689,6 +1698,29 @@ export function renderTacticalMap(host, session, ctx) {
         return { tr, ot, tMin, tMax, tSum, oMin, status, cap, risk };
     };
 
+    // ---- v7: plano da trap (previsão, sobras de fora, áreas no limite, sugestão de área extra) ----
+    const spTrapPlan = (s) => {
+        const st = spTrapState(s); if (!st || st.all) return st;
+        const lv = spLive(s), L = st.oMin, T = st.tr.length;
+        const surplus = st.ot.filter((r) => r.a > L).map((r) => ({ ...r, sob: r.a - L })).sort((a, b) => b.sob - a.sob);
+        const atLim = st.ot.filter((r) => r.a === L);
+        const room = Math.max(0, st.cap - st.tSum), sobTot = surplus.reduce((t, r) => t + r.sob, 0);
+        // sugestão: adicionar à trap a área de fora mais vazia (sem ela, o limite sobe)
+        let add = null;
+        if (st.ot.length > 1) {
+            // entre as áreas de fora no limite, a mais prática (menos lagos para checar, mais juntos)
+            const lim = st.ot.filter((r) => r.a === st.oMin).map((r) => ({ r, lk: spLakes(r.ar) }))
+                .sort((x, y) => ((x.lk.n || 99) - (y.lk.n || 99)) || (x.lk.ext - y.lk.ext));
+            const cand = lim[0].r, rest = st.ot.filter((r) => r !== cand), L2 = Math.min(...rest.map((r) => r.a));
+            add = { ar: cand.ar, a: cand.a, cap2: L2 * (T + 1), lk: lim[0].lk, many: lim.length > 1 };
+            if (add.cap2 <= st.cap) add = null;
+        }
+        const stuck = !!(lv && lv.queue > 0 && s.def && lv.animals >= s.def.total);
+        const K = st.tr.length + st.ot.length, liveSum = st.tSum + st.ot.reduce((t, r) => t + r.a, 0);
+        const maxCap = Math.floor(liveSum / K) * T, herd = spProfile(s).multi.length > 0;
+        return Object.assign({}, st, { maxCap, herd, L, T, surplus, atLim, room, sobTot, pull: Math.min(room, sobTot), add, stuck, queue: lv ? lv.queue : 0 });
+    };
+    const spAreaChips = (rows, max) => rows.slice(0, max).map((r) => `<span class="tm-achip" data-sparea="${r.ar.k}"><i style="background:${spColor(r.ar.n)}"></i>${r.ar.n}</span>`).join('') + (rows.length > max ? `<span class="tm-achip more">+${rows.length - max}</span>` : '');
     // card "Como grindar": método e regras da espécie nesta reserva
     const spGuideHTML = (s) => {
         const P = spProfile(s), lv = spLive(s), df = s.def || {};
@@ -1742,15 +1774,22 @@ export function renderTacticalMap(host, session, ctx) {
             tie: ['warn', 'fa-scale-balanced', `<b>Empate com a área ${o.ar.n}</b> (${o.a} animais). A reposição pode ir para qualquer uma das duas: abata mais um na trap ou deixe a área ${o.ar.n} encher.`],
             bad: ['bad', 'fa-circle-xmark', `<b>A área ${o.ar.n} está mais vazia (${o.a})</b> que a trap (${st.tMin}). As reposições vão para lá até ela passar a trap.`]
         }[st.status];
-        const back = Math.min(st.tSum, st.cap), pct = st.cap ? Math.min(100, Math.round(st.tSum / st.cap * 100)) : 0;
+        const P = spTrapPlan(s), pct = P.cap ? Math.min(100, Math.round(P.tSum / P.cap * 100)) : 0;
         h += `<div class="tm-st ${S[0]}"><i class="fas ${S[1]}"></i><div>${S[2]}</div></div>
-          <div class="tm-sp-kv"><span>Animais na trap agora</span><b>${st.tSum}</b></div>
-          <div class="tm-sp-kv"><span>Capacidade da trap (aprox.)</span><b>${st.cap}</b></div>
+          <div class="tm-pl"><div><b>${P.tSum}</b><span>na trap agora</span></div><div class="gold"><b>~${P.cap}</b><span>previsão: quanto ela segura</span></div></div>
           <div class="tm-meter"><i style="width:${pct}%"></i></div>
-          <div class="tm-sp-note" style="margin:0 0 6px">A trap recebe enquanto tiver menos animais que a área de fora mais vazia (${o.a}). Se você abater tudo o que está nela (${st.tSum}), cerca de <b>${back}</b> volta${back === 1 ? '' : 'm'} para a trap${st.tSum > back ? ` e ${st.tSum - back} ${st.tSum - back === 1 ? 'vai' : 'vão'} para fora` : ''}.</div>
-          <div class="tm-zsec">Áreas de fora mais vazias (para onde os animais fogem)</div>
-          ${st.risk.map((r, i) => `<div class="tm-sp-row" data-sparea="${r.ar.k}"><i class="sw" style="background:${spColor(r.ar.n)}"></i><b>Área ${r.ar.n}</b>${i === 0 ? '<span class="tm-badge b">define o limite</span>' : ''}<em>${r.a} 🐾${r.a < st.tMin ? ' · <span style="color:#ff8a8a">recebe antes da trap</span>' : r.a === st.tMin ? ' · <span style="color:#ffd24a">empata com a trap</span>' : ''}</em></div>`).join('')}
-          <div class="tm-sp-note">A área de fora mais vazia define quanto a trap segura. Para a trap segurar mais, não abata nessas áreas (deixe-as cheias) e, nas trocas, mande para elas fêmeas e animais pequenos.</div>
+          <div class="tm-sp-note" style="margin:0 0 4px">Cada área da trap recebe até empatar com a área de fora mais vazia (<b>${P.L}</b>). ${P.T > 1 ? `${P.T} áreas × ${P.L}` : `1 área × ${P.L}`} = ~${P.cap}.${P.room ? ` Ainda cabem <b>${P.room}</b>.` : ' <b>A trap está cheia.</b>'}</div>
+          ${P.stuck ? `<div class="tm-st warn"><i class="fas fa-hourglass-half"></i><div><b>${P.queue} abatidos esperando e população cheia.</b> Enquanto essa fila não esvaziar, quem você abate demora a voltar. A previsão vale depois disso.</div></div>` : ''}
+          <div class="tm-blk"><h6><i class="fas fa-arrow-right-to-bracket" style="color:#2ecc71"></i> Puxar animais de fora para a trap</h6>
+          ${P.surplus.length ? `<p>Estas áreas têm animais <b>acima do limite (${P.L})</b>. Abata as sobras e <b>recolha</b>: ${P.room ? `elas renascem na trap. Dá para puxar até <b>${P.pull}</b> agora.` : 'como a trap está cheia, elas renascem nas áreas de fora mais vazias, e isso <b>sobe o limite</b> da trap.'}${P.herd ? ' Em rebanho, abata o bando inteiro para não gerar fujão.' : ''}${P.maxCap > P.cap ? ` Nivelando todas as áreas, a trap chega a <b>~${P.maxCap}</b>.` : ''}</p>
+          ${P.surplus.slice(0, 5).map((r) => `<div class="tm-sp-row" data-sparea="${r.ar.k}"><i class="sw" style="background:${spColor(r.ar.n)}"></i><b>Área ${r.ar.n}</b><span class="tm-badge n">abata ${r.sob}</span><em>${r.a} animais</em></div>`).join('')}${P.surplus.length > 5 ? `<div class="tm-sp-note">+ ${P.surplus.length - 5} área${P.surplus.length - 5 > 1 ? 's' : ''} com sobra (${P.sobTot} no total)</div>` : ''}` : `<p>Nenhuma área de fora tem animal sobrando: todas estão no limite (${P.L}).</p>`}</div>
+          <div class="tm-blk"><h6><i class="fas fa-lock" style="color:#8b94a0"></i> Áreas de fora no limite (${P.atLim.length})</h6>
+          <p><b>Não precisa checar e não abata nelas.</b> Se uma cair abaixo de ${P.L}, ela vira a mais vazia, o limite da trap cai e as reposições vão para lá.</p>
+          <div>${spAreaChips(P.atLim, 14)}</div></div>
+          ${P.add ? `<div class="tm-blk"><h6><i class="fas fa-circle-plus" style="color:#ffd24a"></i> Quer mais animais na trap?</h6>
+          <p>Adicione a <b>área ${P.add.ar.n}</b>${P.add.many ? ` (entre as áreas no limite, é a mais prática: ${P.add.lk.n} ${P.add.lk.drink ? 'lago' : 'local'}${P.add.lk.n > 1 ? 's' : ''} para checar)` : ' (a de fora mais vazia)'}. A trap passa de <b>~${P.cap}</b> para <b>~${P.add.cap2}</b>.</p>
+          <div class="tm-actions"><button class="tm-b" data-act="sp-trap" data-v="${P.add.ar.k}"><i class="fas fa-star" style="color:#ffd24a"></i> Adicionar área ${P.add.ar.n}</button></div></div>` : ''}
+          <div class="tm-sp-note" style="margin-top:8px"><b>Confirmado no jogo:</b> a reposição vai para a área da espécie com menos animais; nenhuma área tem limite próprio. <b>Previsão</b> = conta feita com o save de agora; muda quando as áreas de fora mudam.</div>
           <div class="tm-actions" style="margin-top:8px"><button class="tm-b${prefs.spawnRing !== false ? ' on' : ''}" data-act="sp-ring">${prefs.spawnRing !== false ? '<i class="fas fa-check"></i>' : ''} Círculo de 512 m</button><button class="tm-b" data-act="sp-trapclear">Limpar trap</button></div>${spAutoHTML(s)}</div>`;
         return h;
     };
