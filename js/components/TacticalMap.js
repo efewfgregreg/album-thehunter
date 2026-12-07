@@ -193,7 +193,14 @@ function injectStyle() {
     .tm-sa.empty{opacity:.55}
     .tm-sa.trap{border-width:2.5px;border-color:#ffd24a;box-shadow:0 0 0 2px rgba(255,210,74,.35),0 2px 6px rgba(0,0,0,.5)}
     .tm-sa .nx{display:block;font:800 9.5px/1.2 var(--tm-f);color:#7dffb0;letter-spacing:.02em}
-    .tm-sa .tr{display:block;font:800 9.5px/1.2 var(--tm-f);color:#ffd24a}
+.tm-spctl h4{display:flex;align-items:center;gap:7px}.tm-ico{margin-left:auto;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#cfd6dd;border-radius:8px;width:28px;height:26px;cursor:pointer}.tm-ico:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+    .tm-sp-live{font-size:.72rem;color:#8b94a0;display:flex;gap:6px;align-items:baseline;line-height:1.4}.tm-sp-live i{font-size:7px}.tm-sp-live i.ok{color:#2ecc71}.tm-sp-live i.bad{color:#ff6b6b}
+    .tm-spsel{width:100%;font-weight:700;padding:9px 10px;border-radius:10px}.tm-spsel optgroup{font-weight:800;color:#ffd24a;background:#14181d}.tm-spsel option{color:#e6ebf0;font-weight:600}
+    .tm-sws{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}.tm-sw{min-width:0;display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#aab3bd;font:700 .76rem var(--tm-f);cursor:pointer}
+    .tm-sw span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm-sw em{width:24px;height:13px;border-radius:9px;background:rgba(255,255,255,.15);position:relative;flex:0 0 auto}.tm-sw em:after{content:'';position:absolute;left:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#8b94a0;transition:.15s}
+    .tm-sw.pt{justify-content:center}.tm-sw.pt span{flex:0 1 auto}.tm-sw.pt.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent)}.tm-sw.pt:not(.on){opacity:.6}
+    .tm-sw.on{color:#fff;border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.08)}.tm-sw.on em{background:#2ecc71}.tm-sw.on em:after{left:13px;background:#fff}
+        .tm-sa .tr{display:block;font:800 9.5px/1.2 var(--tm-f);color:#ffd24a}
     .tm-sa .sx{font:700 10px/1 var(--tm-f);margin-left:4px}.tm-sa .sx i{font-style:normal}
     .tm-sa .st{display:block;font:800 10px/1.25 var(--tm-f);margin-top:1px}
     .tm-sa.sob{border-color:#2ecc71;box-shadow:0 0 0 2px rgba(46,204,113,.35),0 2px 6px rgba(0,0,0,.5)}.tm-sa.sob .st{color:#7dffb0}
@@ -1924,18 +1931,25 @@ export function renderTacticalMap(host, session, ctx) {
         const s = spSpecies(), pts = spPts(), xf = spXform();
         const opts = SPW.st.species.filter((x) => x.def && x.def.total > 0 && x.used !== false).map((x) => ({ x, n: spName(x) })).sort((a, b) => a.n.localeCompare(b.n));
         const cur = s ? s.key : '';
-        const sel = `<select class="tm-in" data-spsel="1" style="width:100%"><option value=""${prefs.spawnSp ? '' : ' selected'}>Seguir o animal ativo do mapa</option>${opts.map(({ x, n }) => `<option value="${esc(x.slug || x.key)}"${prefs.spawnSp && x.key === cur ? ' selected' : ''}>${esc(n)}${x.def && x.def.great_ones_limit ? ' ★ Great One' : SP_SOON[x.key] ? ' ★ Great One (' + SP_SOON[x.key].slice(0, 3) + '.)' : ''}</option>`).join('')}</select>`;
-        const tg = (act, on, label) => `<button class="tm-b${on ? ' on' : ''}" data-act="${act}">${on ? '<i class="fas fa-check"></i>' : ''} ${label}</button>`;
-        let h = `<div class="tm-card"><h4>Áreas de spawn</h4>
-          <div class="tm-actions">${tg('sp-on', spOn(), 'Mostrar áreas')}${tg('sp-lbl', prefs.spawnLabels !== false, 'Números')}</div>
-          <div class="tm-zsec" style="margin-top:8px">Pontos do jogo (onde as zonas podem nascer)</div>
-          <div class="tm-actions">${['f', 'd', 'r'].map((t) => `<button class="tm-b${pts[t] ? ' on' : ''}" data-act="sp-pt" data-v="${t}"><i class="fas fa-circle" style="color:${SP_PTS[t].col}"></i> ${SP_PTS[t].label}</button>`).join('')}</div>
-          <div class="tm-zsec" style="margin-top:8px">Transparência</div>
+        const isGO = (x) => !!(x.def && x.def.great_ones_limit), isSoon = (x) => !!SP_SOON[x.key];
+        const optH = (x, n, extra) => `<option value="${esc(x.slug || x.key)}"${prefs.spawnSp && x.key === cur ? ' selected' : ''}>${esc(n)}${extra || ''}</option>`;
+        const goL = opts.filter(({ x }) => isGO(x)), soonL = opts.filter(({ x }) => !isGO(x) && isSoon(x)), othL = opts.filter(({ x }) => !isGO(x) && !isSoon(x));
+        const sel = `<select class="tm-in tm-spsel" data-spsel="1"><option value=""${prefs.spawnSp ? '' : ' selected'}>${!prefs.spawnSp && s ? `Automático: ${esc(spName(s))}` : 'Automático (animal ativo no mapa)'}</option>
+            ${goL.length ? `<optgroup label="★ Com Great One">${goL.map(({ x, n }) => optH(x, n)).join('')}</optgroup>` : ''}
+            ${soonL.length ? `<optgroup label="★ Great One chegando">${soonL.map(({ x, n }) => optH(x, n, ` (${SP_SOON[x.key].slice(0, 3)}.)`)).join('')}</optgroup>` : ''}
+            ${othL.length ? `<optgroup label="Outros animais">${othL.map(({ x, n }) => optH(x, n)).join('')}</optgroup>` : ''}</select>`;
+        const sw = (act, on, label, ico) => `<button class="tm-sw${on ? ' on' : ''}" data-act="${act}"><i class="fas ${ico}"></i><span>${label}</span><em></em></button>`;
+        const curTag = s ? `${isGO(s) ? '<span class="tm-badge t">GREAT ONE</span>' : isSoon(s) ? `<span class="tm-badge s">GO EM ${SP_SOON[s.key].slice(0, 3).toUpperCase()}.</span>` : ''}` : '';
+        let h = `<div class="tm-card tm-spctl"><h4><i class="fas fa-draw-polygon"></i> Áreas de spawn<button class="tm-ico" data-act="sp-reload" title="Ler o save de novo agora"><i class="fas fa-rotate"></i></button></h4>
+          <div class="tm-sp-live"><i class="fas fa-circle ${SPW.err ? 'bad' : 'ok'}"></i><span>${SPW.err === 'no-folder' ? 'Vincule a pasta do save no app para ver as contagens.' : SPW.err ? 'Erro ao ler o save (' + esc(SPW.err) + ')' : SPW.at ? `Lido do save às <b>${SPW.at}</b> · atualiza sozinho quando o jogo grava` : 'Lendo o save…'}</span></div>
+          <div class="tm-zsec" style="margin-top:10px">Animal ${curTag}</div>${sel}
+          <div class="tm-zsec" style="margin-top:12px">No mapa</div>
+          <div class="tm-sws">${sw('sp-on', spOn(), 'Áreas', 'fa-vector-square')}${sw('sp-lbl', prefs.spawnLabels !== false, 'Etiquetas', 'fa-tag')}</div>
+          <div class="tm-zsec" style="margin-top:12px">Onde as zonas podem nascer</div>
+          <div class="tm-sws">${['f', 'd', 'r'].map((t) => `<button class="tm-sw pt${pts[t] ? ' on' : ''}" data-act="sp-pt" data-v="${t}" style="--pc:${SP_PTS[t].col}"><i class="fas ${pts[t] ? 'fa-circle-check' : 'fa-circle'}" style="color:${SP_PTS[t].col}"></i><span>${SP_PTS[t].label}</span></button>`).join('')}</div>
+          <div class="tm-zsec" style="margin-top:12px;display:flex;justify-content:space-between">Transparência das áreas <b style="color:#e6ebf0">${Math.round(spAlpha() * 100)}%</b></div>
           <input type="range" min="0.1" max="0.7" step="0.05" value="${spAlpha()}" data-spalpha="1" style="width:100%">
-          <div class="tm-zsec" style="margin-top:8px">Animal</div>${sel}
-          ${!xf ? '<div class="tm-gi-warn" style="margin-top:8px">Para ver as áreas, use o fundo "Mapa do jogo" (aba Dados).</div>' : ''}
-          <div class="tm-actions" style="margin-top:8px"><button class="tm-b" data-act="sp-reload"><i class="fas fa-rotate"></i> Atualizar agora</button></div>
-          <div class="tm-sp-note">${SPW.at ? `Lido do save às ${SPW.at}. ` : ''}Atualiza sozinho quando o jogo grava.${SPW.err === 'no-folder' ? ' Vincule a pasta do save no app para ver as contagens.' : SPW.err ? ' (' + esc(SPW.err) + ')' : ''}</div></div>`;
+          ${!xf ? '<div class="tm-gi-warn" style="margin-top:8px">Para ver as áreas, use o fundo "Mapa do jogo" (aba Dados).</div>' : ''}</div>`;
         if (!s) return h + `<div class="tm-card"><div class="tm-sp-note">${esc(nameOf(prefs.active))} não tem áreas de spawn nesta reserva. Escolha outro animal acima.</div></div>`;
         const lv = spLive(s), df = s.def || {};
         const GT = { solo_m: 'Solitários ♂', solo_f: 'Solitárias ♀', grupo_m: 'Grupos de machos', grupo_f: 'Grupos de fêmeas', grupo_misto: 'Grupos mistos' };
