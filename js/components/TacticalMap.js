@@ -1770,7 +1770,7 @@ export function renderTacticalMap(host, session, ctx) {
         const tips = [];
         tips.push('<b>Recolha todo abate.</b> Recolhido entra na fila na hora; deixado no chão continua contando no grupo e só sai depois (~60 min) ou quando você sai do mapa.');
         tips.push(`<b>Respawn a cada ${spIvTxt(s)}</b> (tempo real, contado desde que você entrou na reserva). Descansar ou mudar a hora não acelera.`);
-        tips.push('<b>Fique a mais de 512 m</b> do centro da área-trap enquanto espera: perto de você o jogo manda a reposição para outra área.');
+        tips.push('<b>Na hora do respawn, fique fora do círculo tracejado da trap.</b> O círculo marca 512 m do centro da área. Se você estiver dentro dele quando o jogo for repor, ele pula a trap e manda o animal para a próxima área mais vazia (vira fujão). Abata, saia do círculo, espere o respawn e só então volte para caçar.');
         if (P.go) tips.push('<b>Great One:</b> não saia pro menu com abates ainda na fila (abates que passam por salvar/sair perdem a chance). A chance é só na reposição.');
         if (P.multi.length) tips.push('<b>Deixe no mínimo 2 animais em cada zona.</b> Grupo com 1 animal vira "solo" e nunca mais é completado; os abatidos criam zona nova em outro lugar.');
         if (P.multi.length) tips.push('<b>Abate parcial gera fujão:</b> quem sobra no grupo fica, e o abatido vai completar um grupo sorteado em qualquer área. Para a trap, abata o grupo inteiro.');
@@ -1788,7 +1788,6 @@ export function renderTacticalMap(host, session, ctx) {
           ${P.multi.length ? `<div class="tm-sp-kv"><span>Em grupos</span><b><span style="color:#3b9eff">♂${P.grpM}</span> <span style="color:#ff5fa2">♀${P.grpF}</span></b></div>` : ''}
           ${P.maxMixM ? `<div class="tm-sp-kv"><span>Máx. de machos por grupo misto</span><b>${P.maxMixM}</b></div>` : ''}
           <div class="tm-sp-kv"><span>Respawn (cada conferência)</span><b>${spIvTxt(s)}</b></div>
-          ${P.go ? `<div class="tm-sp-kv"><span>Great One</span><b>até ${P.goLim} vivos · 1 por grupo</b></div>` : ''}
           ${pop}
           ${spBack(s) ? `<div class="tm-sp-kv"><span>Ainda vão renascer</span><b>${spBack(s)}</b></div>` : ''}
           
@@ -1989,7 +1988,6 @@ export function renderTacticalMap(host, session, ctx) {
           <div class="tm-tiles" style="grid-template-columns:1fr 1fr 1fr"><div><b>${s.areas.length}</b><span>áreas</span></div><div><b>${lv ? lv.animals : '—'}<small>/${df.total || '?'}</small></b><span>vivos / do jogo</span></div><div><b>~${df.total ? spNum((df.total / s.areas.length).toFixed(1)) : '?'}</b><span>por área</span></div></div>
           ${lv ? `<div class="tm-sp-kv"><span>${onlySolo ? 'Todos solitários' : 'Bandos agora'}</span><b>${onlySolo ? `${lv.animals} animais` : `${lv.groups} (incl. solitários)`}</b></div>` : '<div class="tm-sp-kv"><span>Agora no save</span><b>sem save desta reserva</b></div>'}
           ${spBack(s) ? `<div class="tm-sp-kv"><span>Ainda vão renascer</span><b>${spBack(s)}</b></div>` : ''}
-          ${df.great_ones_limit ? `<div class="tm-sp-kv"><span>Great One</span><b>até ${df.great_ones_limit} vivos ao mesmo tempo</b></div>` : ''}
           <div class="tm-zsec" style="margin-top:10px">Composição: definido pelo jogo × agora</div>
           <table class="tm-comp"><tr><th></th><th>jogo</th><th>agora</th></tr>${rowsC.join('')}</table>
           ${bar ? `<div class="tm-zsec" style="margin-top:10px">Rotina (hora do jogo)</div>${bar}` : ''}</div>`;
