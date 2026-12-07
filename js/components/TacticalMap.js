@@ -200,6 +200,11 @@ function injectStyle() {
     .tm-sw span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm-sw em{width:24px;height:13px;border-radius:9px;background:rgba(255,255,255,.15);position:relative;flex:0 0 auto}.tm-sw em:after{content:'';position:absolute;left:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#8b94a0;transition:.15s}
     .tm-sw.pt{justify-content:center}.tm-sw.pt span{flex:0 1 auto}.tm-sw.pt.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent)}.tm-sw.pt:not(.on){opacity:.6}
     .tm-sw.on{color:#fff;border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.08)}.tm-sw.on em{background:#2ecc71}.tm-sw.on em:after{left:13px;background:#fff}
+    .tm-tiles b small{font-size:.72rem;color:#8b94a0;font-weight:700}
+    .tm-comp{width:100%;border-collapse:collapse;font-size:.78rem}.tm-comp th{font:800 .6rem var(--tm-f);color:#7f8a96;text-transform:uppercase;letter-spacing:.8px;text-align:right;padding:2px 4px}.tm-comp td{padding:4px;border-bottom:1px solid rgba(255,255,255,.06)}.tm-comp td:nth-child(n+2){text-align:right;font-weight:800;width:52px}
+    .tm-comp td.up{color:#ffd24a}.tm-comp td.dn{color:#7dffb0}.tm-comp tr.sub td{color:#7f8a96;font-size:.68rem;text-align:left !important;font-weight:600;border:none;padding-top:2px}
+    .tm-hbar{position:relative;height:12px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.06)}.tm-hbar i{position:absolute;top:0;bottom:0;opacity:.85;border-right:1px solid rgba(0,0,0,.35)}
+    .tm-hax{display:flex;justify-content:space-between;font-size:.6rem;color:#7f8a96;margin-top:2px}
         .tm-sa .tr{display:block;font:800 9.5px/1.2 var(--tm-f);color:#ffd24a}
     .tm-sa .sx{font:700 10px/1 var(--tm-f);margin-left:4px}.tm-sa .sx i{font-style:normal}
     .tm-sa .st{display:block;font:800 10px/1.25 var(--tm-f);margin-top:1px}
@@ -218,7 +223,7 @@ function injectStyle() {
     .tm-sp-row .st{border:none;background:transparent;color:#5b6570;cursor:pointer;font-size:.95rem;padding:0 2px}.tm-sp-row .st.on{color:#ffd24a}
     .tm-cmp{width:100%;border-collapse:collapse;font-size:.74rem}.tm-cmp th{color:#8b94a0;font-weight:700;text-align:right;padding:4px 3px;border-bottom:1px solid rgba(255,255,255,.1)}.tm-cmp th:first-child,.tm-cmp td:first-child{text-align:left}
     .tm-cmp td{padding:4px 3px;text-align:right;border-bottom:1px solid rgba(255,255,255,.05)}.tm-cmp tr.cur td{color:#ffd24a;font-weight:800}
-    .tm-pl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.tm-pl>div{background:rgba(255,255,255,.05);border-radius:9px;padding:7px 9px}.tm-pl b{display:block;font-size:1.35rem;line-height:1.1}.tm-pl span{font-size:.68rem;color:#8b94a0}.tm-pl .gold b{color:#ffd24a}
+    .tm-tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.tm-tiles>div{background:rgba(255,255,255,.05);border-radius:9px;padding:7px 9px}.tm-tiles b{display:block;font-size:1.35rem;line-height:1.1}.tm-tiles span{font-size:.68rem;color:#8b94a0}.tm-tiles .gold b{color:#ffd24a}
     .tm-blk{border-top:1px solid rgba(255,255,255,.07);margin-top:8px;padding-top:7px}.tm-blk h6{margin:0 0 4px;font-size:.74rem;display:flex;align-items:center;gap:6px}.tm-blk p{margin:2px 0 5px;font-size:.72rem;color:#aab3bd;line-height:1.4}
     .tm-achip{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:20px;background:rgba(255,255,255,.07);margin:0 4px 4px 0;cursor:pointer}.tm-achip i{width:8px;height:8px;border-radius:2px;display:inline-block}.tm-achip.more{cursor:default;color:#8b94a0}
     .tm-meter{height:7px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin:3px 0 6px}.tm-meter i{display:block;height:100%;background:linear-gradient(90deg,#2ecc71,#ffd24a)}
@@ -611,7 +616,7 @@ export function renderTacticalMap(host, session, ctx) {
             d.className = 'tm-pin' + (sel && sel.k === 'z' && sel.i === i ? ' sel' : '') + (z.goneFromGame ? ' gone' : '');
             d.style.left = z.x + '%'; d.style.top = z.y + '%'; d.style.setProperty('--ps', (parseFloat(z.scale) || 1) * (prefs.pinScale || PIN_DEF));
             d.style.setProperty('--c', isMarker(z) ? (z.color || '#f5a020') : COMP[compKey(z)].color);
-            d.innerHTML = pinHTML(z) + (labelOf(z) ? `<div class="tm-pl">${esc(labelOf(z))}</div>` : '');
+            d.innerHTML = pinHTML(z) + (labelOf(z) ? `<div class="tm-tiles">${esc(labelOf(z))}</div>` : '');
             d.addEventListener('pointerdown', (e) => startDrag(e, 'z', i));
             d.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !drag) showTip(z, d); });
             d.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
@@ -1804,7 +1809,7 @@ export function renderTacticalMap(host, session, ctx) {
         }[st.status];
         const P = spTrapPlan(s), pct = P.cap ? Math.min(100, Math.round(P.tSum / P.cap * 100)) : 0;
         h += `<div class="tm-st ${S[0]}"><i class="fas ${S[1]}"></i><div>${S[2]}</div></div>
-          <div class="tm-pl"><div><b>${P.tSum}</b><span>na trap agora</span></div><div class="gold"><b>~${P.cap}</b><span>previsão: quanto ela segura</span></div></div>
+          <div class="tm-tiles"><div><b>${P.tSum}</b><span>na trap agora</span></div><div class="gold"><b>~${P.cap}</b><span>previsão: quanto ela segura</span></div></div>
           <div class="tm-meter"><i style="width:${pct}%"></i></div>
           <div class="tm-sp-note" style="margin:0 0 4px">Cada área da trap recebe até empatar com a área de fora mais vazia (<b>${P.L}</b>). ${P.T > 1 ? `${P.T} áreas × ${P.L}` : `1 área × ${P.L}`} = ~${P.cap}.${P.room ? ` Ainda cabem <b>${P.room}</b>.` : ' <b>A trap está cheia.</b>'}</div>
           
@@ -1952,18 +1957,38 @@ export function renderTacticalMap(host, session, ctx) {
           ${!xf ? '<div class="tm-gi-warn" style="margin-top:8px">Para ver as áreas, use o fundo "Mapa do jogo" (aba Dados).</div>' : ''}</div>`;
         if (!s) return h + `<div class="tm-card"><div class="tm-sp-note">${esc(nameOf(prefs.active))} não tem áreas de spawn nesta reserva. Escolha outro animal acima.</div></div>`;
         const lv = spLive(s), df = s.def || {};
-        const GT = { solo_m: 'Solitários ♂', solo_f: 'Solitárias ♀', grupo_m: 'Grupos de machos', grupo_f: 'Grupos de fêmeas', grupo_misto: 'Grupos mistos' };
-        const grp = (df.grupos || []).map((g) => `<div class="tm-sp-kv"><span>${GT[g.tipo] || g.tipo}${g.max > 1 ? ` (até ${g.max})` : ''}</span><b>${g.machos ? `<span style="color:#3b9eff">♂${g.machos}</span> ` : ''}${g.femeas ? `<span style="color:#ff5fa2">♀${g.femeas}</span>` : ''}</b></div>`).join('');
+        const GT = { solo_m: 'Solitários', solo_f: 'Solitárias', grupo_m: 'Bandos de machos', grupo_f: 'Bandos de fêmeas', grupo_misto: 'Bandos mistos' };
+        // vivos agora por tipo: solitários (grupo de 1) e em bandos (2+), por sexo
+        const alive = { sm: 0, sf: 0, gm: 0, gf: 0 };
+        if (lv) Object.values(lv.areas || {}).forEach((a) => (a.gs || []).forEach((g) => { if (g[0] === 1) { alive.sm += g[1]; alive.sf += g[2]; } else { alive.gm += g[1]; alive.gf += g[2]; } }));
+        const G = df.grupos || [], solo = G.filter((g) => g.max === 1), multi = G.filter((g) => g.max > 1);
+        const cell = (def, now) => `<td>${def}</td><td class="${lv ? (now > def ? 'up' : now < def ? 'dn' : 'eq') : ''}">${lv ? now : '—'}</td>`;
+        const rowsC = [];
+        solo.forEach((g) => { const m = !!g.machos; rowsC.push(`<tr><td>${GT[g.tipo] || g.tipo} <span style="color:${m ? '#3b9eff' : '#ff5fa2'}">${m ? '♂' : '♀'}</span></td>${cell(m ? g.machos : g.femeas, m ? alive.sm : alive.sf)}</tr>`); });
+        if (multi.length) {
+            const dm = multi.reduce((t, g) => t + (g.machos || 0), 0), dfm = multi.reduce((t, g) => t + (g.femeas || 0), 0);
+            const tip = multi.map((g) => `${GT[g.tipo] || g.tipo} até ${g.max}${g.max_m && g.max_f ? ` (máx. ♂${g.max_m} ♀${g.max_f})` : ''}`).join(' · ');
+            if (dm) rowsC.push(`<tr><td>Em bandos <span style="color:#3b9eff">♂</span></td>${cell(dm, alive.gm)}</tr>`);
+            if (dfm) rowsC.push(`<tr><td>Em bandos <span style="color:#ff5fa2">♀</span></td>${cell(dfm, alive.gf)}</tr>`);
+            rowsC.push(`<tr class="sub"><td colspan="3">${esc(tip)}</td></tr>`);
+        }
+        // horário das necessidades: barra de 24 h
         const NT = { comida: SP_PTS.f, bebida: SP_PTS.d, descanso: SP_PTS.r };
-        const hrs = (df.horarios || []).map((x) => `<span class="tm-chip" style="color:${(NT[x.tipo] || {}).col || '#fff'}">${String(Math.round(x.inicio_h)).padStart(2, '0')}h ${x.tipo}</span>`).join('');
-        h += `<div class="tm-card"><h4>${esc(spName(s))}</h4>
-          <div class="tm-sp-kv"><span>Áreas de spawn</span><b>${s.areas.length}</b></div>
-          <div class="tm-sp-kv"><span>Total definido pelo jogo</span><b>${df.total || '?'} animais</b></div>
-          ${lv ? `<div class="tm-sp-kv"><span>Agora no save</span><b>${lv.animals} animais · ${lv.groups} grupos</b></div>${spBack(s) ? `<div class="tm-sp-kv"><span>Ainda vão renascer</span><b>${spBack(s)}</b></div>` : ''}` : '<div class="tm-sp-kv"><span>Agora no save</span><b>sem save desta reserva</b></div>'}
-          ${df.great_ones_limit ? `<div class="tm-sp-kv"><span>Limite de Great One</span><b>${df.great_ones_limit}</b></div>` : ''}
-          <div class="tm-zsec" style="margin-top:8px">Composição definida</div>${grp}
-          ${hrs ? `<div class="tm-zsec" style="margin-top:8px">Início de cada necessidade (hora do jogo)</div><div class="tm-chips">${hrs}</div>` : ''}</div>`;
-        h = h.replace('<div class="tm-zsec" style="margin-top:8px">Composição definida</div>', '<div class="tm-zsec" style="margin-top:8px">Composição definida pelo jogo</div>');
+        const H = (df.horarios || []).slice().sort((a, b) => a.inicio_h - b.inicio_h);
+        const segs = [];
+        H.forEach((x, k) => { const a = x.inicio_h, b = k + 1 < H.length ? H[k + 1].inicio_h : 24 + H[0].inicio_h; const L = segs[segs.length - 1]; if (L && L.t === x.tipo) L.b = b; else segs.push({ t: x.tipo, a, b }); });
+        if (segs.length > 1 && segs[0].t === segs[segs.length - 1].t && segs[0].a === 0) { segs[segs.length - 1].b = 24 + segs[0].b; segs.shift(); }
+        const bar = H.length ? `<div class="tm-hbar">${segs.flatMap((g) => g.b > 24 ? [{ ...g, b: 24 }, { ...g, a: 0, b: g.b - 24 }] : [g]).map((g) => `<i style="left:${g.a / 24 * 100}%;width:${(g.b - g.a) / 24 * 100}%;background:${(NT[g.t] || {}).col || '#888'}" title="${String(Math.round(g.a)).padStart(2, '0')}h–${String(Math.round(g.b) % 24).padStart(2, '0')}h ${g.t}"></i>`).join('')}</div><div class="tm-hax"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>
+          <div class="tm-chips" style="margin-top:4px">${segs.map((g) => `<span class="tm-chip" style="color:${(NT[g.t] || {}).col || '#fff'}">${String(Math.round(g.a)).padStart(2, '0')}–${String(Math.round(g.b) % 24).padStart(2, '0')}h ${g.t}</span>`).join('')}</div>` : '';
+        const onlySolo = !multi.length;
+        h += `<div class="tm-card tm-spsp"><h4>${esc(spName(s))}${df.great_ones_limit ? '<span class="tm-badge t">GREAT ONE</span>' : SP_SOON[s.key] ? `<span class="tm-badge s">GO EM ${SP_SOON[s.key].slice(0, 3).toUpperCase()}.</span>` : ''}</h4>
+          <div class="tm-tiles" style="grid-template-columns:1fr 1fr 1fr"><div><b>${s.areas.length}</b><span>áreas</span></div><div><b>${lv ? lv.animals : '—'}<small>/${df.total || '?'}</small></b><span>vivos / do jogo</span></div><div><b>~${df.total ? spNum((df.total / s.areas.length).toFixed(1)) : '?'}</b><span>por área</span></div></div>
+          ${lv ? `<div class="tm-sp-kv"><span>${onlySolo ? 'Todos solitários' : 'Bandos agora'}</span><b>${onlySolo ? `${lv.animals} animais` : `${lv.groups} (incl. solitários)`}</b></div>` : '<div class="tm-sp-kv"><span>Agora no save</span><b>sem save desta reserva</b></div>'}
+          ${spBack(s) ? `<div class="tm-sp-kv"><span>Ainda vão renascer</span><b>${spBack(s)}</b></div>` : ''}
+          ${df.great_ones_limit ? `<div class="tm-sp-kv"><span>Great One</span><b>até ${df.great_ones_limit} vivos ao mesmo tempo</b></div>` : ''}
+          <div class="tm-zsec" style="margin-top:10px">Composição: definido pelo jogo × agora</div>
+          <table class="tm-comp"><tr><th></th><th>jogo</th><th>agora</th></tr>${rowsC.join('')}</table>
+          ${bar ? `<div class="tm-zsec" style="margin-top:10px">Rotina (hora do jogo)</div>${bar}` : ''}</div>`;
         h += spGuideHTML(s) + spTrapHTML(s) + spFujaoHTML(s);
         const nx = spNext(s), rk = spRank(s), best = rk.length ? rk[0].ar.k : null;
         const rows = s.areas.map((ar) => {
