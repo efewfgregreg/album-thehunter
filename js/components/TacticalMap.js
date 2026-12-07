@@ -1447,6 +1447,8 @@ export function renderTacticalMap(host, session, ctx) {
     };
     const spName = (s) => (s.slug && animals.some((a) => cl(a.slug) === cl(s.slug))) ? nameOf(canon(s.slug)) : s.key.replace(/_/g, ' ');
     const spLive = (s) => (SPW.live && SPW.live.species && SPW.live.species[s.key]) || null;
+    // abatidos que ainda vão renascer: a fila só é usada até a população voltar ao que o jogo define (o resto da fila fica parado e não conta)
+    const spBack = (s) => { const lv = spLive(s); return lv && s.def ? Math.min(lv.queue, Math.max(0, s.def.total - lv.animals)) : 0; };
     // faixa (mín–máx) de animais de uma área: registrada nesta área (se já mudou) ou, senão, a faixa entre as áreas da espécie agora
     const spRange = (s, ar) => {
         const lv = spLive(s); if (!lv) return null;
@@ -1581,7 +1583,6 @@ export function renderTacticalMap(host, session, ctx) {
         })();
         const lk = spLakes(ar), g = spLogStats(s), b = g && g.by[ar.k | 0];
         const sexTxt = now ? `<span style="color:#3b9eff">♂ ${now.m}</span>  <span style="color:#ff5fa2">♀ ${now.f}</span>` : '';
-        const stuck = lv && lv.queue > 0 && s.def && lv.animals >= s.def.total;
         const c = document.createElement('div'); c.className = 'tm-scard';
         c.innerHTML = `<button class="x" title="Fechar">✕</button><h5 style="color:${spColor(ar.n)}">Área ${ar.n}${isTrap ? '<span class="tag trap">★ SUA TRAP</span>' : ''}</h5>
           <div class="s">${esc(spName(s))} · ${spNum((+ar.km2).toFixed(1))} km²</div>
@@ -1598,7 +1599,7 @@ export function renderTacticalMap(host, session, ctx) {
           ${kv('Média por área', `~${avg} animais`, 'total que o jogo define ÷ nº de áreas')}
           ${rg && rg.src === 'area' ? kv('Já variou entre', `${rg.min} e ${rg.max}`, `em ${rg.n} leituras do save`) : ''}
           ${b ? kv('No seu teste', `${b.k} abatidos · ${b.n} voltaram`, `voltaram: ♂${b.nm} ♀${b.nf}${b.ng ? ` · ${b.ng} em grupo novo` : ''}`) : ''}
-          ${lv ? kv('Abatidos esperando', `${lv.queue}`, stuck ? 'população cheia: só voltam quando abrir vaga' : 'espécie inteira, na fila para voltar') : ''}
+          ${spBack(s) ? kv('Ainda vão renascer', `${spBack(s)}`, 'abatidos da espécie toda, em até ~6 min') : ''}
           <div class="sec">Para caçar aqui</div>
           ${lk.pts ? kv(lk.drink ? 'Lagos para checar' : 'Locais para checar', `${lk.n}`, `${lk.ext >= 1000 ? spNum((lk.ext / 1000).toFixed(1)) + ' km' : lk.ext + ' m'} entre os mais distantes`) : ''}
           ${kv('Onde as zonas podem nascer', `<span style="color:${SP_PTS.f.col}">${(ar.pf || []).length}</span> · <span style="color:${SP_PTS.d.col}">${(ar.pd || []).length}</span> · <span style="color:${SP_PTS.r.col}">${(ar.pr || []).length}</span>`, 'pontos do jogo: comida · bebida · descanso')}
@@ -1744,7 +1745,6 @@ export function renderTacticalMap(host, session, ctx) {
         if (P.soloM && P.multi.length) tips.push(`<b>Solos são limitados a ${P.soloM} ♂${P.soloF ? ` e ${P.soloF} ♀` : ''}.</b> Deixar um macho sozinho cria um solo extra; abater um solo grande depois faz ele voltar dentro de um rebanho.`);
         tips.push('<b>Trocas (macho × fêmea):</b> abata a fêmea na área do grind (pode deixar no chão) e um macho em outra área (recolha), sem sair do mapa. As duas áreas ficam empatadas e o macho volta em uma delas (~50%).');
         const pop = lv ? `<div class="tm-sp-kv"><span>Vivos / definido pelo jogo</span><b>${lv.animals} / ${df.total || '?'}</b></div>` : '';
-        const stuck = lv && lv.queue > 0 && df.total && lv.animals >= df.total;
         return `<div class="tm-card tm-gp"><h4><i class="fas fa-crosshairs"></i> Como grindar ${nm}${P.go ? '<span class="tm-badge t">GREAT ONE</span>' : ''}${SP_SOON[s.key] ? `<span class="tm-badge s">GREAT ONE EM ${SP_SOON[s.key].slice(0, 3).toUpperCase()}.</span>` : ''}</h4>
           ${SP_SOON[s.key] ? `<div class="tm-st info"><i class="fas fa-star"></i><div><b>Great One chega em ${SP_SOON[s.key]}</b> (anúncio oficial da Expansive Worlds). O limite de Great Ones desta espécie ainda não existe nos arquivos do jogo; o app mostra quando o patch sair. Dá para preparar a trap e fechar os bandos de fora desde já.</div></div>` : ''}
           <div class="tm-sp-kv"><span>Tipo</span><b>${KIND[0]}</b></div>
@@ -1754,7 +1754,8 @@ export function renderTacticalMap(host, session, ctx) {
           <div class="tm-sp-kv"><span>Respawn (cada conferência)</span><b>${spIvTxt(s)}</b></div>
           ${P.go ? `<div class="tm-sp-kv"><span>Great One</span><b>até ${P.goLim} vivos · 1 por grupo</b></div>` : ''}
           ${pop}
-          ${stuck ? `<div class="tm-st warn"><i class="fas fa-triangle-exclamation"></i><div><b>${lv.queue} abates parados na fila.</b> A população já está no número definido pelo jogo, então eles só voltam quando abrir vaga (abata mais da espécie).</div></div>` : ''}
+          ${spBack(s) ? `<div class="tm-sp-kv"><span>Ainda vão renascer</span><b>${spBack(s)}</b></div>` : ''}
+          
           <div class="tm-st info"><i class="fas fa-lightbulb"></i><div>${KIND[1]}</div></div>
           <ul class="tm-tips">${tips.map((t) => `<li>${t}</li>`).join('')}</ul></div>`;
     };
@@ -1779,7 +1780,7 @@ export function renderTacticalMap(host, session, ctx) {
           <div class="tm-pl"><div><b>${P.tSum}</b><span>na trap agora</span></div><div class="gold"><b>~${P.cap}</b><span>previsão: quanto ela segura</span></div></div>
           <div class="tm-meter"><i style="width:${pct}%"></i></div>
           <div class="tm-sp-note" style="margin:0 0 4px">Cada área da trap recebe até empatar com a área de fora mais vazia (<b>${P.L}</b>). ${P.T > 1 ? `${P.T} áreas × ${P.L}` : `1 área × ${P.L}`} = ~${P.cap}.${P.room ? ` Ainda cabem <b>${P.room}</b>.` : ' <b>A trap está cheia.</b>'}</div>
-          ${P.stuck ? `<div class="tm-st warn"><i class="fas fa-hourglass-half"></i><div><b>${P.queue} abatidos esperando e população cheia.</b> Enquanto essa fila não esvaziar, quem você abate demora a voltar. A previsão vale depois disso.</div></div>` : ''}
+          
           <div class="tm-blk"><h6><i class="fas fa-arrow-right-to-bracket" style="color:#2ecc71"></i> Puxar animais de fora para a trap</h6>
           ${P.surplus.length ? `<p>Estas áreas têm animais <b>acima do limite (${P.L})</b>. Abata as sobras e <b>recolha</b>: ${P.room ? `elas renascem na trap. Dá para puxar até <b>${P.pull}</b> agora.` : 'como a trap está cheia, elas renascem nas áreas de fora mais vazias, e isso <b>sobe o limite</b> da trap.'}${P.herd ? ' Em rebanho, abata o bando inteiro para não gerar fujão.' : ''}${P.maxCap > P.cap ? ` Nivelando todas as áreas, a trap chega a <b>~${P.maxCap}</b>.` : ''}</p>
           ${P.surplus.slice(0, 5).map((r) => `<div class="tm-sp-row" data-sparea="${r.ar.k}"><i class="sw" style="background:${spColor(r.ar.n)}"></i><b>Área ${r.ar.n}</b><span class="tm-badge n">abata ${r.sob}</span><em>${r.a} animais</em></div>`).join('')}${P.surplus.length > 5 ? `<div class="tm-sp-note">+ ${P.surplus.length - 5} área${P.surplus.length - 5 > 1 ? 's' : ''} com sobra (${P.sobTot} no total)</div>` : ''}` : `<p>Nenhuma área de fora tem animal sobrando: todas estão no limite (${P.L}).</p>`}</div>
@@ -1924,7 +1925,7 @@ export function renderTacticalMap(host, session, ctx) {
         h += `<div class="tm-card"><h4>${esc(spName(s))}</h4>
           <div class="tm-sp-kv"><span>Áreas de spawn</span><b>${s.areas.length}</b></div>
           <div class="tm-sp-kv"><span>Total definido pelo jogo</span><b>${df.total || '?'} animais</b></div>
-          ${lv ? `<div class="tm-sp-kv"><span>Agora no save</span><b>${lv.animals} animais · ${lv.groups} grupos</b></div><div class="tm-sp-kv"><span>Fila de abatidos (RepopulateData)</span><b>${lv.queue}</b></div>` : '<div class="tm-sp-kv"><span>Agora no save</span><b>sem save desta reserva</b></div>'}
+          ${lv ? `<div class="tm-sp-kv"><span>Agora no save</span><b>${lv.animals} animais · ${lv.groups} grupos</b></div>${spBack(s) ? `<div class="tm-sp-kv"><span>Ainda vão renascer</span><b>${spBack(s)}</b></div>` : ''}` : '<div class="tm-sp-kv"><span>Agora no save</span><b>sem save desta reserva</b></div>'}
           ${df.great_ones_limit ? `<div class="tm-sp-kv"><span>Limite de Great One</span><b>${df.great_ones_limit}</b></div>` : ''}
           <div class="tm-zsec" style="margin-top:8px">Composição definida</div>${grp}
           ${hrs ? `<div class="tm-zsec" style="margin-top:8px">Início de cada necessidade (hora do jogo)</div><div class="tm-chips">${hrs}</div>` : ''}</div>`;
