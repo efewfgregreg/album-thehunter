@@ -211,6 +211,13 @@ function injectStyle() {
     .tm-scard h5{margin:0 0 2px;font-size:.92rem}.tm-scard .s{color:#8b94a0;font-size:.72rem;margin-bottom:8px}
     .tm-scard .kv{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}.tm-scard .kv span{color:#aab3bd}.tm-scard .kv b{text-align:right}
     .tm-scard .x{position:absolute;right:8px;top:6px;border:none;background:transparent;color:#8b94a0;cursor:pointer;font-size:1rem}
+    .tm-scard .sec{margin:10px 0 3px;font:800 .64rem/1 var(--tm-f);letter-spacing:1.2px;text-transform:uppercase;color:#7f8a96}
+    .tm-scard .big{display:flex;align-items:baseline;gap:8px;margin:2px 0 4px}.tm-scard .big b{font-size:1.35rem;line-height:1}.tm-scard .big span{color:#aab3bd}
+    .tm-scard .tag{display:inline-block;font:800 .62rem/1 var(--tm-f);padding:3px 6px;border-radius:20px;margin-left:6px;vertical-align:2px}
+    .tm-scard .tag.trap{background:#ffd24a;color:#1a1a1a}
+    .tm-scard .nx{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:8px;margin:3px 0 2px;line-height:1.35}
+    .tm-scard .nx i{margin-top:2px}.tm-scard .nx.ok{background:rgba(46,204,113,.12);color:#b8f5cf}.tm-scard .nx.mid{background:rgba(255,210,74,.12);color:#ffe9a6}.tm-scard .nx.no{background:rgba(255,255,255,.05);color:#c9d1d9}
+    .tm-scard .kv small{display:block;color:#7f8a96;font-weight:400;font-size:.68rem}
     .tm-sp-row{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:7px;cursor:pointer;font-size:.8rem}
     .tm-sp-row:hover{background:rgba(255,255,255,.06)}.tm-sp-row i.sw{width:12px;height:12px;border-radius:3px;flex:0 0 12px}
     .tm-sp-row em{margin-left:auto;font-style:normal;color:#aab3bd;font-size:.74rem;text-align:right}
@@ -1545,29 +1552,49 @@ export function renderTacticalMap(host, session, ctx) {
     const closeSCard = () => { if (scard) { scard.remove(); scard = null; } if (SPW.sel != null) { SPW.sel = null; renderSpawn(); } };
     const grpTxt = (gs) => {
         if (!gs || !gs.length) return 'nenhum';
-        const by = {}; gs.forEach((g) => { by[g[0]] = (by[g[0]] || 0) + 1; });
-        return Object.keys(by).map(Number).sort((a, b) => b - a).map((n) => { const c = by[n]; return n >= 3 ? (c > 1 ? `${c} rebanhos de ${n}` : `rebanho de ${n}`) : n === 2 ? (c > 1 ? `${c} casais` : 'casal') : (c > 1 ? `${c} solos` : 'solo'); }).join(' · ');
+        const by = {}; gs.forEach((g) => { const k = g[0] === 2 ? (g[1] === 1 && g[2] === 1 ? 'c' : 'd') : g[0]; by[k] = (by[k] || 0) + 1; });
+        const ord = (k) => (k === 'c' || k === 'd' ? 2 : +k);
+        return Object.keys(by).sort((a, b) => ord(b) - ord(a)).map((k) => { const c = by[k], n = ord(k); return n >= 3 ? (c > 1 ? `${c} rebanhos de ${n}` : `rebanho de ${n}`) : k === 'c' ? (c > 1 ? `${c} casais` : 'casal') : k === 'd' ? (c > 1 ? `${c} duplas` : 'dupla') : (c > 1 ? `${c} solos` : 'solo'); }).join(' · ');
     };
     const openSCard = (s, ar, el, cx, cy) => {
         if (!ADV_ON) return;                 // aba Spawn e planejador: só versão avançada
         if (scard) scard.remove();
         SPW.sel = ar.k; renderSpawn();
         const now = spAreaNow(s, ar), rg = spRange(s, ar), lv = spLive(s);
-        const avg = s.def ? (s.def.total / s.areas.length).toFixed(1).replace('.', ',') : '?';
-        const kv = (a, b) => `<div class="kv"><span>${a}</span><b>${b}</b></div>`;
+        const avg = s.def ? spNum((s.def.total / s.areas.length).toFixed(1)) : '?';
+        const kv = (a, b, hint) => `<div class="kv"><span>${a}${hint ? `<small>${hint}</small>` : ''}</span><b>${b}</b></div>`;
+        const isTrap = spIsTrap(s, ar);
+        // para onde vai a próxima reposição
+        const nextHTML = (() => {
+            const nx = spNext(s); if (!nx) return '';
+            const me = nx.rows.find((r) => r.ar.k === ar.k);
+            const others = nx.tied.filter((r) => r.ar.k !== ar.k).map((r) => r.ar.n);
+            const lst = (a) => a.length <= 4 ? a.join(', ') : `${a.slice(0, 4).join(', ')} e mais ${a.length - 4}`;
+            if (me.a === nx.min && !others.length) return `<div class="nx ok"><i class="fas fa-circle-check"></i><div><b>A próxima reposição vem para cá.</b> É a área com menos animais da espécie (${me.a}).</div></div>`;
+            const tip = isTrap ? ' Abata mais um aqui para a trap ficar sozinha como a mais vazia.' : '';
+            if (me.a === nx.min && others.length > 4) return `<div class="nx mid"><i class="fas fa-scale-balanced"></i><div><b>Pode vir para cá.</b> ${others.length + 1} áreas estão empatadas como as mais vazias (${me.a} cada): a reposição pode cair em qualquer uma.${tip}</div></div>`;
+            if (me.a === nx.min) return `<div class="nx mid"><i class="fas fa-scale-balanced"></i><div><b>Pode vir para cá.</b> Empatada como a mais vazia (${me.a}) com ${others.length === 1 ? 'a área' : 'as áreas'} ${lst(others)}.${tip}</div></div>`;
+            return `<div class="nx no"><i class="fas fa-circle-minus"></i><div><b>Não vem para cá agora.</b> Tem ${me.a - nx.min} a mais que a área mais vazia (área ${nx.first.ar.n}, com ${nx.min}).</div></div>`;
+        })();
+        const lk = spLakes(ar), g = spLogStats(s), b = g && g.by[ar.k | 0];
+        const sexTxt = now ? `<span style="color:#3b9eff">♂ ${now.m}</span>  <span style="color:#ff5fa2">♀ ${now.f}</span>` : '';
+        const stuck = lv && lv.queue > 0 && s.def && lv.animals >= s.def.total;
         const c = document.createElement('div'); c.className = 'tm-scard';
-        c.innerHTML = `<button class="x" title="Fechar">✕</button><h5 style="color:${spColor(ar.n)}">Área ${ar.n}</h5>
-          <div class="s">${esc(spName(s))} · ${String(ar.km2).replace('.', ',')} km²</div>
-          ${now ? kv('Agora', `${now.a} animais · ${now.g} grupos`) + kv('Sexo', `<span style="color:#3b9eff">♂ ${now.m}</span> <span style="color:#ff5fa2">♀ ${now.f}</span>`) + kv('Grupos', esc(grpTxt(now.gs))) : kv('Agora', 'sem dados do save desta reserva')}
-          ${rg ? kv(rg.src === 'area' ? 'Mín / máx registrados nesta área' : 'Mín / máx por área (espécie agora)', `${rg.min} / ${rg.max} animais`) : ''}
-          ${kv('Média do jogo por área', `${avg} animais`)}
+        c.innerHTML = `<button class="x" title="Fechar">✕</button><h5 style="color:${spColor(ar.n)}">Área ${ar.n}${isTrap ? '<span class="tag trap">★ SUA TRAP</span>' : ''}</h5>
+          <div class="s">${esc(spName(s))} · ${spNum((+ar.km2).toFixed(1))} km²</div>
+          <div class="sec">Agora no seu save</div>
+          ${now ? `<div class="big"><b>${now.a}</b><span>animais · ${sexTxt}</span></div>${kv('Como estão', esc(grpTxt(now.gs)))}` : '<div class="tm-sp-note" style="margin:0">Sem dados do save desta reserva. Entre na reserva uma vez para o app ler.</div>'}
+          ${nextHTML ? `<div class="sec">Próxima reposição</div>${nextHTML}` : ''}
+          <div class="sec">Números da área</div>
+          ${kv('Média por área', `~${avg} animais`, 'total que o jogo define ÷ nº de áreas')}
+          ${rg && rg.src === 'area' ? kv('Já variou entre', `${rg.min} e ${rg.max}`, `em ${rg.n} leituras do save`) : ''}
+          ${b ? kv('No seu teste', `${b.k} abatidos · ${b.n} voltaram`, `voltaram: ♂${b.nm} ♀${b.nf}${b.ng ? ` · ${b.ng} em grupo novo` : ''}`) : ''}
+          ${lv ? kv('Abatidos esperando', `${lv.queue}`, stuck ? 'população cheia: só voltam quando abrir vaga' : 'espécie inteira, na fila para voltar') : ''}
+          <div class="sec">Para caçar aqui</div>
+          ${lk.pts ? kv(lk.drink ? 'Lagos para checar' : 'Locais para checar', `${lk.n}`, `${lk.ext >= 1000 ? spNum((lk.ext / 1000).toFixed(1)) + ' km' : lk.ext + ' m'} entre os mais distantes`) : ''}
+          ${kv('Onde as zonas podem nascer', `<span style="color:${SP_PTS.f.col}">${(ar.pf || []).length}</span> · <span style="color:${SP_PTS.d.col}">${(ar.pd || []).length}</span> · <span style="color:${SP_PTS.r.col}">${(ar.pr || []).length}</span>`, 'pontos do jogo: comida · bebida · descanso')}
           ${now ? kv('Suas zonas achadas aqui', now.z) : ''}
-          ${(() => { const g = spLogStats(s), b = g && g.by[ar.k | 0]; return b ? kv('Teste: abatidos aqui', `${b.k} (<span style="color:#3b9eff">♂${b.km}</span> <span style="color:#ff5fa2">♀${b.kf}</span>)`) + kv('Teste: apareceram aqui', `${b.n} (<span style="color:#3b9eff">♂${b.nm}</span> <span style="color:#ff5fa2">♀${b.nf}</span>)${b.ng ? ` · ${b.ng} em grupo novo` : ''}`) : ''; })()}
-          ${kv('Pontos do jogo', `<span style="color:${SP_PTS.f.col}">${(ar.pf || []).length} comida</span> · <span style="color:${SP_PTS.d.col}">${(ar.pd || []).length} bebida</span> · <span style="color:${SP_PTS.r.col}">${(ar.pr || []).length} descanso</span>`)}
-          ${(() => { const lk = spLakes(ar); return lk.pts ? kv(lk.drink ? 'Lagos para checar' : 'Locais para checar', `${lk.n} · ${lk.ext >= 1000 ? spNum((lk.ext / 1000).toFixed(1)) + ' km' : lk.ext + ' m'} de ponta a ponta`) : ''; })()}
-          ${(() => { const nx = spNext(s); if (!nx) return ''; const me = nx.rows.find((r) => r.ar.k === ar.k); const pos = nx.rows.indexOf(me) + 1; return kv('Fila de reposição', me.a === nx.min ? `<span style="color:#7dffb0">${nx.tied.length > 1 ? 'empatada como a mais vazia' : 'é a próxima a receber'}</span>` : `${pos}ª mais vazia (${me.a - nx.min} a mais que a área ${nx.first.ar.n})`); })()}
-          <div class="tm-sp-note">${rg && rg.src === 'area' ? `Mín/máx = menor e maior número visto nesta área em ${rg.n} leituras do save.` : 'O app registra o menor e o maior número de cada área a cada vez que o jogo grava. Até mudar, mostra a faixa entre as áreas da espécie.'}${lv ? ` Fila de abatidos da espécie: ${lv.queue}.` : ''}</div>
-          <div class="tm-actions" style="margin-top:8px"><button class="tm-b on" data-zoom="1"><i class="fas fa-magnifying-glass-plus"></i> Aproximar</button><button class="tm-b${spIsTrap(s, ar) ? ' on' : ''}" data-trap="1"><i class="fas fa-star" style="color:#ffd24a"></i> ${spIsTrap(s, ar) ? 'Tirar da spawn trap' : 'Usar como spawn trap'}</button></div>`;
+          <div class="tm-actions" style="margin-top:10px"><button class="tm-b on" data-zoom="1"><i class="fas fa-magnifying-glass-plus"></i> Aproximar</button><button class="tm-b${isTrap ? ' on' : ''}" data-trap="1"><i class="fas fa-star" style="color:#ffd24a"></i> ${isTrap ? 'Tirar da trap' : 'Usar como spawn trap'}</button></div>`;
         stage.appendChild(c); scard = c;
         const sr = stage.getBoundingClientRect();
         let left, top;
