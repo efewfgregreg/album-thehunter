@@ -109,7 +109,7 @@ const GAME_IMPORT = true;   // só aparece no app com leitura do save (ctx.gameZ
 const GAME_CELL = 16384;
 // Peru (21): ainda sem mapa oficial; a imagem do álbum (mapas/intisuyu_peru_mapa.jpg, 800x600) foi alinhada ao mundo do jogo por correspondência de imagem.
 const PERU_XFORM = (x, z) => ({ x: (0.0739 * (x - 2450) - 23.04) / 8, y: (0.0739 * (z + 13500) - 92.31) / 6 });
-const GAME_ORIGIN = { 0: [-16384, 0], 1: [0, 0], 2: [-16384, -16384], 3: [0, -16384], 4: [-16384, 0], 6: [-16384, -16384], 8: [-16384, 0], 9: [-13002, -17170], 10: [0, 0], 11: [-16384, 0], 12: [0, 0], 13: [-16384, 0], 14: [0, 0], 16: [-16384, -16384], 17: [-16384, -4096], 18: [0, -16384], 19: [0, 0], 20: [0, -16384] };
+const GAME_ORIGIN = { 0: [-16384, 0], 1: [0, 0], 2: [-16384, -16384], 3: [0, -16384], 4: [-16384, 0], 6: [-16384, -16384], 8: [-16384, 0], 9: [-13002, -17170], 10: [0, 0], 11: [-16384, 0], 12: [0, 0], 13: [-16384, 0], 14: [0, 0], 16: [-16384, -16384], 17: [-16384, -4096], 18: [0, -16384], 19: [0, 0], 20: [0, -16384], 22: [-16384, 0] };   // 22 = Texas (conferido 08/12 com os pontos de água)
 const isMarker = (z) => z.kind === 'marker';
 /* ---------- horário de comida (filtro) ---------- */
 // "04h–07h", "04:00 - 07:00", "4-7" -> { key:'4-7', label:'04h–07h' }; vazio/ilegível -> null

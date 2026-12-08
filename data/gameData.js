@@ -1,9 +1,9 @@
 
 // --- CONSTANTES DE DADOS ---
 export const rareFursData = {
-    "ankole_watusi": { macho: [], femea: [] }, // TEXAS (08/12): preencher pelagens quando a reserva sair
-    "cervo_do_padre_david": { macho: [], femea: [] }, // TEXAS (08/12): preencher pelagens quando a reserva sair
-    "órix_de_cimitarra": { macho: [], femea: [] }, // TEXAS (08/12): preencher pelagens quando a reserva sair
+    "ankole_watusi": { macho: ["Albino", "Melânico", "Tigrado", "Tigrado Malhado"], femea: ["Albino", "Melânico", "Tigrado", "Tigrado Malhado"] }, // TEXAS: do arquivo do jogo; nomes PT provisórios (conferir no jogo)
+    "cervo_do_padre_david": { macho: ["Albino", "Melânico", "Malhado", "Leucismo", "Mosaico"], femea: ["Albino", "Melânico", "Malhado", "Leucismo", "Mosaico"] }, // TEXAS: do arquivo do jogo; nomes PT provisórios (conferir no jogo)
+    "órix_de_cimitarra": { macho: ["Albino", "Melânico", "Malhado Variação 1", "Malhado Variação 2", "Leucismo"], femea: ["Albino", "Melânico", "Malhado Variação 1", "Malhado Variação 2", "Leucismo"] }, // TEXAS: do arquivo do jogo; nomes PT provisórios (conferir no jogo)
     "alce": { macho: ["Albino", "Melânico", "Malhado", "Café", "Mosaico", "Acromelanístico"], femea: ["Albino", "Melânico", "Malhado", "Acromelanístico"] },
     "anta_sul_americana": { macho: ["Albino", "Melânico", "Malhado", "Eritristico", "Leucismo"], femea: ["Albino", "Melânico", "Malhado", "Eritristico", "Leucismo"] },
     "antilocapra": { macho: ["Albino", "Leucismo", "Melânico", "Malhado Variação 1", "Malhado Variação 2"], femea: ["Albino", "Malhado", "Leucismo", "Melânico"] },
@@ -131,6 +131,15 @@ export const rareFursData = {
  "bisão_da_floresta": { macho: ["Albino", "Melânico", "Leucismo", "Malhado", "Pardo Escuro"], femea: ["Albino", "Melânico", "Leucismo","Malhado","Pardo Escuro"] }
 };
 export const greatsFursData = { 
+    // TEXAS (08/12): 6 pelagens de Great One do órix lidas do arquivo do jogo; nomes em inglês até conferir o PT-BR
+    "órix_de_cimitarra": [
+        { pelagem: "Haboob Lendário", variacao: "Padrão", combo: "Haboob - Padrão" },
+        { pelagem: "Sirocco Lendário", variacao: "Padrão", combo: "Sirocco - Padrão" },
+        { pelagem: "Thunderstone Lendário", variacao: "Padrão", combo: "Thunderstone - Padrão" },
+        { pelagem: "Wadi Lendário", variacao: "Padrão", combo: "Wadi - Padrão" },
+        { pelagem: "Sandweaver Lendário", variacao: "Padrão", combo: "Sandweaver - Padrão" },
+        { pelagem: "Caliche Lendário", variacao: "Padrão", combo: "Caliche - Padrão" },
+    ],
     "alce": [
         // Pelagem: Dois Tons Lendário
         { pelagem: "Dois Tons Lendário", variacao: "Remo Duplo", combo: "Dois Tons - Remo Duplo" },
@@ -531,9 +540,9 @@ export const greatsFursData = {
 export const items = ["Alce","Antilocapra","Antílope Negro", "Anta Sul-Americana","Bantengue","Bisão da Floresta","Bisão das Planícies","Bisão Europeu","Búfalo Africano","Búfalo D'Água","Cabra da Montanha","Cabra de Leque","Cabra Selvagem","Capivara","Caititu","Camurça","Canguru-Cinza Oriental", "Chacal Listrado", "Caribu","Caribu da Floresta Boreal","Carneiro Azul","Carneiro Selvagem","Castor Norte-Americano","Cervo Almiscarado","Cervo Canadense","Cervo do Pântano","Cervo de Timor","Cervo Sika","Cervo-porco Indiano","Chital","Codorna-de-restolho","Codorniz da Virgínia","Coelho da Flórida","Coelho Europeu","Coiote","Corça","Crocodilo de Água Salgada","Cudo Menor","Furão Grande","Faisão de Pescoço Anelado","Frisada", "Galinhola Eurasiática", "Galo Lira","Gamo","Ganso Bravo","Ganso Campestre da Tundra","Ganso das Neves","Ganso do Canadá","Ganso Pega","Gnu de Cauda Preta","Guaxinim Comum","Iaque Selvagem","Ibex de Beceite","Ibex de Gredos","Ibex de Ronda","Ibex Espanhol do Sudeste","Jacaré Americano","Javali","Javali Africano", "Jacaré-Açu", "Jaguatirica", "Lebre Europeia", "Lebre-antílope","Lebre-da-cauda-branca","Lebre Da Eurásia","Lebre Nuca Dourada","Lebre Peluda","Leão","Leopardo das Neves","Lince Euroasiática","Lince Pardo do México", "Lince Pardo", "Lobo Cinzento","Lobo Ibérico","Marreca Arrebio","Marreca Carijó","Marrequinha Americana","Marrequinha Comum","Mouflão Ibérico", "Marta Europeia", "Muntíaco Vermelho do Norte","Nilgó","Onça Parda","Onça Pintada", "Órix do Cabo","Pato Carolino","Pato Arlequim","Pato Olho de Ouro","Pato Real","Peru Merriami","Peru Selvagem","Peru Selvagem do Rio Grande","Piadeira","Porco Selvagem", "Quati da Montanha Ocidental","Raposa cinzenta","Raposa tibetana","Raposa Vermelha","Rena da Montanha","Sambar","Tahr", "Texugo Europeu", "Tetraz Azul", "Tetraz Vermelho","Taruca","Tetraz Grande","Tigre-de-Bengala","Urso Cinzento","Urso Negro","Urso Pardo","Urso de Óculos","Veado das Montanhas Rochosas","Veado de Cauda Branca","Veado de Cauda Preta","Veado-Mula", "Vison Americano", "Veado de Roosevelt","Veado Vermelho", "Vicuña","Cão Guaxinim","Lagópode-Branco","Lagópode-Escocês","Galinha-Montês","Zarro-Negrinha","Zarro-castanho","Ankole-Watusi","Cervo do Padre David","Órix de Cimitarra"];
 
 export const diamondFursData = {
-    "ankole_watusi": { macho: [], femea: [] }, // TEXAS (08/12): preencher pelagens quando a reserva sair
-    "cervo_do_padre_david": { macho: [], femea: [] }, // TEXAS (08/12): preencher pelagens quando a reserva sair
-    "órix_de_cimitarra": { macho: [], femea: [] }, // TEXAS (08/12): preencher pelagens quando a reserva sair
+    "ankole_watusi": { macho: ["Mogno", "Mogno Salpicado", "Marrom Escuro", "Marrom Salpicado", "Preto Salpicado", "Preto e Branco"], femea: [] }, // TEXAS: pelagens comuns do jogo; nomes PT provisórios
+    "cervo_do_padre_david": { macho: ["Pardo", "Cinza", "Pálido"], femea: [] }, // TEXAS: pelagens comuns do jogo; nomes PT provisórios
+    "órix_de_cimitarra": { macho: ["Vermelho", "Vermelho Escuro", "Vermelho Claro"], femea: [] }, // TEXAS: pelagens comuns do jogo; nomes PT provisórios
      "alce": { macho: ["Bronzeado", "Pardo", "Pardo Claro"], femea: [] },
     "anta_sul_americana": { macho: [], femea: ["Marrom Acinzentado", "Pardo"] },
     "antilocapra": { macho: ["Bronzeado", "Escuro", "Pardo"], femea: [] },
@@ -671,22 +680,179 @@ export const animalHotspotData = {
     // TEXAS / Goodnight Ranch (lança 08/12/2026). Pontuação/peso/classe/nível copiados de outra reserva (são da espécie).
     // FALTA (no dia): population e schedules desta reserva (sai do arquivo do jogo), e os dados das 3 espécies novas.
     "goodnight_ranch": {
-        "órix_de_cimitarra": { maxScore: "?", maxWeightEstimate: "?", animalClass: "?", maxLevel: "?" }, // NOVO
-        "cervo_do_padre_david": { maxScore: "?", maxWeightEstimate: "?", animalClass: "?", maxLevel: "?" }, // NOVO
-        "ankole_watusi": { maxScore: "?", maxWeightEstimate: "?", animalClass: "?", maxLevel: "?" }, // NOVO
-        "sambar": { maxScore: "166.43", maxWeightEstimate: "270-300 KG", animalClass: "6", maxLevel: "5 (Médio)" },
-        "antílope_negro": { maxScore: "132.26", maxWeightEstimate: "44-51 KG", animalClass: "3", maxLevel: "5 (Médio)" },
-        "nilgó": { maxScore: "94.89", maxWeightEstimate: "256-308 KG", animalClass: "6", maxLevel: "5 (Médio)" },
-        "peru_selvagem_do_rio_grande": { maxScore: "4.62", maxWeightEstimate: "9-11 KG", animalClass: "1", maxLevel: "3 (Muito Fácil)" },
-        "carneiro_selvagem": { maxScore: "196.93", maxWeightEstimate: "132-160 KG", animalClass: "5", maxLevel: "5 (Médio)" },
-        "bisão_das_planícies": { maxScore: "183.5", maxWeightEstimate: "987-1200 KG", animalClass: "9", maxLevel: "5 (Médio)" },
-        "antilocapra": { maxScore: "108", maxWeightEstimate: "57-65 KG", animalClass: "3", maxLevel: "5 (Médio)" },
-        "veado_das_montanhas_rochosas": { maxScore: "481.41", maxWeightEstimate: "410-480 KG", animalClass: "7", maxLevel: "5 (Médio)" },
-        "veado_de_cauda_branca": { maxScore: "255.09", maxWeightEstimate: "75-100 KG", animalClass: "4", maxLevel: "3 (Muito Fácil)" },
-        "porco_selvagem": { maxScore: "144.25", maxWeightEstimate: "161-205 KG", animalClass: "5", maxLevel: "5 (Médio)" },
-        "chital": { maxScore: "217.29", maxWeightEstimate: "67-75 KG", animalClass: "3", maxLevel: "5 (Médio)" },
-        "gamo": { maxScore: "249.99", maxWeightEstimate: "82-100 KG", animalClass: "4", maxLevel: "5 (Médio)" },
-        "cervo_do_pântano": { maxScore: "226.05", maxWeightEstimate: "242-280 KG", animalClass: "6", maxLevel: "5 (Médio)" },
+        "órix_de_cimitarra": { maxScore: "154.58", maxWeightEstimate: "140-210 KG", animalClass: "6", maxLevel: "?",
+            population: { total: 170, machos: 65, femeas: 105, solos: 5 },
+            schedules: [
+                { type: 'eat', time: '00:00 - 06:00' },
+                { type: 'rest', time: '06:00 - 18:00' },
+                { type: 'eat', time: '18:00 - 21:00' },
+                { type: 'drink', time: '21:00 - 24:00' }
+            ]
+        }, // NOVO
+        "cervo_do_padre_david": { maxScore: "425.22", maxWeightEstimate: "150-214 KG", animalClass: "6", maxLevel: "?",
+            population: { total: 205, machos: 95, femeas: 110, solos: 5 },
+            schedules: [
+                { type: 'rest', time: '00:00 - 03:00' },
+                { type: 'eat', time: '03:00 - 06:00' },
+                { type: 'drink', time: '06:00 - 09:00' },
+                { type: 'eat', time: '09:00 - 12:00' },
+                { type: 'rest', time: '12:00 - 16:00' },
+                { type: 'eat', time: '16:00 - 20:00' },
+                { type: 'rest', time: '20:00 - 24:00' }
+            ]
+        }, // NOVO
+        "ankole_watusi": { maxScore: "470.98", maxWeightEstimate: "450-730 KG", animalClass: "8", maxLevel: "?",
+            population: { total: 185, machos: 65, femeas: 120, solos: 5 },
+            schedules: [
+                { type: 'rest', time: '00:00 - 03:00' },
+                { type: 'eat', time: '03:00 - 06:00' },
+                { type: 'drink', time: '06:00 - 09:00' },
+                { type: 'rest', time: '09:00 - 12:00' },
+                { type: 'eat', time: '12:00 - 18:00' },
+                { type: 'rest', time: '18:00 - 24:00' }
+            ]
+        }, // NOVO
+        "sambar": { maxScore: "166.43", maxWeightEstimate: "270-300 KG", animalClass: "6", maxLevel: "5 (Médio)",
+            population: { total: 185, machos: 80, femeas: 105, solos: 20 },
+            schedules: [
+                { type: 'eat', time: '00:00 - 03:00' },
+                { type: 'rest', time: '03:00 - 06:00' },
+                { type: 'eat', time: '06:00 - 09:00' },
+                { type: 'rest', time: '09:00 - 17:00' },
+                { type: 'drink', time: '17:00 - 20:00' },
+                { type: 'eat', time: '20:00 - 24:00' }
+            ]
+        },
+        "antílope_negro": { maxScore: "132.26", maxWeightEstimate: "44-51 KG", animalClass: "3", maxLevel: "5 (Médio)",
+            population: { total: 165, machos: 60, femeas: 105, solos: 25 },
+            schedules: [
+                { type: 'rest', time: '00:00 - 06:00' },
+                { type: 'eat', time: '06:00 - 12:00' },
+                { type: 'rest', time: '12:00 - 15:00' },
+                { type: 'drink', time: '15:00 - 18:00' },
+                { type: 'eat', time: '18:00 - 21:00' },
+                { type: 'rest', time: '21:00 - 24:00' }
+            ]
+        },
+        "nilgó": { maxScore: "94.89", maxWeightEstimate: "256-308 KG", animalClass: "6", maxLevel: "5 (Médio)",
+            population: { total: 310, machos: 125, femeas: 185, solos: 15 },
+            schedules: [
+                { type: 'rest', time: '00:00 - 04:00' },
+                { type: 'eat', time: '04:00 - 08:00' },
+                { type: 'drink', time: '08:00 - 12:00' },
+                { type: 'rest', time: '12:00 - 16:00' },
+                { type: 'eat', time: '16:00 - 20:00' },
+                { type: 'rest', time: '20:00 - 24:00' }
+            ]
+        },
+        "peru_selvagem_do_rio_grande": { maxScore: "4.62", maxWeightEstimate: "9-11 KG", animalClass: "1", maxLevel: "3 (Muito Fácil)",
+            population: { total: 290, machos: 105, femeas: 185, solos: 70 },
+            schedules: [
+                { type: 'rest', time: '00:00 - 04:00' },
+                { type: 'eat', time: '04:00 - 11:00' },
+                { type: 'rest', time: '11:00 - 14:00' },
+                { type: 'eat', time: '14:00 - 21:00' },
+                { type: 'rest', time: '21:00 - 24:00' }
+            ]
+        },
+        "carneiro_selvagem": { maxScore: "196.93", maxWeightEstimate: "132-160 KG", animalClass: "5", maxLevel: "5 (Médio)",
+            population: { total: 310, machos: 120, femeas: 190, solos: 35 },
+            schedules: [
+                { type: 'rest', time: '00:00 - 04:00' },
+                { type: 'eat', time: '04:00 - 08:00' },
+                { type: 'rest', time: '08:00 - 12:00' },
+                { type: 'drink', time: '12:00 - 15:00' },
+                { type: 'eat', time: '15:00 - 21:00' },
+                { type: 'rest', time: '21:00 - 24:00' }
+            ]
+        },
+        "bisão_das_planícies": { maxScore: "183.5", maxWeightEstimate: "987-1200 KG", animalClass: "9", maxLevel: "5 (Médio)",
+            population: { total: 170, machos: 70, femeas: 100, solos: 20 },
+            schedules: [
+                { type: 'rest', time: '00:00 - 04:00' },
+                { type: 'eat', time: '04:00 - 08:00' },
+                { type: 'drink', time: '08:00 - 12:00' },
+                { type: 'rest', time: '12:00 - 16:00' },
+                { type: 'eat', time: '16:00 - 20:00' },
+                { type: 'rest', time: '20:00 - 24:00' }
+            ]
+        },
+        "antilocapra": { maxScore: "108", maxWeightEstimate: "57-65 KG", animalClass: "3", maxLevel: "5 (Médio)",
+            population: { total: 165, machos: 90, femeas: 75, solos: 20 },
+            schedules: [
+                { type: 'rest', time: '00:00 - 06:00' },
+                { type: 'eat', time: '06:00 - 12:00' },
+                { type: 'rest', time: '12:00 - 15:00' },
+                { type: 'eat', time: '15:00 - 18:00' },
+                { type: 'drink', time: '18:00 - 21:00' },
+                { type: 'rest', time: '21:00 - 24:00' }
+            ]
+        },
+        "veado_das_montanhas_rochosas": { maxScore: "481.41", maxWeightEstimate: "410-480 KG", animalClass: "7", maxLevel: "5 (Médio)",
+            population: { total: 310, machos: 130, femeas: 180, solos: 30 },
+            schedules: [
+                { type: 'rest', time: '00:00 - 04:00' },
+                { type: 'drink', time: '04:00 - 08:00' },
+                { type: 'eat', time: '08:00 - 12:00' },
+                { type: 'rest', time: '12:00 - 16:00' },
+                { type: 'eat', time: '16:00 - 20:00' },
+                { type: 'rest', time: '20:00 - 24:00' }
+            ]
+        },
+        "veado_de_cauda_branca": { maxScore: "255.09", maxWeightEstimate: "75-100 KG", animalClass: "4", maxLevel: "3 (Muito Fácil)",
+            population: { total: 180, machos: 90, femeas: 90, solos: 0 },
+            schedules: [
+                { type: 'rest', time: '00:00 - 04:00' },
+                { type: 'eat', time: '04:00 - 08:00' },
+                { type: 'drink', time: '08:00 - 11:00' },
+                { type: 'rest', time: '11:00 - 14:00' },
+                { type: 'eat', time: '14:00 - 21:00' },
+                { type: 'rest', time: '21:00 - 24:00' }
+            ]
+        },
+        "porco_selvagem": { maxScore: "144.25", maxWeightEstimate: "161-205 KG", animalClass: "5", maxLevel: "5 (Médio)",
+            population: { total: 185, machos: 100, femeas: 85, solos: 15 },
+            schedules: [
+                { type: 'rest', time: '00:00 - 03:00' },
+                { type: 'drink', time: '03:00 - 06:00' },
+                { type: 'eat', time: '06:00 - 10:00' },
+                { type: 'rest', time: '10:00 - 14:00' },
+                { type: 'eat', time: '14:00 - 20:00' },
+                { type: 'rest', time: '20:00 - 24:00' }
+            ]
+        },
+        "chital": { maxScore: "217.29", maxWeightEstimate: "67-75 KG", animalClass: "3", maxLevel: "5 (Médio)",
+            population: { total: 205, machos: 100, femeas: 105, solos: 30 },
+            schedules: [
+                { type: 'rest', time: '00:00 - 03:00' },
+                { type: 'drink', time: '03:00 - 06:00' },
+                { type: 'eat', time: '06:00 - 12:00' },
+                { type: 'rest', time: '12:00 - 21:00' },
+                { type: 'eat', time: '21:00 - 24:00' }
+            ]
+        },
+        "gamo": { maxScore: "249.99", maxWeightEstimate: "82-100 KG", animalClass: "4", maxLevel: "5 (Médio)",
+            population: { total: 210, machos: 75, femeas: 135, solos: 30 },
+            schedules: [
+                { type: 'rest', time: '00:00 - 06:00' },
+                { type: 'eat', time: '06:00 - 10:00' },
+                { type: 'drink', time: '10:00 - 13:00' },
+                { type: 'rest', time: '13:00 - 17:00' },
+                { type: 'eat', time: '17:00 - 21:00' },
+                { type: 'rest', time: '21:00 - 24:00' }
+            ]
+        },
+        "cervo_do_pântano": { maxScore: "226.05", maxWeightEstimate: "242-280 KG", animalClass: "6", maxLevel: "5 (Médio)",
+            population: { total: 205, machos: 90, femeas: 115, solos: 0 },
+            schedules: [
+                { type: 'rest', time: '00:00 - 03:00' },
+                { type: 'eat', time: '03:00 - 09:00' },
+                { type: 'rest', time: '09:00 - 12:00' },
+                { type: 'drink', time: '12:00 - 15:00' },
+                { type: 'eat', time: '15:00 - 18:00' },
+                { type: 'rest', time: '18:00 - 24:00' }
+            ]
+        },
     },
      "layton_lake": {
         "alce": { 
