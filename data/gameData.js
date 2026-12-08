@@ -131,7 +131,7 @@ export const rareFursData = {
  "bisão_da_floresta": { macho: ["Albino", "Melânico", "Leucismo", "Malhado", "Pardo Escuro"], femea: ["Albino", "Melânico", "Leucismo","Malhado","Pardo Escuro"] }
 };
 export const greatsFursData = { 
-    // TEXAS (08/12): 6 pelagens de Great One do órix lidas do arquivo do jogo; nomes em inglês até conferir o PT-BR
+    // TEXAS (08/12): 6 Great Ones do órix x 3 chifres; nomes PT-BR conferidos no jogo
     "órix_de_cimitarra": [
         // Pelagem: Habub Lendário
         { pelagem: "Habub Lendário", variacao: "Chifre 1", combo: "Habub - Chifre 1" },
