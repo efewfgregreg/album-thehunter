@@ -105,10 +105,10 @@ export const rareFursData = {
     "urso_cinzento": { macho: ["Albino", "Marrom"], femea: ["Albino"] },
     "urso_negro": { macho: ["Amarelado", "Pardo", "Canela"], femea: ["Amarelado", "Pardo", "Canela"] },
     "urso_pardo": { macho: ["Albino", "Melânico"], femea: ["Albino", "Melânico"] },
-    "veado_das_montanhas_rochosas": { macho: ["Albino", "Malhado Variação 1", "Malhado Variação 2"], femea: ["Albino", "Malhado Variação 1", "Malhado Variação 2"] },
+    "veado_das_montanhas_rochosas": { macho: ["Albino", "Malhado Variação 1", "Malhado Variação 2", "Melânico", "Leucismo", "Eritrístico"], femea: ["Albino", "Malhado Variação 1", "Malhado Variação 2", "Melânico", "Leucismo", "Eritrístico"] },
     "veado_de_cauda_branca": { macho: ["Albino", "Melânico", "Malhado"], femea: ["Albino", "Melânico", "Malhado"] },
     "veado_de_cauda_preta": { macho: ["Albino", "Melânico", "Malhado"], femea: ["Albino", "Melânico", "Malhado"] },
-    "veado_de_roosevelt": { macho: ["Albino", "Melânico", "Malhado"], femea: ["Albino", "Melânico", "Malhado"] },
+    "veado_de_roosevelt": { macho: ["Albino", "Melânico", "Malhado", "Leucismo", "Eritrístico"], femea: ["Albino", "Melânico", "Malhado", "Leucismo", "Eritrístico"] },
     "veado_mula": { macho: ["Albino", "Melânico", "Diluído", "Malhado Variação 1", "Malhado Variação 2", "Leucismo","Isabelina Eritrística", "Mosaico","Vermelho Eritrístico" ], femea: ["Albino", "Melânico", "Diluído", "Malhado Variação 1", "Malhado Variação 2", "Leucismo","Isabelina Eritrística", "Mosaico","Vermelho Eritrístico"] },
      "vicuña": { macho: ["Albino", "Melânico", "Prata Diluido", "Malhado", "Leucismo","Isabelina Eritristica"], femea: ["Albino", "Melânico", "Prata Diluido", "Malhado", "Leucismo","Isabelina Eritristica"] },
     "veado_vermelho": { macho: ["Albino", "Melânico", "Malhado Variação 1", "Malhado Variação 2", "Leucismo", "Eritrístico"], femea: ["Albino", "Melânico", "Malhado Variação 1", "Malhado Variação 2", "Leucismo", "Eritrístico"] },
@@ -133,12 +133,30 @@ export const rareFursData = {
 export const greatsFursData = { 
     // TEXAS (08/12): 6 pelagens de Great One do órix lidas do arquivo do jogo; nomes em inglês até conferir o PT-BR
     "órix_de_cimitarra": [
-        { pelagem: "Haboob Lendário", variacao: "Padrão", combo: "Haboob - Padrão" },
-        { pelagem: "Sirocco Lendário", variacao: "Padrão", combo: "Sirocco - Padrão" },
-        { pelagem: "Thunderstone Lendário", variacao: "Padrão", combo: "Thunderstone - Padrão" },
-        { pelagem: "Wadi Lendário", variacao: "Padrão", combo: "Wadi - Padrão" },
-        { pelagem: "Sandweaver Lendário", variacao: "Padrão", combo: "Sandweaver - Padrão" },
-        { pelagem: "Caliche Lendário", variacao: "Padrão", combo: "Caliche - Padrão" },
+        // Pelagem: Habub Lendário
+        { pelagem: "Habub Lendário", variacao: "Chifre 1", combo: "Habub - Chifre 1" },
+        { pelagem: "Habub Lendário", variacao: "Chifre 2", combo: "Habub - Chifre 2" },
+        { pelagem: "Habub Lendário", variacao: "Chifre 3", combo: "Habub - Chifre 3" },
+        // Pelagem: Siroco Lendário
+        { pelagem: "Siroco Lendário", variacao: "Chifre 1", combo: "Siroco - Chifre 1" },
+        { pelagem: "Siroco Lendário", variacao: "Chifre 2", combo: "Siroco - Chifre 2" },
+        { pelagem: "Siroco Lendário", variacao: "Chifre 3", combo: "Siroco - Chifre 3" },
+        // Pelagem: Pedra do Trovão Lendário
+        { pelagem: "Pedra do Trovão Lendário", variacao: "Chifre 1", combo: "Pedra do Trovão - Chifre 1" },
+        { pelagem: "Pedra do Trovão Lendário", variacao: "Chifre 2", combo: "Pedra do Trovão - Chifre 2" },
+        { pelagem: "Pedra do Trovão Lendário", variacao: "Chifre 3", combo: "Pedra do Trovão - Chifre 3" },
+        // Pelagem: Wadi Lendário
+        { pelagem: "Wadi Lendário", variacao: "Chifre 1", combo: "Wadi - Chifre 1" },
+        { pelagem: "Wadi Lendário", variacao: "Chifre 2", combo: "Wadi - Chifre 2" },
+        { pelagem: "Wadi Lendário", variacao: "Chifre 3", combo: "Wadi - Chifre 3" },
+        // Pelagem: Tecelão de Areia Lendário
+        { pelagem: "Tecelão de Areia Lendário", variacao: "Chifre 1", combo: "Tecelão de Areia - Chifre 1" },
+        { pelagem: "Tecelão de Areia Lendário", variacao: "Chifre 2", combo: "Tecelão de Areia - Chifre 2" },
+        { pelagem: "Tecelão de Areia Lendário", variacao: "Chifre 3", combo: "Tecelão de Areia - Chifre 3" },
+        // Pelagem: Caliche Lendário
+        { pelagem: "Caliche Lendário", variacao: "Chifre 1", combo: "Caliche - Chifre 1" },
+        { pelagem: "Caliche Lendário", variacao: "Chifre 2", combo: "Caliche - Chifre 2" },
+        { pelagem: "Caliche Lendário", variacao: "Chifre 3", combo: "Caliche - Chifre 3" },
     ],
     "alce": [
         // Pelagem: Dois Tons Lendário
