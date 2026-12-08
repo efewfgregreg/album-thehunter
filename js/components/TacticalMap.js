@@ -1545,6 +1545,10 @@ export function renderTacticalMap(host, session, ctx) {
     const spPts = () => Object.assign({ f: true, d: true, r: true }, prefs.spawnPts || {});
     const spAlpha = () => (prefs.spawnAlpha != null ? +prefs.spawnAlpha : 0.3);
     const SPW = { st: null, live: null, err: null, loading: false, at: null, sel: null, log: null };
+    // Sem o app (site no navegador): lê só os dados fixos do jogo publicados em data/spawn/ — sem contagens ao vivo
+    const SPWEB = { spawnAreas: async (i) => { try { const r = await fetch(`data/spawn/reserve_${i}.json`, { cache: 'force-cache' }); if (!r.ok) return { ok: false, error: 'sem dados' }; return { ok: true, static: await r.json(), live: null, web: true }; } catch (e) { return { ok: false, error: String(e) }; } } };
+    const spSrc = () => spDesk() || SPWEB;
+    const spFull = () => ADV_ON && !!spDesk();   // planejador completo: versão avançada + app (precisa do save)
     const spLogOk = () => !!(spDesk() && typeof spDesk().spawnLog === 'function');
     const spLogLoad = async (op) => {
         if (!spLogOk() || ctx.reserveIndex == null) return;
@@ -1602,12 +1606,12 @@ export function renderTacticalMap(host, session, ctx) {
     const spAreaNow = (s, ar) => { const lv = spLive(s); return lv ? (lv.areas[String(ar.k | 0)] || { g: 0, a: 0, m: 0, f: 0, z: 0, gs: [] }) : null; };
 
     const spLoad = async (withStatic) => {
-        const d = spDesk(); if (!d || ctx.reserveIndex == null) return;
+        const d = spSrc(); if (!d || ctx.reserveIndex == null) return;
         if (SPW.loading) return; SPW.loading = true;
         try {
             const r = await d.spawnAreas(ctx.reserveIndex, { static: withStatic || !SPW.st });
             if (!r || !r.ok) { SPW.err = (r && r.error) || 'erro'; }
-            else { if (r.static) SPW.st = r.static; SPW.live = r.live; SPW.err = r.liveError || null; SPW.at = new Date().toLocaleTimeString('pt-BR'); await spLogLoad(); }
+            else { if (r.static) SPW.st = r.static; SPW.live = r.live; SPW.web = !!r.web; SPW.err = r.liveError || null; SPW.at = new Date().toLocaleTimeString('pt-BR'); if (!r.web) await spLogLoad(); }
         } catch (e) { SPW.err = String(e); }
         SPW.loading = false;
         renderSpawn(); renderPins(); if (tab === 'spawn' || tab === 'manage' || tab === 'list' || tab === 'edit') renderPanel();
@@ -1664,7 +1668,7 @@ export function renderTacticalMap(host, session, ctx) {
             }
         }
         // etiqueta de cada área: número · animais agora · ♂/♀ · situação em relação à trap
-        if (!ADV_ON || prefs.spawnLabels === false) return;   // etiquetas: só versão avançada
+        if (!spFull() || prefs.spawnLabels === false) return;   // etiquetas: só versão avançada no app
         const live = spLive(s), lgs = spLogStats(s), nx = spNext(s), PL = TR.length ? spTrapPlan(s) : null;
         s.areas.forEach((ar) => {
             const p = xf(ar.c[0], ar.c[1]), now = spAreaNow(s, ar), rg = spRange(s, ar);
@@ -1714,7 +1718,7 @@ export function renderTacticalMap(host, session, ctx) {
         return Object.keys(by).sort((a, b) => ord(b) - ord(a)).map((k) => { const c = by[k], n = ord(k); return n >= 3 ? (c > 1 ? `${c} rebanhos de ${n}` : `rebanho de ${n}`) : k === 'c' ? (c > 1 ? `${c} casais` : 'casal') : k === 'd' ? (c > 1 ? `${c} duplas` : 'dupla') : (c > 1 ? `${c} solos` : 'solo'); }).join(' · ');
     };
     const openSCard = (s, ar, el, cx, cy) => {
-        if (!ADV_ON) return;                 // aba Spawn e planejador: só versão avançada
+        if (!spFull()) return;               // planejador: só versão avançada no app
         if (scard) scard.remove();
         SPW.sel = ar.k; renderSpawn();
         const now = spAreaNow(s, ar), rg = spRange(s, ar), lv = spLive(s);
@@ -1822,7 +1826,7 @@ export function renderTacticalMap(host, session, ctx) {
         return { solo, multi, soloM, soloF, grpM, grpF, pairs, mixed, maxM, maxMixM, kind, go: !!(s.def && s.def.great_ones_limit), goLim: s.def && s.def.great_ones_limit };
     };
     const spTrapKey = (s) => `${ctx.reserveIndex}|${s.key}`;
-    const spTraps = (s) => { if (!ADV_ON) return []; const t = (prefs.spawnTraps || {})[spTrapKey(s)]; return Array.isArray(t) ? t.filter((k) => s.areas.some((a) => a.k === k)) : []; };
+    const spTraps = (s) => { if (!spFull()) return []; const t = (prefs.spawnTraps || {})[spTrapKey(s)]; return Array.isArray(t) ? t.filter((k) => s.areas.some((a) => a.k === k)) : []; };
     const spIsTrap = (s, ar) => spTraps(s).includes(ar.k);
     const spToggleTrap = (s, k) => {
         prefs.spawnTraps = Object.assign({}, prefs.spawnTraps || {});
@@ -2057,8 +2061,7 @@ export function renderTacticalMap(host, session, ctx) {
     };
 
     const spawnPanelHTML = () => {
-        const d = spDesk();
-        if (!d) return '<div class="tm-card"><h4>Áreas de spawn</h4><div class="tm-sp-note">Atualize o app Hunter Companion para a versão 1.0.6 ou mais nova para ver as áreas de spawn.</div></div>';
+
         if (ctx.reserveIndex == null) return '<div class="tm-card"><h4>Áreas de spawn</h4><div class="tm-sp-note">Esta reserva ainda não é suportada.</div></div>';
         if (!SPW.st) return `<div class="tm-card"><h4>Áreas de spawn</h4><div class="tm-sp-note">${SPW.loading ? 'Carregando…' : 'Sem dados de spawn desta reserva.' + (SPW.err ? ' (' + esc(SPW.err) + ')' : '')}</div></div>`;
         const s = spSpecies(), pts = spPts(), xf = spXform();
@@ -2074,17 +2077,17 @@ export function renderTacticalMap(host, session, ctx) {
         const sw = (act, on, label, ico) => `<button class="tm-sw${on ? ' on' : ''}" data-act="${act}"><i class="fas ${ico}"></i><span>${label}</span><em></em></button>`;
         const curTag = s ? `${isGO(s) ? '<span class="tm-badge t">GREAT ONE</span>' : isSoon(s) ? `<span class="tm-badge s">GO EM ${SP_SOON[s.key].slice(0, 3).toUpperCase()}.</span>` : ''}` : '';
         let h = `<div class="tm-card tm-spctl"><h4><i class="fas fa-draw-polygon"></i> Áreas de spawn<button class="tm-ico" data-act="sp-reload" title="Ler o save de novo agora"><i class="fas fa-rotate"></i></button></h4>
-          <div class="tm-sp-live"><i class="fas fa-circle ${SPW.err ? 'bad' : 'ok'}"></i><span>${SPW.err === 'no-folder' ? 'Vincule a pasta do save no app para ver as contagens.' : SPW.err ? 'Erro ao ler o save (' + esc(SPW.err) + ')' : SPW.at ? `Lido do save às <b>${SPW.at}</b> · atualiza sozinho quando o jogo grava` : 'Lendo o save…'}</span></div>
+          <div class="tm-sp-live"><i class="fas fa-circle ${SPW.err ? 'bad' : 'ok'}"></i><span>${SPW.web ? 'Dados do jogo (áreas e regras). Contagens ao vivo só no app Hunter Companion.' : SPW.err === 'no-folder' ? 'Vincule a pasta do save no app para ver as contagens.' : SPW.err ? 'Erro ao ler o save (' + esc(SPW.err) + ')' : SPW.at ? `Lido do save às <b>${SPW.at}</b> · atualiza sozinho quando o jogo grava` : 'Lendo o save…'}</span></div>
           <div class="tm-zsec" style="margin-top:10px">Animal ${curTag}</div>${sel}
           <div class="tm-zsec" style="margin-top:12px">No mapa</div>
-          <div class="tm-sws">${sw('sp-on', spOn(), 'Áreas', 'fa-vector-square')}${ADV_ON ? sw('sp-lbl', prefs.spawnLabels !== false, 'Etiquetas', 'fa-tag') : ''}</div>
+          <div class="tm-sws">${sw('sp-on', spOn(), 'Áreas', 'fa-vector-square')}${spFull() ? sw('sp-lbl', prefs.spawnLabels !== false, 'Etiquetas', 'fa-tag') : ''}</div>
           <div class="tm-zsec" style="margin-top:12px">Onde as zonas podem nascer</div>
           <div class="tm-sws">${['f', 'd', 'r'].map((t) => `<button class="tm-sw pt${pts[t] ? ' on' : ''}" data-act="sp-pt" data-v="${t}" style="--pc:${SP_PTS[t].col}"><i class="fas ${pts[t] ? 'fa-circle-check' : 'fa-circle'}" style="color:${SP_PTS[t].col}"></i><span>${SP_PTS[t].label}</span></button>`).join('')}</div>
           <div class="tm-zsec" style="margin-top:12px;display:flex;justify-content:space-between">Transparência das áreas <b style="color:#e6ebf0">${Math.round(spAlpha() * 100)}%</b></div>
           <input type="range" min="0.1" max="0.7" step="0.05" value="${spAlpha()}" data-spalpha="1" style="width:100%">
           ${!xf ? '<div class="tm-gi-warn" style="margin-top:8px">Para ver as áreas, use o fundo "Mapa do jogo" (aba Dados).</div>' : ''}</div>`;
         if (!s) return h + `<div class="tm-card"><div class="tm-sp-note">${esc(nameOf(prefs.active))} não tem áreas de spawn nesta reserva. Escolha outro animal acima.</div></div>`;
-        if (!ADV_ON) return h + spGuideHTML(s);   // versão simples: só as áreas no mapa + "Como grindar"
+        if (!spFull()) return h + spGuideHTML(s);   // versão simples (ou site sem o app): só as áreas no mapa + "Como grindar"
         const lv = spLive(s), df = s.def || {};
         const GT = { solo_m: 'Solitários', solo_f: 'Solitárias', grupo_m: 'Bandos de machos', grupo_f: 'Bandos de fêmeas', grupo_misto: 'Bandos mistos' };
         // vivos agora por tipo: solitários (grupo de 1) e em bandos (2+), por sexo
@@ -2236,10 +2239,10 @@ export function renderTacticalMap(host, session, ctx) {
     }, { signal });
 
     const spawnInit = () => {
-        if (!spDesk()) return;
         const tb = $('tm-tab-spawn'); if (tb) tb.style.display = '';
         if (ctx.reserveIndex == null) return;
         spLoad(true);
+        if (!spDesk()) return;               // site: sem save para vigiar
         // atualiza sozinho quando o jogo regrava o save (mesmo aviso das zonas)
         let t = null;
         const on = () => { clearTimeout(t); t = setTimeout(() => spLoad(false), 1800); };
