@@ -24,6 +24,26 @@ export function getDefaultDataStructure() {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const clone = (d) => JSON.parse(JSON.stringify(d));
 
+// O Firestore NÃO aceita lista dentro de lista (ex.: [[1,2],[3,4]]) e recusa a gravação INTEIRA.
+// O Mapa Tático guarda assim os animais das zonas importadas do jogo. Na ida para a nuvem cada lista
+// interna vira { __a: [...] }; na volta é desfeito. Dados antigos (sem __a) continuam iguais.
+function toCloud(v) {
+    if (Array.isArray(v)) return v.map((x) => (Array.isArray(x) ? { __a: toCloud(x).map((y) => y) } : toCloud(x)));
+    if (v && typeof v === 'object') { const o = {}; for (const k in v) if (v[k] !== undefined) o[k] = toCloud(v[k]); return o; }
+    return v;
+}
+function fromCloud(v) {
+    if (Array.isArray(v)) return v.map(fromCloud);
+    if (v && typeof v === 'object') {
+        const ks = Object.keys(v);
+        if (ks.length === 1 && ks[0] === '__a' && Array.isArray(v.__a)) return v.__a.map(fromCloud);
+        const o = {}; for (const k of ks) o[k] = fromCloud(v[k]); return o;
+    }
+    return v;
+}
+export const cloudCodec = { toCloud, fromCloud };   // exportado só para teste
+const CLOUD_MAX = 1000000;   // limite do Firestore: ~1 MiB por documento
+
 let pendingCloud = null;     // { currentUser, data } esperando para ir à nuvem
 let cloudBlocked = false;    // true = não conseguimos ler a nuvem ao abrir; não gravar nela até conseguir
 let baseKnown = true;        // false = começamos do zero sem saber o que a nuvem tem
@@ -31,6 +51,7 @@ let lastStamp = 0;           // maior carimbo (_savedAt) que este PC já viu/gra
 let unsub = null;
 let remoteCb = null;
 let bannerEl = null;
+let syncErr = false;          // última gravação na nuvem falhou (mostra aviso)
 let uidNow = null;
 
 function showBanner(msg) {
@@ -55,12 +76,24 @@ function writeCloud(currentUser, data) {
     if (cloudBlocked) return Promise.resolve();
     try {
         const sanitizedData = clone(data);
-        return db.collection('usuarios').doc(currentUser.uid).set(sanitizedData, { merge: true })
+        const cloudData = toCloud(sanitizedData);
+        const size = new Blob([JSON.stringify(cloudData)]).size;
+        if (size > CLOUD_MAX) {
+            console.error(`Dados com ${Math.round(size / 1024)} KB: passa do limite da nuvem (1 MB). Não sincronizou.`);
+            showBanner(`⚠ Seus dados (${Math.round(size / 1024)} KB) passaram do limite da nuvem (1 MB) e não estão sincronizando. Fale com o suporte.`);
+            return Promise.resolve();
+        }
+        return db.collection('usuarios').doc(currentUser.uid).set(cloudData, { merge: true })
             .then(() => {
                 console.log("☁️ Salvo no Firebase (Sincronizado)");
+                if (syncErr) { syncErr = false; hideBanner(); }
                 import('./rankingService.js').then((m) => m.publishIfOptedIn(currentUser, sanitizedData)).catch(() => {});
             })
-            .catch((error) => { console.error("Erro ao salvar no Firebase: ", error); });
+            .catch((error) => {
+                console.error("Erro ao salvar no Firebase: ", error);
+                syncErr = true;
+                showBanner('⚠ Não consegui salvar na nuvem (' + ((error && (error.code || error.message)) || 'erro') + '). Os dados ficam salvos neste aparelho; tento de novo na próxima alteração.');
+            });
     } catch (e) {
         console.error("Erro na sanitização dos dados:", e);
         return Promise.resolve();
@@ -86,7 +119,7 @@ async function getCloudDoc(ref) {
         try {
             const doc = await ref.get();
             const d = doc.exists ? doc.data() : null;
-            return { ok: true, data: d && Object.keys(d).length > 0 ? d : null };
+            return { ok: true, data: d && Object.keys(d).length > 0 ? fromCloud(d) : null };
         } catch (error) {
             console.error("Erro ao carregar do Firestore (tentativa " + (i + 1) + "):", error);
             await sleep(700 * (i + 1));
@@ -152,7 +185,7 @@ export async function loadDataFromFirestore(currentUser) {
         console.log("Dados carregados de: " + best.src);
         if (best.src !== 'nuvem' && !cloudFailed) {
             console.warn("Dado local mais novo que a nuvem — enviando para a nuvem.");
-            try { await userDocRef.set(clone(finalData), { merge: true }); } catch (e) { console.error("Não consegui enviar à nuvem:", e); }
+            try { await userDocRef.set(toCloud(clone(finalData)), { merge: true }); } catch (e) { console.error("Não consegui enviar à nuvem:", e); }
         }
         try {
             localStorage.setItem('hunter_backup_local', JSON.stringify(finalData));
@@ -175,7 +208,7 @@ export function startRemoteSync(currentUser, onRemote) {
     unsub = ref.onSnapshot((snap) => {
         if (snap.metadata.hasPendingWrites || snap.metadata.fromCache) return;   // eco da nossa própria gravação
         if (!snap.exists) return;
-        const cloud = snap.data();
+        const cloud = fromCloud(snap.data());
         const t = Number(cloud._savedAt) || 0;
 
         if (cloudBlocked) {                                    // primeira vez que a nuvem responde depois de uma falha
