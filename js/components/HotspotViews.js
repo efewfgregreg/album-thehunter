@@ -7,7 +7,9 @@ import { slugify } from '../utils.js';
 const clean = (s) => (s ? String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '') : '');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nameOf = (slug) => items.find((i) => slugify(i) === slug) || String(slug).replace(/[_-]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
-const mapPath = (reserve, slug) => `hotspots/${slugify(reserve.name).normalize('NFD').replace(/[̀-ͯ]/g, '')}_${slug}_hotspot.jpg`;
+// mapas de hotspot gerados dos dados do jogo (hotspots_jogo/); se faltar, usa o antigo (hotspots/)
+const HS_NEW = 'hotspots_jogo/', HS_OLD = 'hotspots/';
+const mapPath = (reserve, slug) => `${HS_NEW}${slugify(reserve.name).normalize('NFD').replace(/[̀-ͯ]/g, '')}_${slug}_hotspot.jpg`;
 const liveApi = () => (typeof window !== 'undefined' && window.hunterDesktop && window.hunterDesktop.population && typeof window.hcReserveLive === 'function') ? window.hcReserveLive : null;
 
 const TYPE = {
@@ -63,7 +65,7 @@ function mapCanvas(src, alt, cls) {
         cv.width = Math.round(cw); cv.height = Math.round(ch);
         cv.getContext('2d').drawImage(img, l, t, cw, ch, 0, 0, cv.width, cv.height);
     };
-    img.onerror = () => { cv.classList.add('hs-broken'); cv.width = 4; cv.height = 4; };
+    img.onerror = () => { if (!img.dataset.fb && img.src.includes(HS_NEW)) { img.dataset.fb = '1'; img.src = src.replace(HS_NEW, HS_OLD); return; } cv.classList.add('hs-broken'); cv.width = 4; cv.height = 4; };
     img.src = src;
     return cv;
 }
@@ -331,7 +333,7 @@ export function renderHotspotDetail(container, reserveKey, animalSlug, reserve, 
     const cv = mapCanvas(mapPath(reserve, animalSlug), `Mapa de hotspot de ${name}`, 'hs-map');
     mapcol.insertBefore(cv, mapcol.querySelector('.hs-mapmsg'));
     const probe = new Image();
-    probe.onerror = () => { mapcol.querySelector('.hs-mapmsg').style.display = 'block'; mapcol.querySelector('.hs-cap').style.display = 'none'; };
+    probe.onerror = () => { if (!probe.dataset.fb) { probe.dataset.fb = '1'; probe.src = mapPath(reserve, animalSlug).replace(HS_NEW, HS_OLD); return; } mapcol.querySelector('.hs-mapmsg').style.display = 'block'; mapcol.querySelector('.hs-cap').style.display = 'none'; };
     probe.src = mapPath(reserve, animalSlug);
 
     // botões

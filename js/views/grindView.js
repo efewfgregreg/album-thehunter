@@ -871,7 +871,8 @@ function renderPremiumHotspotModal(reserveKey, animalSlug, hotspotInfo, session)
 
     // arquivos do mapa
     const fname = (s) => String(s || '').toLowerCase().replace(/[\s-]/g, '_').trim();
-    const mapSrc = `hotspots/${fname(reserveName)}_${fname(animalName)}_hotspot.jpg`;
+    const mapSrc = `hotspots_jogo/${fname(reserveName)}_${fname(animalName)}_hotspot.jpg`;   // gerado dos dados do jogo
+    const oldSrc = `hotspots/${fname(reserveName)}_${fname(animalName)}_hotspot.jpg`;       // antigo (reserva)
     const fallbackSrc = `mapas/${fname(reserveName)}_mapa.jpg`;
     const thumbSrc = `animais/${String(animalSlug).replace(/-/g, '_')}.webp`;
 
@@ -1034,7 +1035,9 @@ function renderPremiumHotspotModal(reserveKey, animalSlug, hotspotInfo, session)
     const zoomCenter = (f) => { const r = box(); zoomAt(r.width / 2, r.height / 2, s * f); };
     const hint = () => $('dz-hint').classList.add('off');
     img.onload = () => { nw = img.naturalWidth; nh = img.naturalHeight; $('dz-load').style.display = 'none'; img.classList.add('ok'); fit(); setTimeout(hint, 5000); };
+    let usedOld = false;
     img.onerror = () => {
+        if (!usedOld) { usedOld = true; img.src = oldSrc; $('dz-open').href = oldSrc; return; }
         if (!usedFallback) { usedFallback = true; img.src = fallbackSrc; $('dz-open').href = fallbackSrc; const n = document.createElement('div'); n.className = 'dz-note'; n.textContent = 'Ainda não há mapa específico deste animal: mostrando o mapa geral da reserva'; $('dz-load').after(n); return; }
         failed = true; modal.querySelector('.dz-note')?.remove(); $('dz-hint').style.display = 'none'; modal.querySelector('.dz-tools').style.display = 'none';
         const st = $('dz-load'); st.style.display = 'flex'; st.innerHTML = '<i class="fas fa-map-location-dot"></i>Mapa ainda não disponível para este animal.<br><small style="font-weight:500">As informações ao lado continuam valendo.</small>';

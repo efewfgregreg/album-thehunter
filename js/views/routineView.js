@@ -24,7 +24,8 @@ export function renderRoutineDetailView(container, name, slug, originReserveKey 
     // GERAÇÃO DINÂMICA DO CAMINHO DA IMAGEM
     // Converte a chave da reserva para o formato da pasta (ex: 'layton-lake' -> 'layton_lake')
     const reserveFolderKey = originReserveKey ? originReserveKey.replace(/-/g, '_') : 'default';
-    const mapaUrl = `hotspots/${reserveFolderKey}_${slug}_hotspot.jpg`;
+    const mapaUrl = `hotspots_jogo/${reserveFolderKey}_${slug}_hotspot.jpg`;   // gerado dos dados do jogo
+    const mapaOld = `hotspots/${reserveFolderKey}_${slug}_hotspot.jpg`;        // antigo (reserva)
 
     const popTotal = tacticalData.population?.total || '--';
     const popMachos = tacticalData.population?.machos || '--';
@@ -69,8 +70,9 @@ export function renderRoutineDetailView(container, name, slug, originReserveKey 
 
                 <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1);">
                     <span style="color: #aaa; font-size: 0.8rem; margin-bottom: 8px; display: block; letter-spacing: 1px;">MAPA DE HOTSPOT:</span>
-                    <div onclick="window.openFullscreen('${mapaUrl}')" 
-                         style="cursor: pointer; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; overflow: hidden; height: 120px; background: #000 url('${mapaUrl}') center/contain no-repeat; position: relative;">
+                    <div onclick="window.openFullscreen(this.querySelector('img').src)" 
+                         style="cursor: pointer; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; overflow: hidden; height: 120px; background: #000; position: relative;">
+                        <img src="${mapaUrl}" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${mapaOld}'}" alt="Mapa de hotspot" style="width:100%;height:100%;object-fit:contain;display:block">
                         <div style="position: absolute; bottom: 5px; right: 5px; background: rgba(0,0,0,0.7); padding: 2px 8px; font-size: 0.6rem; color: #fff; border-radius: 4px;">AMPLIAR</div>
                     </div>
                 </div>
