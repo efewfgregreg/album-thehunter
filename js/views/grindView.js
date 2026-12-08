@@ -1071,7 +1071,7 @@ function renderPremiumHotspotModal(reserveKey, animalSlug, hotspotInfo, session)
 }
 
 // índice da reserva dentro do save do jogo
-const GAME_RESERVE_INDEX = { hirschfelden: 0, layton_lake: 1, medved_taiga: 2, vurhonga_savanna: 3, parque_fernando: 4, yukon_valley: 6, cuatro_colinas: 8, silver_ridge_peaks: 9, te_awaroa: 10, rancho_del_arroyo: 11, mississippi_acres: 12, revontuli_coast: 13, new_england_mountains: 14, emerald_coast: 16, sundarpatan: 17, salzwiesen: 18, askiy_ridge: 19, torr_nan_sithean: 20, intisuyu_peru: 21 };
+const GAME_RESERVE_INDEX = { hirschfelden: 0, layton_lake: 1, medved_taiga: 2, vurhonga_savanna: 3, parque_fernando: 4, yukon_valley: 6, cuatro_colinas: 8, silver_ridge_peaks: 9, te_awaroa: 10, rancho_del_arroyo: 11, mississippi_acres: 12, revontuli_coast: 13, new_england_mountains: 14, emerald_coast: 16, sundarpatan: 17, salzwiesen: 18, askiy_ridge: 19, torr_nan_sithean: 20, intisuyu_peru: 21, goodnight_ranch: 22 };   // 22 = Texas: CONFERIR no dia (08/12)
 
 export function renderTacticalMapDedicatedView(sessionId) {
     const session = savedData.grindSessions.find(s => s.id === sessionId);

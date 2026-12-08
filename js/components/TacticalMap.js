@@ -1790,7 +1790,7 @@ export function renderTacticalMap(host, session, ctx) {
        - abate recolhido entra na fila na hora; não recolhido só depois (~60 min) ou ao sair do mapa.
        ========================================================================== */
     const SP_IV = { bengal_tiger: 900, jaguar: 900, eu_rabbit: 1800, canada_goose: 60, greylag_goose: 60, snow_goose: 60, tundra_bean_goose: 60, wild_haggis: 3600 };
-    const SP_RES = { 0: 'Hirschfelden', 1: 'Layton Lake', 2: 'Medved-Taiga', 3: 'Vurhonga Savanna', 4: 'Parque Fernando', 6: 'Yukon Valley', 8: 'Cuatro Colinas', 9: 'Silver Ridge Peaks', 10: 'Te Awaroa', 11: 'Rancho del Arroyo', 12: 'Mississippi Acres', 13: 'Revontuli Coast', 14: 'New England', 16: 'Emerald Coast', 17: 'Sundarpatan', 18: 'Salzwiesen', 19: 'Askiy Ridge', 20: 'Torr nan Sithean', 21: 'Intisuyu (Peru)' };
+    const SP_RES = { 0: 'Hirschfelden', 1: 'Layton Lake', 2: 'Medved-Taiga', 3: 'Vurhonga Savanna', 4: 'Parque Fernando', 6: 'Yukon Valley', 8: 'Cuatro Colinas', 9: 'Silver Ridge Peaks', 10: 'Te Awaroa', 11: 'Rancho del Arroyo', 12: 'Mississippi Acres', 13: 'Revontuli Coast', 14: 'New England', 16: 'Emerald Coast', 17: 'Sundarpatan', 18: 'Salzwiesen', 19: 'Askiy Ridge', 20: 'Torr nan Sithean', 21: 'Intisuyu (Peru)', 22: 'Goodnight Ranch (Texas)' };
     // Great Ones anunciados (ainda sem dados no jogo): aparecem como aviso no planejador
     const SP_SOON = { roosevelt_elk: 'fevereiro', rockymountain_elk: 'fevereiro', manitoban_elk: 'fevereiro' };
     const spIvTxt = (s) => { const v = SP_IV[s.key] || 300; return v < 120 ? '1–2 min' : v >= 3600 ? '60–61 min' : `${Math.round(v / 60)}–${Math.round(v / 60) + 1} min`; };
