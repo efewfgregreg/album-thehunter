@@ -56,6 +56,20 @@ function normalizeAnimalLegacyData(currentSlug) {
 
     const categoriasSaves = ['pelagens', 'diamantes', 'super_raros', 'greats', 'greatOnes'];
 
+    // Tira repetidos de uma lista (mesmo id, ou mesmo conteúdo quando não há id).
+    // Antes, a junção das versões com hífen e com sublinhado SOMAVA as listas a cada abertura
+    // e os troféus dobravam (encontrado 08/12/2026: 10021 diamantes salvos, 167 diferentes).
+    const uniqItems = (arr) => {
+        const seen = new Set(); const out = [];
+        for (const item of arr) {
+            const key = item && typeof item === 'object'
+                ? (item.id != null ? 'id:' + item.id : 'o:' + JSON.stringify(item))
+                : 'v:' + item;
+            if (!seen.has(key)) { seen.add(key); out.push(item); }
+        }
+        return out;
+    };
+
     // Varrimento preventivo completo efetuado na inicialização para erradicar o problema do Lazy Load
     if (!hasRunGlobalMigration) {
         hasRunGlobalMigration = true;
@@ -73,19 +87,19 @@ function normalizeAnimalLegacyData(currentSlug) {
                             curedVal[healString(innerKey)] = innerVal;
                         });
                     } else if (Array.isArray(oldVal)) {
-                        curedVal = oldVal.map(item => {
+                        curedVal = uniqItems(oldVal.map(item => {
                             if (item && typeof item === 'object' && item.type) {
                                 return { ...item, type: healString(item.type) };
                             }
                             return typeof item === 'string' ? healString(item) : item;
-                        });
+                        }));
                     }
 
                     if (!newCategoryNode[standardizedKey]) {
                         newCategoryNode[standardizedKey] = curedVal;
                     } else {
                         if (Array.isArray(curedVal) && Array.isArray(newCategoryNode[standardizedKey])) {
-                            newCategoryNode[standardizedKey] = [...newCategoryNode[standardizedKey], ...curedVal];
+                            newCategoryNode[standardizedKey] = uniqItems([...newCategoryNode[standardizedKey], ...curedVal]);
                         } else if (typeof curedVal === 'object') {
                             newCategoryNode[standardizedKey] = { ...newCategoryNode[standardizedKey], ...curedVal };
                         }
@@ -97,6 +111,10 @@ function normalizeAnimalLegacyData(currentSlug) {
                     savedData[category][cleanKey] = cleanVal;
                     const underscoreKey = cleanKey.replace(/-/g, '_');
                     savedData[category][underscoreKey] = JSON.parse(JSON.stringify(cleanVal));
+                });
+                // Chaves antigas (ex.: com acento) também perdem os repetidos
+                Object.keys(savedData[category]).forEach((k) => {
+                    if (Array.isArray(savedData[category][k])) savedData[category][k] = uniqItems(savedData[category][k]);
                 });
             }
         });
