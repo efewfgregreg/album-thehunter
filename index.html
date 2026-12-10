@@ -20,6 +20,57 @@
     <link rel="stylesheet" href="css/settings.css">
 
     <link rel="icon" href="data:,">
+
+    <!-- Baixa todos os módulos do site em paralelo logo no início (antes iam um depois do outro, ~1-2 s cada) -->
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+    <link rel="modulepreload" href="js/main.js">
+    <link rel="modulepreload" href="js/firebase.js">
+    <link rel="modulepreload" href="js/auth.js">
+    <link rel="modulepreload" href="js/dataValidator.js">
+    <link rel="modulepreload" href="js/constants.js">
+    <link rel="modulepreload" href="js/utils.js">
+    <link rel="modulepreload" href="js/components/PageHeader.js">
+    <link rel="modulepreload" href="data/gameData.js">
+    <link rel="modulepreload" href="js/views/feedersView.js">
+    <link rel="modulepreload" href="js/views/dashboardView.js">
+    <link rel="modulepreload" href="js/views/categoryGridView.js">
+    <link rel="modulepreload" href="js/views/rouletteView.js">
+    <link rel="modulepreload" href="js/views/multiMountView.js">
+    <link rel="modulepreload" href="js/views/detailView.js">
+    <link rel="modulepreload" href="js/views/grindView.js">
+    <link rel="modulepreload" href="js/views/progressView.js">
+    <link rel="modulepreload" href="js/views/settingsView.js">
+    <link rel="modulepreload" href="js/views/feedbackView.js">
+    <link rel="modulepreload" href="js/components/ReservesHub.js">
+    <link rel="modulepreload" href="js/services/storageService.js">
+    <link rel="modulepreload" href="js/router.js">
+    <link rel="modulepreload" href="js/components/GameLinkSettings.js">
+    <link rel="modulepreload" href="js/progressLogic.js">
+    <link rel="modulepreload" href="js/components/AnimalCard.js">
+    <link rel="modulepreload" href="data/multiMountsGame.js">
+    <link rel="modulepreload" href="js/components/MultiMountCard.js">
+    <link rel="modulepreload" href="js/components/MountGoals.js">
+    <link rel="modulepreload" href="js/views/routineView.js">
+    <link rel="modulepreload" href="js/components/GreatComboCard.js">
+    <link rel="modulepreload" href="js/views/reserveView.js">
+    <link rel="modulepreload" href="js/components/TacticalMap.js">
+    <link rel="modulepreload" href="js/components/GrindCard.js">
+    <link rel="modulepreload" href="js/views/hallOfFameView.js">
+    <link rel="modulepreload" href="js/components/AchievementCard.js">
+    <link rel="modulepreload" href="js/components/CareerOverview.js">
+    <link rel="modulepreload" href="js/services/feedbackService.js">
+    <link rel="modulepreload" href="js/components/ReserveCard.js">
+    <link rel="modulepreload" href="js/components/ReserveDetail.js">
+    <link rel="modulepreload" href="js/components/HotspotViews.js">
+    <link rel="modulepreload" href="js/components/HotspotCard.js">
+    <link rel="modulepreload" href="data/mountFurOdds.js">
+    <link rel="modulepreload" href="js/scoring/scoreEngine.js">
+    <link rel="modulepreload" href="js/scoring/careerStats.js">
+    <link rel="modulepreload" href="js/scoring/achievements.js">
+    <link rel="modulepreload" href="js/views/rankStyles.js">
+    <link rel="modulepreload" href="js/components/RankingBoard.js">
+    <link rel="modulepreload" href="js/services/rankingService.js">
 </head>
 <body>
     <div id="app-container"></div>

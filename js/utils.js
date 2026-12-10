@@ -41,7 +41,7 @@ export function showToast(message) {
 //  - duas camadas empilhadas fazem o "fade" entre as imagens;
 //  - o brilho pode ser ajustado nas Configurações (--bg-brightness).
 // ---------------------------------------------------------------
-const BG_TOTAL = 40;
+const BG_TOTAL = 51;   // fundos background_1..51 (webp)
 const BG_EVERY_MS = 25000;       // troca automática
 const BG_MIN_GAP_MS = 4000;      // mínimo entre duas trocas (evita trocar a cada clique rápido)
 const bgUrl = (n) => `background/background_${n}.webp`;   // webp (~330 KB) em vez de png (~4 MB): site abre bem mais rápido
