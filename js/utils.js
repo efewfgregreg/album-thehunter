@@ -44,7 +44,7 @@ export function showToast(message) {
 const BG_TOTAL = 40;
 const BG_EVERY_MS = 25000;       // troca automática
 const BG_MIN_GAP_MS = 4000;      // mínimo entre duas trocas (evita trocar a cada clique rápido)
-const bgUrl = (n) => `background/background_${n}.png`;
+const bgUrl = (n) => `background/background_${n}.webp`;   // webp (~330 KB) em vez de png (~4 MB): site abre bem mais rápido
 let bgBag = [], bgLast = null, bgA = null, bgB = null, bgFront = null, bgBusy = false, bgStamp = 0, bgTimer = null;
 
 function bgNextNumber() {
