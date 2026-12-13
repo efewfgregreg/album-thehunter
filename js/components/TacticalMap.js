@@ -1,4 +1,4 @@
-import { GAME_CELL, GAME_ORIGIN, PERU_XFORM, SP_PTS, spColor, paintSpawnAreas, worldToMapPct, spNumBadge, SP_NUM_CSS } from './spawnShared.js';
+import { GAME_CELL, GAME_ORIGIN, PERU_XFORM, SP_PTS, spColor, paintSpawnAreas, worldToMapPct, spNumBadge, spAreaTag, herdSolo, herdSoloFromSizes, SP_NUM_CSS } from './spawnShared.js';
 /* ==========================================================================
    MAPA TÁTICO v4 — tela completa reorganizada (estilo planejador de pinos)
    - v7 (só versão avançada, como toda a aba Spawn): aba Spawn: card "Vagas de fujão" (bandos de fora que ainda aceitam macho, fêmeas para fechar, chance
@@ -200,6 +200,7 @@ function injectStyle() {
     .tm-spawn{position:absolute;inset:0;pointer-events:none;z-index:30}
     .tm-spawn canvas{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges}
     .tm-spawn-lb{position:absolute;inset:0;pointer-events:none}
+    .tm-arow .hs{text-align:center;white-space:nowrap;font-weight:800;color:#e6ebf0}.tm-arow .hs i{color:#6b7480;font-style:normal;margin:0 1px}
     ${SP_NUM_CSS}
     .tm-spawn-lb .sp-num{transform:translate(-50%,-50%) scale(var(--inv,1));opacity:.95}
     .tm-sa{position:absolute;transform:translate(-50%,-50%) scale(var(--inv,1));pointer-events:auto;cursor:pointer;background:rgba(10,12,16,.82);border:1.5px solid var(--c,#fff);border-radius:9px;padding:2px 7px 3px;font:800 12px/1.15 var(--tm-f);color:#fff;text-align:center;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
@@ -227,7 +228,7 @@ function injectStyle() {
     .tm-todo>div>i{margin-top:3px;width:14px;text-align:center}.tm-todo .x{margin-top:5px}.tm-todo .x .tm-b{width:100%}
     .tm-todo .go{background:rgba(46,204,113,.09)}.tm-todo .go>i{color:#2ecc71}.tm-todo .no>i{color:#ff8a8a}.tm-todo .lock>i{color:#8b94a0}.tm-todo .plus>i{color:#ffd24a}
     .tm-more summary{cursor:pointer;color:#8b94a0;font-size:.7rem;margin-bottom:4px}
-    .tm-arow{display:grid;grid-template-columns:10px 26px 30px 1fr 34px auto 22px;align-items:center;gap:6px;padding:5px 4px;border-radius:7px;cursor:pointer;font-size:.78rem}
+    .tm-arow{display:grid;grid-template-columns:10px 22px 28px 40px 1fr 30px auto 22px;align-items:center;gap:6px;padding:5px 4px;border-radius:7px;cursor:pointer;font-size:.78rem}
     .tm-arow:hover{background:rgba(255,255,255,.05)}.tm-arow .sw{width:10px;height:10px;border-radius:3px;display:block}.tm-arow b{font-size:.82rem}.tm-arow .n{font-weight:800;text-align:right}
     .tm-arow .sx{font-size:.7rem;white-space:nowrap}.tm-arow .sx i{font-style:normal;font-weight:700}.tm-arow .lk{text-align:center;color:#aab3bd;font-size:.72rem}.tm-arow .sit{text-align:right;white-space:nowrap}.tm-arow .sit .tm-badge{margin:0}
     .tm-arow .st{border:none;background:none;color:#5b636c;cursor:pointer;font-size:.95rem;padding:0}.tm-arow .st.on{color:#ffd24a}
@@ -1190,13 +1191,14 @@ export function renderTacticalMap(host, session, ctx) {
         const zchip = (z) => { const i = session.zones.indexOf(z), v = zVac(z); return `<span class="tm-achip" data-zi="${i}"><i style="background:${COMP[compKey(z)].color}"></i>${esc(z.name || (TYPES[z.type || 'drink'].label + (z.time ? ' ' + z.time : '')))}${v && v.open ? ` <small>+${v.open}♂</small>` : ''}</span>`; };
         const st = ADV_ON ? statOf(prefs.active) : null;
         const sizeLab = (n) => (n >= 3 ? `Rebanho de ${n}` : n === 2 ? 'Casal' : 'Solo');
-        const stCard = st && st.groups ? (() => {
-            const found = st.groups - (st.none || 0), pct = Math.round(found / st.groups * 100);
-            return `<div class="tm-card"><h4><i class="fas fa-map-location-dot"></i> Grupos localizados · ${esc(nameOf(prefs.active))}</h4>
-          <div class="tm-tiles" style="grid-template-columns:1fr 1fr;margin-top:0"><div><b style="color:#7dffb0">${found}<small>/${st.groups}</small></b><span>com zona achada</span></div><div><b style="color:#8b94a0">${st.none || 0}</b><span>sem nenhuma zona</span></div></div>
-          <div class="tm-bar2"><i style="width:${pct}%"></i></div>
-          ${Object.keys(st.bySize || {}).map(Number).sort((a, b) => b - a).map((n) => { const b = st.bySize[n], f = (b.complete || 0) + (b.partial || 0); return `<div class="tm-bar" style="padding:2px 6px"><span class="nm" style="width:auto;flex:1">${sizeLab(n)}</span><span>${f} de ${b.groups}</span></div>`; }).join('')}
-          <div class="tm-sp-note" style="margin-top:6px">Cada grupo passa por 6 ou 7 zonas por dia.${st.complete ? ` <b>${st.complete}</b> com todas as zonas achadas.` : ''}${prefs.lastSync ? ` Lido do save às ${esc(prefs.lastSync)}.` : ''}</div></div>`;
+        const stCard = st && st.bySize ? (() => {
+            const r = herdSoloFromSizes(st.bySize), pct = r.herds ? Math.round(r.herdsFound / r.herds * 100) : 0;
+            const sizes = Object.keys(st.bySize).map(Number).filter((n) => n >= 2).sort((a, b) => b - a);
+            return `<div class="tm-card"><h4><i class="fas fa-map-location-dot"></i> Localizados · ${esc(nameOf(prefs.active))}</h4>
+          <div class="tm-tiles" style="grid-template-columns:1fr 1fr;margin-top:0"><div><b style="color:#7dffb0">${r.herdsFound}<small>/${r.herds}</small></b><span>rebanhos</span></div><div><b style="color:#9ecbff">${r.solosFound}<small>/${r.solos}</small></b><span>solos</span></div></div>
+          ${r.herds ? `<div class="tm-bar2"><i style="width:${pct}%"></i></div>` : ''}
+          ${sizes.map((n) => { const b = st.bySize[n], f = (b.complete || 0) + (b.partial || 0); return `<div class="tm-bar" style="padding:2px 6px"><span class="nm" style="width:auto;flex:1">${sizeLab(n)}</span><span>${f} de ${b.groups}</span></div>`; }).join('')}
+          <div class="tm-sp-note" style="margin-top:6px">Rebanho = grupo de 2 ou mais animais; solo = animal sozinho (não conta como grupo). Localizado = tem pelo menos uma zona descoberta.${prefs.lastSync ? ` Lido do save às ${esc(prefs.lastSync)}.` : ''}</div></div>`;
         })() : '';
         const fsl = foodSlots(prefs.active);
         const foodCard = fsl.length ? `<div class="tm-card"><h4><i class="fas fa-leaf"></i> Zonas de comida por horário</h4>
@@ -1685,7 +1687,7 @@ export function renderTacticalMap(host, session, ctx) {
         paintSpawnAreas(g, SPW.st, s, { areas: areasOn, alpha: spAlpha(), pts: spPtsOn() ? spPts() : {}, traps: TR, ring: prefs.spawnRing !== false });
         // número de cada área no mapa (fica preso à área no zoom e ao arrastar). Com as etiquetas completas, o número já vai nelas.
         if (areasOn && (!spFull() || prefs.spawnLabels === false)) {
-            spawnLb.innerHTML = s.areas.map((ar) => { const p = xf(ar.c[0], ar.c[1]); return spNumBadge(ar).replace('style="', `style="left:${p.x}%;top:${p.y}%;`); }).join('');
+            spawnLb.innerHTML = s.areas.map((ar) => { const now = spAreaNow(s, ar); return spAreaTag(ar, xf(ar.c[0], ar.c[1]), now ? now.gs : null); }).join('');
             return;
         }
         // etiqueta de cada área: número · animais agora · ♂/♀ · situação em relação à trap
@@ -1710,7 +1712,8 @@ export function renderTacticalMap(host, session, ctx) {
                 else { st2 = '🔒 no limite'; d.classList.add('lim'); }
             }
             const sx = live ? `<span class="sx"><i style="color:#3b9eff">♂${now.m}</i> <i style="color:#ff5fa2">♀${now.f}</i></span>` : '';
-            d.innerHTML = (TR.includes(ar.k) ? '<span class="tr">★ SPAWN TRAP</span>' : '') + (live ? `<b>${ar.n}</b> · ${now.a} 🐾${sx}${st2 ? `<span class="st">${st2}</span>` : ''}` : `<b>${ar.n}</b><small>~${avg} 🐾 (média)</small>`) + tl
+            const hs = live ? herdSolo(now.gs) : null;
+            d.innerHTML = (TR.includes(ar.k) ? '<span class="tr">★ SPAWN TRAP</span>' : '') + (live ? `<b>${ar.n}</b> · ${hs.herds} reb · ${hs.solos} solo${hs.solos === 1 ? '' : 's'}${sx}${st2 ? `<span class="st">${st2}</span>` : ''}` : `<b>${ar.n}</b><small>~${avg} 🐾 (média)</small>`) + tl
                 + (isNext ? `<span class="nx">➜ ${nx.tied.length > 1 ? 'próxima (empate)' : 'próxima reposição'}</span>` : '');
             d.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
             d.addEventListener('click', (e) => { e.stopPropagation(); openSCard(s, ar, d); });
@@ -2096,11 +2099,12 @@ export function renderTacticalMap(host, session, ctx) {
         }
         // (a rotina da espécie fica só na aba Manejo, junto das zonas de cada horário: não repete aqui)
         const onlySolo = !multi.length, perArea = df.total ? Math.round(df.total / s.areas.length) : null;
+        const hsT = lv ? herdSolo(Object.values(lv.areas || {}).flatMap((a) => a.gs || [])) : null;   // rebanhos e solos de todas as áreas
         h += `<div class="tm-card tm-spsp"><h4>${esc(spName(s))}${df.great_ones_limit ? '<span class="tm-badge t">GREAT ONE</span>' : SP_SOON[s.key] ? `<span class="tm-badge s">GO EM ${SP_SOON[s.key].slice(0, 3).toUpperCase()}.</span>` : ''}</h4>
           <div class="tm-tiles" style="grid-template-columns:1fr 1fr 1fr">
             <div><b>${s.areas.length}</b><span>áreas${perArea ? ` · ~${perArea} cada` : ''}</span></div>
             <div><b>${lv ? lv.animals : '—'}<small>/${df.total || '?'}</small></b><span>vivos / jogo</span></div>
-            <div><b>${lv ? (onlySolo ? lv.animals : lv.groups) : '—'}</b><span>${onlySolo ? 'solitários' : 'bandos agora'}</span></div></div>
+            <div><b>${hsT ? hsT.herds : '—'}<small> · ${hsT ? hsT.solos : '—'}</small></b><span>rebanhos · solos</span></div></div>
           ${!lv ? '<div class="tm-sp-note" style="margin:6px 0 0">Sem leitura do save desta reserva: entre nela uma vez no jogo.</div>' : ''}
           ${spBack(s) ? `<div class="tm-sp-kv"><span>Ainda vão renascer</span><b>${spBack(s)}</b></div>` : ''}
           <div class="tm-zsec" style="margin-top:10px">Composição <span style="text-transform:none;letter-spacing:0;color:#8b94a0;font-weight:600">· jogo → agora</span></div>
@@ -2119,13 +2123,13 @@ export function renderTacticalMap(host, session, ctx) {
         const rows = s.areas.slice().sort((a, b) => (spIsTrap(s, b) - spIsTrap(s, a)) || (a.n - b.n)).map((ar) => {
             const now = spAreaNow(s, ar), lk = spLakes(ar), tr = spIsTrap(s, ar);
             return `<div class="tm-arow${tr ? ' tr' : ''}" data-sparea="${ar.k}"><i class="sw" style="background:${spColor(ar.n)}"></i><b>${ar.n}</b>
-              <span class="n">${now ? now.a : '—'}</span><span class="sx">${now ? `<i style="color:#3b9eff">♂${now.m}</i> <i style="color:#ff5fa2">♀${now.f}</i>` : ''}</span>
+              <span class="n">${now ? now.a : '—'}</span><span class="hs">${now ? (() => { const r = herdSolo(now.gs); return `${r.herds}<i>/</i>${r.solos}`; })() : '—'}</span><span class="sx">${now ? `<i style="color:#3b9eff">♂${now.m}</i> <i style="color:#ff5fa2">♀${now.f}</i>` : ''}</span>
               <span class="lk">${lk.pts ? `${lk.n}${ar.k === best ? '★' : ''}` : '—'}</span><span class="sit">${sitOf(ar, now)}</span>
               <button class="st${tr ? ' on' : ''}" data-act="sp-trap" data-v="${ar.k}" title="${tr ? 'Tirar da spawn trap' : 'Usar como spawn trap'}">★</button></div>`;
         }).join('');
         h += `<div class="tm-card tm-areas"><h4>Áreas (${s.areas.length})</h4>
-          <div class="tm-arow hd"><i class="sw"></i><b>área</b><span class="n">🐾</span><span class="sx">♂ / ♀</span><span class="lk">lagos</span><span class="sit">situação</span><span class="st"></span></div>${rows}
-          <div class="tm-sp-note">Clique numa área para ver os detalhes; ★ à direita marca a trap. Lagos: pontos de bebida a menos de 120 m contam como um (★ = a área mais prática para checar).</div></div>`;
+          <div class="tm-arow hd"><i class="sw"></i><b>área</b><span class="n">🐾</span><span class="hs" title="Rebanhos / solos">reb/solo</span><span class="sx">♂ / ♀</span><span class="lk">lagos</span><span class="sit">situação</span><span class="st"></span></div>${rows}
+          <div class="tm-sp-note">Reb/solo: rebanhos (grupos de 2 ou mais) e solos (animal sozinho) de cada área, lidos do save. Clique numa área para ver os detalhes; ★ à direita marca a trap. Lagos: pontos de bebida a menos de 120 m contam como um (★ = a área mais prática para checar).</div></div>`;
         h += spLogCardHTML(s) + spCmpHTML(s);
         return h;
     };
@@ -2253,11 +2257,13 @@ export function renderTacticalMap(host, session, ctx) {
         by.forEach((e) => { const t = uniqueGroupTotals(e.gl); e.m += t.m; e.f += t.f; });
         const hot = zs.filter((z) => (+z.kills || 0) >= 3).length;
         // grupos localizados = grupos da espécie com pelo menos 1 zona encontrada (todas as zonas da espécie, sem filtro) / total do jogo
-        const foundGroups = (sp) => { const gl = []; session.zones.forEach((z) => { if (isMarker(z) || z.goneFromGame || cl(zSp(z)) !== cl(sp)) return; (z.gameGroups || []).forEach((g) => gl.push({ sp: cl(sp), g })); }); return uniqueGroupTotals(gl).groups; };
+        // Rebanhos (2+ animais) e solos (1 animal) contados SEPARADOS, a partir do save (bySize = grupos por tamanho).
+        // "Localizado" = o grupo tem pelo menos uma zona dele já descoberta no jogo.
         const stBadge = (sp) => {
-            const st = ADV_ON ? statOf(sp) : null; if (!st || !st.groups) return '';
-            const f = Math.min(st.groups, st.found != null ? st.found : foundGroups(sp));
-            return ` · <span title="Grupos da espécie com pelo menos uma zona encontrada / total de grupos no jogo${st.complete ? ` · ${st.complete} com todas as zonas` : ''}">Grupos localizados <b style="color:${f === st.groups ? '#7dffb0' : '#fff'}">${f}/${st.groups}</b></span>`;
+            const st = ADV_ON ? statOf(sp) : null; if (!st || !st.bySize) return '';
+            const r = herdSoloFromSizes(st.bySize), col = (a, b) => (a >= b ? '#7dffb0' : '#fff');
+            return ` · <span title="Rebanhos (grupos de 2 ou mais) com pelo menos uma zona descoberta / total de rebanhos no jogo">Rebanhos localizados <b style="color:${col(r.herdsFound, r.herds)}">${r.herdsFound}/${r.herds}</b></span>`
+                + (r.solos ? ` · <span title="Animais sozinhos com pelo menos uma zona descoberta / total de solos no jogo">Solos <b style="color:${col(r.solosFound, r.solos)}">${r.solosFound}/${r.solos}</b></span>` : '');
         };
         const one = (e, name, sp) => `<span class="tm-stbadge">${name ? `<b>${esc(name)}</b>` : ''}Zonas <b>${e.z}</b> · Animais <b>${e.m + e.f + e.u}</b> <span style="color:#6db7ff" title="Machos">♂ ${e.m}</span> <span style="color:#ff8cbc" title="Fêmeas">♀ ${e.f}</span>${e.u ? ` <span style="color:#94a3b8">?${e.u}</span>` : ''}${stBadge(sp)}${foodWant(sp) ? ` · <span style="color:#7dffb0">🍃 ${(slotOf(foodWant(sp).replace('-', 'h-') + 'h') || {}).label || foodWant(sp)}</span>` : ''}</span>`;
         let h;

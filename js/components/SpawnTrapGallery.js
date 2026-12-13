@@ -6,7 +6,7 @@
 // =================================================================
 import { items } from '../../data/gameData.js';
 import { slugify } from '../utils.js';
-import { GAME_RESERVE_INDEX, GAME_ORIGIN, SP_PTS, spColor, loadSpawnStatic, worldToMapPct, paintSpawnAreas, spNumBadge, SP_NUM_CSS } from './spawnShared.js';
+import { GAME_RESERVE_INDEX, GAME_ORIGIN, SP_PTS, spColor, loadSpawnStatic, worldToMapPct, paintSpawnAreas, spAreaTag, herdSolo, SP_NUM_CSS } from './spawnShared.js';
 
 const cl = (s) => (s ? String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '') : '');
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,7 +30,7 @@ function injectStyles() {
     .stg-in canvas{position:absolute;image-rendering:pixelated;pointer-events:none}
     .stg-lb{position:absolute;inset:0;pointer-events:none}
     ${SP_NUM_CSS}
-    .stg-lb .sp-num{transform:translate(-50%,-50%) scale(var(--inv,1))}
+    .stg-lb .sp-tag{transform:translate(-50%,-50%) scale(var(--inv,1))}
     .stg-zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:5}
     .stg-zoom button{width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(10,12,16,.85);color:#fff;font-size:1.1rem;cursor:pointer}
     .stg-side{display:flex;flex-direction:column;gap:12px}
@@ -63,7 +63,11 @@ export async function renderSpawnTraps(container, reserveKey, startSlug) {
     const idx = GAME_RESERVE_INDEX[reserveKey];
     container.innerHTML = '<div class="stg-empty">Carregando áreas de spawn…</div>';
     const st = await loadSpawnStatic(idx);
+    // no app de PC: lê o save para saber rebanhos e solos de cada área agora (no site só há os dados fixos do jogo)
+    let live = null;
+    try { const d = window.hunterDesktop; if (d && typeof d.spawnAreas === 'function') { const r = await d.spawnAreas(idx, { static: false }); live = r && r.ok !== false ? r.live : null; } } catch (e) { live = null; }
     if (!container.isConnected) return;
+    const nowOf = (s, ar) => { const L = live && live.species && live.species[s.key]; return L ? (L.areas[String(ar.k | 0)] || { a: 0, m: 0, f: 0, gs: [] }) : null; };
     const species = (st && Array.isArray(st.species) ? st.species : []).filter((s) => s.def && s.def.total > 0 && s.used !== false && s.areas && s.areas.length)
         .map((s) => ({ s, name: nameOfSlug(s.slug || s.key) })).sort((a, b) => a.name.localeCompare(b.name, 'pt'));
     if (!species.length) { container.innerHTML = '<div class="stg-empty">Ainda não há áreas de spawn para esta reserva.</div>'; return; }
@@ -118,23 +122,26 @@ export async function renderSpawnTraps(container, reserveKey, startSlug) {
         const o = st.origin, side_ = st.tile * st.grid, p0 = xf(o[0], o[1]), p1 = xf(o[0] + side_, o[1] + side_);
         Object.assign(cv.style, { display: 'block', left: p0.x + '%', top: p0.y + '%', width: (p1.x - p0.x) + '%', height: (p1.y - p0.y) + '%' });
         paintSpawnAreas(g, st, s, { areas: S.areas, alpha: S.alpha, pts: S.pts, traps: S.sel != null ? [S.sel] : [], ring: false });
-        if (S.areas) lb.innerHTML = s.areas.map((ar) => { const p = xf(ar.c[0], ar.c[1]); return spNumBadge(ar).replace('style="', `style="left:${p.x}%;top:${p.y}%;`); }).join('');
+        if (S.areas) lb.innerHTML = s.areas.map((ar) => { const n = nowOf(s, ar); return spAreaTag(ar, xf(ar.c[0], ar.c[1]), n ? n.gs : null); }).join('');
     };
     const renderSide = () => {
         const s = S.cur.s, df = s.def, G = df.grupos || [], multi = G.filter((g) => g.max > 1);
         const perArea = Math.round(df.total / s.areas.length);
+        const hasLive = !!(live && live.species && live.species[s.key]);
+        const tot = hasLive ? herdSolo(s.areas.flatMap((ar) => nowOf(s, ar).gs || [])) : null;
         const sw = (k, on, label, c) => `<button class="${on ? 'on' : ''}" data-sw="${k}" style="--c:${c || '#00bcd4'}">${label}</button>`;
         side.innerHTML = `<div class="stg-card"><h4>${esc(S.cur.name)}${df.great_ones_limit ? '<span style="font:800 .58rem/1 Montserrat;padding:3px 6px;border-radius:5px;background:#ffd24a;color:#1a1a1a">GREAT ONE</span>' : ''}</h4>
             <div class="stg-tiles"><div><b>${s.areas.length}</b><span>áreas</span></div><div><b>${df.total}</b><span>animais no jogo</span></div><div><b>~${perArea}</b><span>por área</span></div></div>
+            ${tot ? `<div class="stg-tiles" style="grid-template-columns:1fr 1fr;margin-top:6px"><div><b style="color:#7dffb0">${tot.herds}</b><span>rebanhos agora</span></div><div><b style="color:#9ecbff">${tot.solos}</b><span>solos agora</span></div></div>` : ''}
             <div class="stg-note">${multi.length ? `Vive em bandos (até ${Math.max(...multi.map((g) => g.max))}) e solitários.` : 'Só solitários: grind por spawn trap.'} A reposição vai para a área com <b>menos animais</b> da espécie, a mais de 512 m de você.</div>
             <div class="stg-lbl">Mostrar no mapa</div>
             <div class="stg-sws">${sw('areas', S.areas, 'Áreas numeradas')}${Object.keys(SP_PTS).map((t) => sw('pt-' + t, S.pts[t], SP_PTS[t].label, SP_PTS[t].col)).join('')}</div>
             <div class="stg-lbl"><span>Cor das áreas</span><b style="color:#e6ebf0">${Math.round(S.alpha * 100)}%</b></div>
             <input type="range" min="0.05" max="0.8" step="0.05" value="${S.alpha}" data-alpha="1" style="width:100%"${S.areas ? '' : ' disabled'}></div>
           <div class="stg-card"><h4>Áreas (${s.areas.length})</h4>
-            <table class="stg-tab"><tr><th>Área</th><th>km²</th><th title="Pontos onde as zonas podem nascer">Comida</th><th>Bebida</th><th>Desc.</th></tr>
-            ${s.areas.slice().sort((a, b) => a.n - b.n).map((ar) => `<tr data-k="${ar.k}" class="${S.sel === ar.k ? 'on' : ''}"><td><span class="n" style="background:${spColor(ar.n)}">${ar.n}</span></td><td>${num((+ar.km2).toFixed(1))}</td><td>${(ar.pf || []).length}</td><td>${(ar.pd || []).length}</td><td>${(ar.pr || []).length}</td></tr>`).join('')}</table>
-            <div class="stg-note">Clique numa área para destacar no mapa. Para contagens ao vivo e marcar a sua trap, use o Mapa Tático do grind (app de PC).</div></div>`;
+            <table class="stg-tab"><tr><th>Área</th>${hasLive ? '<th title="Grupos de 2 ou mais animais">Reb.</th><th title="Animais sozinhos">Solos</th>' : ''}<th>km²</th><th title="Pontos onde as zonas podem nascer">Comida</th><th>Bebida</th><th>Desc.</th></tr>
+            ${s.areas.slice().sort((a, b) => a.n - b.n).map((ar) => `<tr data-k="${ar.k}" class="${S.sel === ar.k ? 'on' : ''}"><td><span class="n" style="background:${spColor(ar.n)}">${ar.n}</span></td>${hasLive ? (() => { const r = herdSolo(nowOf(s, ar).gs); return `<td><b>${r.herds}</b></td><td>${r.solos}</td>`; })() : ''}<td>${num((+ar.km2).toFixed(1))}</td><td>${(ar.pf || []).length}</td><td>${(ar.pd || []).length}</td><td>${(ar.pr || []).length}</td></tr>`).join('')}</table>
+            <div class="stg-note">${hasLive ? 'Rebanho = grupo de 2 ou mais animais; solo = animal sozinho. Lido do seu save agora.' : 'Rebanhos e solos de cada área aparecem no app de PC (lidos do save).'} Clique numa área para destacar no mapa.</div></div>`;
     };
     const refresh = () => { renderSide(); draw(); };
     container.querySelector('.stg-sp').addEventListener('click', (e) => {

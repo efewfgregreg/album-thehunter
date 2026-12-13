@@ -80,7 +80,34 @@ export function paintSpawnAreas(g, st, s, opts = {}) {
     return own;
 }
 
+/**
+ * REGRA DE CONTAGEM (a mesma em todo o app):
+ *   rebanho = grupo do jogo com 2 ou mais animais  -> conta como 1 grupo
+ *   solo    = grupo do jogo com 1 animal           -> conta como 1 solo, NUNCA como grupo
+ * gs: lista de grupos do save no formato [tamanho, machos, fêmeas] (leitura das áreas de spawn).
+ */
+export function herdSolo(gs) {
+    const r = { herds: 0, solos: 0, herdM: 0, herdF: 0, soloM: 0, soloF: 0 };
+    (gs || []).forEach(([n, m, f]) => { if (n >= 2) { r.herds++; r.herdM += m || 0; r.herdF += f || 0; } else if (n === 1) { r.solos++; r.soloM += m || 0; r.soloF += f || 0; } });
+    return r;
+}
+/** Mesma regra para o resumo por tamanho do save (needZones: bySize[n] = {groups, complete, partial, none}). */
+export function herdSoloFromSizes(bySize) {
+    const r = { herds: 0, herdsFound: 0, solos: 0, solosFound: 0 };
+    Object.entries(bySize || {}).forEach(([n, b]) => { const found = (b.complete || 0) + (b.partial || 0); if (+n >= 2) { r.herds += b.groups || 0; r.herdsFound += found; } else { r.solos += b.groups || 0; r.solosFound += found; } });
+    return r;
+}
+
 /** Número da área como etiqueta (HTML) — mesmo visual no Mapa Tático e na aba de reservas. */
 export const spNumBadge = (ar, extraCls = '') => `<span class="sp-num${extraCls ? ' ' + extraCls : ''}" style="--c:${spColor(ar.n)}">${ar.n}</span>`;
+/** Número da área + rebanhos e solos dela (quando há leitura do save). pos = {x, y} em %. */
+export const spAreaTag = (ar, pos, gs) => {
+    const hs = gs ? herdSolo(gs) : null;
+    return `<div class="sp-tag" style="left:${pos.x}%;top:${pos.y}%;--c:${spColor(ar.n)}"><span class="sp-num">${ar.n}</span>${hs ? `<span class="sp-hs"><b>${hs.herds}</b> reb · <b>${hs.solos}</b> solo${hs.solos === 1 ? '' : 's'}</span>` : ''}</div>`;
+};
 export const SP_NUM_CSS = `.sp-num{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 5px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;
-    font:800 .72rem/1 Montserrat,Arial,sans-serif;color:#0b0d10;background:var(--c);border:2px solid rgba(11,13,16,.9);box-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap;z-index:3}`;
+    font:800 .72rem/1 Montserrat,Arial,sans-serif;color:#0b0d10;background:var(--c);border:2px solid rgba(11,13,16,.9);box-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap;z-index:3}
+    .sp-tag{position:absolute;transform:translate(-50%,-50%) scale(var(--inv,1));display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;z-index:3}
+    .sp-tag .sp-num{position:static;transform:none}
+    .sp-hs{font:700 .62rem/1 Montserrat,Arial,sans-serif;color:#fff;background:rgba(11,13,16,.85);border:1px solid var(--c);border-radius:6px;padding:3px 5px;white-space:nowrap}
+    .sp-hs b{color:var(--c);font-weight:800}`;
