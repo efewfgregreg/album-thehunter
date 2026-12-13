@@ -9,6 +9,7 @@ import { renderReserveAnimals } from './ReserveDetail.js';
 import { renderHotspotGallery as renderHotspotGalleryV2 } from './HotspotViews.js';
 import { createHotspotCard } from './HotspotCard.js';
 import { closeModal, showCustomAlert } from '../auth.js';
+import { renderSpawnTraps } from './SpawnTrapGallery.js';
 
 console.log("🚀 ReservesHub.js CARREGADO - Versão V14 (Split View + No 404)");
 
@@ -85,7 +86,8 @@ export function renderReserveDetails(container, reserveKey, reserve, savedData, 
 
         const backBtn = pageHeader.querySelector('.back-button');
         if (backBtn) {
-            backBtn.innerHTML = `<i class="fa-solid fa-chevron-left"></i> VOLTAR AO HUB`;
+            backBtn.innerHTML = `<i class="fa-solid fa-chevron-left"></i> <span class="rh-bktxt">VOLTAR AO HUB</span>`;
+            if (!document.getElementById('rh-bk-style')) { const st = document.createElement('style'); st.id = 'rh-bk-style'; st.textContent = '@media(max-width:640px){.rh-bktxt{display:none}}'; document.head.appendChild(st); }
             const newBtn = backBtn.cloneNode(true);
             backBtn.parentNode.replaceChild(newBtn, backBtn);
             newBtn.onclick = onBack;
@@ -105,23 +107,22 @@ export function renderReserveDetails(container, reserveKey, reserve, savedData, 
     btnAnimals.className = 'toggle-button active';
     
     const btnHotspots = document.createElement('button');
-    btnHotspots.textContent = 'Mapas de Hotspot';
+    btnHotspots.textContent = 'Hotspots';
     btnHotspots.className = 'toggle-button';
 
-    btnAnimals.onclick = () => {
-        btnAnimals.classList.add('active');
-        btnHotspots.classList.remove('active');
-        renderAnimalList(viewArea, reserveKey, reserve, savedData, onAnimalClick);
-    };
+    const btnSpawn = document.createElement('button');
+    btnSpawn.textContent = 'Spawn Traps';
+    btnSpawn.className = 'toggle-button';
 
-    btnHotspots.onclick = () => {
-        btnHotspots.classList.add('active');
-        btnAnimals.classList.remove('active');
-        renderHotspotGallery(viewArea, reserveKey, reserve);
-    };
-
-    toggleButtons.appendChild(btnAnimals);
-    toggleButtons.appendChild(btnHotspots);
+    const tabs = [
+        [btnAnimals, () => renderAnimalList(viewArea, reserveKey, reserve, savedData, onAnimalClick)],
+        [btnHotspots, () => renderHotspotGallery(viewArea, reserveKey, reserve)],
+        [btnSpawn, () => renderSpawnTraps(viewArea, reserveKey)],
+    ];
+    tabs.forEach(([btn, show]) => {
+        btn.onclick = () => { tabs.forEach(([b]) => b.classList.toggle('active', b === btn)); show(); };
+        toggleButtons.appendChild(btn);
+    });
 
     container.appendChild(toggleButtons);
     container.appendChild(viewArea);

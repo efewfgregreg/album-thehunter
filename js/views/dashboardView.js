@@ -241,7 +241,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
                     <section>
                         <h3 class="sec-title">Principal</h3>
                         <div class="card-grid" id="grid-principal">
-                            ${card('nav-reserves', '#26c6da', '<i class="fas fa-map"></i>', 'Reservas', 'Mapas &amp; animais')}
+                            ${card('nav-reserves', '#26c6da', '<i class="fas fa-map"></i>', 'Hotspot e Spawn Trap', 'Mapas, animais &amp; traps')}
                             ${card('nav-grind', '#e040fb', '<i class="fas fa-list"></i>', 'Grinds', 'Contador de abates')}
                             ${card('nav-progresso', '#66bb6a', '<i class="fas fa-chart-line"></i>', 'Progresso', 'Seu avanço no álbum')}
                             ${card('nav-settings', '#9aa3ab', '<i class="fas fa-cog"></i>', 'Ajustes', 'Conta &amp; jogo')}

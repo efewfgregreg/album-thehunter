@@ -53,7 +53,7 @@ export const categorias = {
         isHtml: true 
     },
     [TABS.RESERVAS]: { 
-        title: 'Reservas de Caça', 
+        title: 'Hotspot e Spawn Trap', 
         icon: '<img src="icones/mapa_icon.png" class="custom-icon">', 
         isHtml: true 
     },

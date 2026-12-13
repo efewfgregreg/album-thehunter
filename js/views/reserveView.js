@@ -10,6 +10,7 @@ import { slugify } from '../utils.js';
 import { calcularReserveProgress } from '../progressLogic.js';
 import { createReserveCard, reserveGrindInfo } from '../components/ReserveCard.js';
 import { renderReserveAnimals } from '../components/ReserveDetail.js';
+import { renderReserveDetails } from '../components/ReservesHub.js';
 import { renderHotspotGallery as renderHotspotGalleryV2, renderHotspotDetail } from '../components/HotspotViews.js';
 import { createHotspotCard } from '../components/HotspotCard.js';
 
@@ -34,66 +35,21 @@ export function renderReservesList(container) {
     }
 }
 
-export function showReserveDetailView(reserveKey, originPage = 'reservas') { 
+export function showReserveDetailView(reserveKey, originPage = 'reservas') {
     const mainContent = document.querySelector('.main-content');
+    if (!mainContent) return;
     let contentContainer = mainContent.querySelector('.content-container');
-    
     if (!contentContainer) {
         contentContainer = document.createElement('div');
         contentContainer.className = 'content-container';
         mainContent.appendChild(contentContainer);
     }
-    
-    contentContainer.className = 'content-container reserve-detail-view';
-    contentContainer.innerHTML = '';
-
     const reserve = reservesData[reserveKey];
     if (!reserve) return;
-
-    const headerTitle = mainContent.querySelector('.page-header h2');
-    if (headerTitle) headerTitle.textContent = reserve.name.toUpperCase();
-
-    const backButton = mainContent.querySelector('.page-header .back-button');
-    if (backButton) {
-        backButton.innerHTML = `<i class="fa-solid fa-chevron-left"></i> VOLTAR AO HUB`; 
-        const newBtn = backButton.cloneNode(true);
-        backButton.parentNode.replaceChild(newBtn, backButton);
-        newBtn.onclick = () => renderMainView('reservas');
-    }
-
-    const viewArea = document.createElement('div');
-    viewArea.className = 'reserve-view-area';
-    
-    const toggleButtons = document.createElement('div');
-    toggleButtons.className = 'reserve-view-toggle';
-    
-    const btnAnimals = document.createElement('button');
-    btnAnimals.textContent = 'Animais da Reserva';
-    btnAnimals.className = 'toggle-button active';
-    
-    const btnHotspots = document.createElement('button');
-    btnHotspots.textContent = 'Mapas de Hotspot';
-    btnHotspots.className = 'toggle-button';
-
-    btnAnimals.onclick = () => {
-        btnAnimals.classList.add('active');
-        btnHotspots.classList.remove('active');
-        renderAnimalChecklist(viewArea, reserveKey);
-    };
-
-    btnHotspots.onclick = () => {
-        btnHotspots.classList.add('active');
-        btnAnimals.classList.remove('active');
-        renderHotspotGalleryView(viewArea, reserveKey);
-    };
-
-    toggleButtons.appendChild(btnAnimals);
-    toggleButtons.appendChild(btnHotspots);
-
-    contentContainer.appendChild(toggleButtons);
-    contentContainer.appendChild(viewArea);
-
-    renderAnimalChecklist(viewArea, reserveKey);
+    // mesma tela da seção Hotspot e Spawn Trap (Animais · Hotspots · Spawn Traps)
+    renderReserveDetails(contentContainer, reserveKey, reserve, savedData,
+        () => renderMainView('reservas'),
+        (slug) => showDetailView(slug, 'reservas', reserveKey));
 }
 
 // =================================================================

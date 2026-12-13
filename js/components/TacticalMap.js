@@ -1,3 +1,4 @@
+import { GAME_CELL, GAME_ORIGIN, PERU_XFORM, SP_PTS, spColor, paintSpawnAreas, worldToMapPct, spNumBadge, SP_NUM_CSS } from './spawnShared.js';
 /* ==========================================================================
    MAPA TÁTICO v4 — tela completa reorganizada (estilo planejador de pinos)
    - v7 (só versão avançada, como toda a aba Spawn): aba Spawn: card "Vagas de fujão" (bandos de fora que ainda aceitam macho, fêmeas para fechar, chance
@@ -76,9 +77,9 @@ export const groupKey = (sp, g) => (g && g.id != null) ? `${sp}#${g.id}` : `${sp
 export function uniqueGroupTotals(list) {
     const by = new Map();
     list.forEach(({ sp, g }) => { const k = groupKey(sp, g); const e = by.get(k) || { g, occ: 0, exact: g && g.id != null }; e.occ++; by.set(k, e); });
-    let m = 0, f = 0, n = 0;
-    by.forEach((e) => { const nz = Math.max(1, (e.g.zp || []).filter((x) => x).length); const c = e.exact ? 1 : Math.max(1, Math.ceil(e.occ / nz)); m += c * (+e.g.m || 0); f += c * (+e.g.f || 0); n += c; });
-    return { m, f, groups: n };
+    let m = 0, f = 0, n = 0; const out = [];
+    by.forEach((e) => { const nz = Math.max(1, (e.g.zp || []).filter((x) => x).length); const c = e.exact ? 1 : Math.max(1, Math.ceil(e.occ / nz)); m += c * (+e.g.m || 0); f += c * (+e.g.f || 0); n += c; out.push({ g: e.g, c }); });
+    return { m, f, groups: n, list: out };
 }
 const totalOf = (z) => { const c = zoneCounts(z); return c.m + c.f + c.u; };
 const groupsText = (z) => (Array.isArray(z.gameGroups) && z.gameGroups.length > 1) ? z.gameGroups.map((g) => g.n).join(' + ') : '';
@@ -117,10 +118,6 @@ const PIN_DEF = 0.6;
 const GAME_IMPORT = true;   // só aparece no app com leitura do save (ctx.gameZones)
 // Mapa oficial do jogo: cobre uma célula de 16384 m do mundo. [X, Z] do canto superior esquerdo de cada reserva (índice do save).
 // Posição na imagem (em %) = (X - Xo) / 16384 * 100 e (Z - Zo) / 16384 * 100. Valores validados com as zonas reais de cada reserva.
-const GAME_CELL = 16384;
-// Peru (21): ainda sem mapa oficial; a imagem do álbum (mapas/intisuyu_peru_mapa.jpg, 800x600) foi alinhada ao mundo do jogo por correspondência de imagem.
-const PERU_XFORM = (x, z) => ({ x: (0.0739 * (x - 2450) - 23.04) / 8, y: (0.0739 * (z + 13500) - 92.31) / 6 });
-const GAME_ORIGIN = { 0: [-16384, 0], 1: [0, 0], 2: [-16384, -16384], 3: [0, -16384], 4: [-16384, 0], 6: [-16384, -16384], 8: [-16384, 0], 9: [-13002, -17170], 10: [0, 0], 11: [-16384, 0], 12: [0, 0], 13: [-16384, 0], 14: [0, 0], 16: [-16384, -16384], 17: [-16384, -4096], 18: [0, -16384], 19: [0, 0], 20: [0, -16384], 22: [-16384, 0] };   // 22 = Texas (conferido 08/12 com os pontos de água)
 const isMarker = (z) => z.kind === 'marker';
 /* ---------- horário de comida (filtro) ---------- */
 // "04h–07h", "04:00 - 07:00", "4-7" -> { key:'4-7', label:'04h–07h' }; vazio/ilegível -> null
@@ -203,6 +200,8 @@ function injectStyle() {
     .tm-spawn{position:absolute;inset:0;pointer-events:none;z-index:30}
     .tm-spawn canvas{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges}
     .tm-spawn-lb{position:absolute;inset:0;pointer-events:none}
+    ${SP_NUM_CSS}
+    .tm-spawn-lb .sp-num{transform:translate(-50%,-50%) scale(var(--inv,1));opacity:.95}
     .tm-sa{position:absolute;transform:translate(-50%,-50%) scale(var(--inv,1));pointer-events:auto;cursor:pointer;background:rgba(10,12,16,.82);border:1.5px solid var(--c,#fff);border-radius:9px;padding:2px 7px 3px;font:800 12px/1.15 var(--tm-f);color:#fff;text-align:center;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
     .tm-sa b{font-size:14px;color:var(--c,#fff)}.tm-sa small{display:block;font:700 10px/1.2 var(--tm-f);color:#cfd6dd}
     .tm-sa.on{outline:2px solid #fff;z-index:5}
@@ -422,6 +421,12 @@ function injectStyle() {
     .tm-keys{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:.78rem;color:#aeb8c2;text-align:left;margin-top:12px}
     .tm-keys kbd{background:#0d0f13;border:1px solid rgba(255,255,255,.18);border-radius:5px;padding:1px 7px;font:700 .72rem monospace;color:#fff;text-align:center}
     .tm-zc{display:flex;flex-direction:column;gap:9px}
+    .tm-rl{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px;margin-top:3px}.tm-rl .tm-sxc{padding:2px 5px}
+    .tm-rbest{font:800 .66rem/1 var(--tm-f);padding:3px 6px;border-radius:6px;background:rgba(255,255,255,.07)}
+    .tm-rv{font:800 .64rem/1 var(--tm-f);padding:3px 5px;border-radius:6px}.tm-rv.o{color:#ffe9a6;background:rgba(255,210,74,.12)}.tm-rv.c{background:rgba(46,204,113,.12)}
+    .tm-rt{font:600 .64rem/1 var(--tm-f);color:#8b94a0}
+    .tm-typehd{display:flex;align-items:center;gap:6px;margin:10px 2px 4px;font:800 .68rem/1 var(--tm-f);letter-spacing:.6px;text-transform:uppercase;color:var(--tc)}
+    .tm-typehd em{font-style:normal;color:#c9d1d9;letter-spacing:0}.tm-typehd b{margin-left:auto;color:#8b94a0;font-weight:700}
     .tm-zcnt{display:flex;gap:6px}.tm-zcnt>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
     .tm-zcnt b{display:block!important;font:800 1.05rem/1 var(--tm-f)!important;margin:0!important;color:#fff}.tm-zcnt span{font:700 .62rem/1.1 var(--tm-f);color:#9aa4ae;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
     .tm-zcnt .m{border-color:rgba(59,158,255,.45);background:rgba(59,158,255,.1)}.tm-zcnt .m b,.tm-zcnt .m span{color:#6db7ff}
@@ -1110,8 +1115,8 @@ export function renderTacticalMap(host, session, ctx) {
     const zRowOk = (r) => !listFilter.hi || (r.z && zBestM(r.z, getShowGreat()) >= 5);
     const listShell = () => {
         const all = allRows().filter((r) => r.vis), cnt = (t) => all.filter((r) => t === 'all' ? true : r.t === t).length;
-        const TT = { all: ['Todas', '', '#e6ebf0'], drink: ['', 'fa-tint', '#00bcd4'], feed: ['', 'fa-leaf', '#4caf50'], rest: ['', 'fa-bed', '#ff9800'], pin: ['', 'fa-location-dot', '#f5a020'] };
-        const tb = (v) => `<button class="tm-fchip2${listFilter.type === v ? ' on' : ''}" data-act="listtype" data-v="${v}" style="--fc:${TT[v][2]}">${TT[v][1] ? `<i class="fas ${TT[v][1]}"></i>` : TT[v][0]} <b>${cnt(v)}</b></button>`;
+        const TT = { all: ['Todas', '', '#e6ebf0'], drink: ['Bebida', 'fa-tint', '#00bcd4'], feed: ['Comida', 'fa-leaf', '#4caf50'], rest: ['Descanso', 'fa-bed', '#ff9800'], pin: ['Pinos', 'fa-location-dot', '#f5a020'] };
+        const tb = (v) => (v !== 'all' && !cnt(v) && listFilter.type !== v) ? '' : `<button class="tm-fchip2${listFilter.type === v ? ' on' : ''}" data-act="listtype" data-v="${v}" style="--fc:${TT[v][2]}" title="${TT[v][0]}">${TT[v][1] ? `<i class="fas ${TT[v][1]}"></i> ` : ''}${TT[v][0]} <b>${cnt(v)}</b></button>`;
         const sb = (v, l) => `<button class="tm-b${listFilter.sort === v ? ' on' : ''}" data-act="listsort" data-v="${v}">${l}</button>`;
         const gp = getShowGreat();
         const nz = session.zones.filter((z) => !isMarker(z) && cl(zSp(z)) === cl(prefs.active)).length;
@@ -1127,12 +1132,13 @@ export function renderTacticalMap(host, session, ctx) {
         const selc = sel && sel.k === r.k && sel.i === r.i ? ' sel' : '';
         if (r.t === 'pin' || r.t === 'other') return `<div class="tm-row${selc}" data-k="${r.k}" data-i="${r.i}"><span class="dot" style="background:${r.col};color:${glyphColor(r.col)}"><i class="fas ${r.ic}"></i></span><div class="tx"><b>${esc(r.name)}</b><small>${esc(r.sum || '')}</small></div></div>`;
         const z = r.z, sg = getShowGreat(), bm = zBestM(z, sg), v = zVac(z);
-        const title = z.name || `${TYPES[r.t].label}${r.time ? ' · ' + r.time : ''}`;
-        const st = v ? (v.open ? `<span style="color:#ffe9a6">aceita +${v.open}♂</span>` : '<span style="color:#9be7b6">🔒 fechada</span>') : '';
+        const what = r.sum || COMP[compKey(z)].label;
+        const title = z.name || (what.charAt(0).toUpperCase() + what.slice(1));
+        const typeTxt = listFilter.sort === 'type' ? '' : `${TYPES[r.t].label}${r.time ? ' ' + r.time : ''}`;   // ordenado por tipo: tipo e horário já estão no cabeçalho
+        const st = v ? (v.open ? `<span class="tm-rv o">+${v.open}♂</span>` : '<span class="tm-rv c">🔒</span>') : '';
         return `<div class="tm-row tm-zrow${r.prio ? ' main' : ''}${selc}" data-k="${r.k}" data-i="${r.i}">${miniPin(z, r.t, r.col, r.prio)}
           <div class="tx"><b>${esc(title)}${r.gm ? ' <span style="color:#ffd700" title="Great One">◆</span>' : ''}</b>
-            <small>${r.sum ? esc(r.sum) : esc(COMP[compKey(z)].label)}${z.name && r.time ? ' · ' + esc(r.time) : ''}</small>
-            <small><span style="color:#3b9eff">♂${r.c.m}</span> <span style="color:#ff5fa2">♀${r.c.f}</span>${bm ? ` · melhor ♂ <b style="color:${LV_COL[bm]}">${bm === 10 ? '★' : 'Nv ' + bm}</b>` : ''}${st ? ' · ' + st : ''}</small></div>
+            <small class="tm-rl"><span class="tm-sxc m">♂ ${r.c.m}</span><span class="tm-sxc f">♀ ${r.c.f}</span>${bm ? `<span class="tm-rbest" style="color:${LV_COL[bm]}" title="Melhor macho">${bm === 10 ? '★ GO' : 'Nv ' + bm}</span>` : ''}${st}${typeTxt ? `<span class="tm-rt">${esc(typeTxt)}</span>` : ''}${z.name && r.sum ? `<span class="tm-rt">${esc(r.sum)}</span>` : ''}</small></div>
           <div class="tm-qk"><button data-act="qkill" data-i="${r.i}" data-d="-1">−</button><b class="${r.kills >= 3 ? 'hot' : r.kills ? 'some' : ''}">${r.kills}</b><button data-act="qkill" data-i="${r.i}" data-d="1">+</button></div></div>`;
     };
     const renderList = () => {
@@ -1146,33 +1152,52 @@ export function renderTacticalMap(host, session, ctx) {
         const zr = rows.filter((r) => r.z), other = rows.filter((r) => !r.z);
         const mainR = zr.filter((r) => r.prio).sort(srt), secR = zr.filter((r) => !r.prio).sort(srt);
         const secShut = !!prefs.listSecShut;
+        // ordenado por tipo: um cabeçalho por tipo + horário (em vez de repetir "Bebida · 12h–16h" em cada linha)
+        const listOf = (rs) => {
+            if (listFilter.sort !== 'type') return rs.map(rowHTML).join('');
+            let out = '', last = null;
+            rs.forEach((r) => {
+                const key = r.t + '|' + r.time;
+                if (key !== last) { last = key; const n = rs.filter((x) => x.t + '|' + x.time === key).length; out += `<div class="tm-typehd" style="--tc:${({ drink: '#00bcd4', feed: '#4caf50', rest: '#ff9800' })[r.t] || '#aab3bd'}"><i class="fas ${TYPES[r.t].icon}"></i> ${TYPES[r.t].label}${r.time ? ` <em>${esc(r.time)}</em>` : ''}<b>${n}</b></div>`; }
+                out += rowHTML(r);
+            });
+            return out;
+        };
         let h = '';
-        h += `<div class="tm-sechd2 gold"><span><i class="fas fa-star"></i> Principais</span><b>${mainR.length}</b></div>` + (mainR.length ? mainR.map(rowHTML).join('') : '<div class="tm-empty" style="padding:8px 10px;text-align:left">Nenhuma principal. Marque com ★ na zona ou use "Sugerir principais".</div>');
-        if (secR.length) h += `<div class="tm-sechd2" data-act="secshut"><span><i class="fas fa-chevron-${secShut ? 'right' : 'down'}"></i> Secundárias</span><b>${secR.length}</b></div>` + (secShut ? '' : secR.map(rowHTML).join(''));
+        h += `<div class="tm-sechd2 gold"><span><i class="fas fa-star"></i> Principais</span><b>${mainR.length}</b></div>` + (mainR.length ? listOf(mainR) : '<div class="tm-empty" style="padding:8px 10px;text-align:left">Nenhuma principal. Marque com ★ na zona ou use "Sugerir principais".</div>');
+        if (secR.length) h += `<div class="tm-sechd2" data-act="secshut"><span><i class="fas fa-chevron-${secShut ? 'right' : 'down'}"></i> Secundárias</span><b>${secR.length}</b></div>` + (secShut ? '' : listOf(secR));
         if (other.length) h += `<div class="tm-sechd2"><span><i class="fas fa-location-dot"></i> Pinos, formas e textos</span><b>${other.length}</b></div>` + other.map(rowHTML).join('');
         box.innerHTML = h + (hidden ? `<div class="tm-empty" style="padding:8px">${hidden} item(ns) escondido(s) pelos filtros</div>` : '');
     };
 
     /* ---------- painel: manejo ---------- */
     const bar = (nm, v, max, col) => `<div class="tm-bar"><span class="nm">${nm}</span><span class="tr"><i style="width:${max ? Math.round(v / max * 100) : 0}%;background:${col}"></i></span><span class="v">${v}</span></div>`;
+    // totais de várias zonas contando cada grupo do jogo uma vez (zonas manuais entram pela contagem da zona)
+    const zonesTotals = (zs) => {
+        const gl = []; let m = 0, f = 0;
+        zs.forEach((z) => { if (Array.isArray(z.gameGroups) && z.gameGroups.length) z.gameGroups.forEach((g) => gl.push({ sp: cl(zSp(z)), g, z })); else { const c = zoneCounts(z); m += c.m; f += c.f; } });
+        const t = uniqueGroupTotals(gl);
+        return { m: m + t.m, f: f + t.f, list: t.list, zOf: (g) => (gl.find((x) => x.g === g) || {}).z };
+    };
     const manageHTML = () => {
         const zs = session.zones.filter((z) => !isMarker(z) && cl(zSp(z)) === cl(prefs.active) && !z.goneFromGame);
         const sg = getShowGreat(), n = zs.length;
         const mainZ = zs.filter(zPrio), secZ = zs.filter((z) => !zPrio(z));
-        const mM = mainZ.reduce((t, z) => t + zoneCounts(z).m, 0), kills = zs.reduce((t, z) => t + (+z.kills || 0), 0);
+        const mM = zonesTotals(mainZ).m, kills = zs.reduce((t, z) => t + (+z.kills || 0), 0);
         const best = zs.reduce((b, z) => Math.max(b, zBestM(z, sg)), 0);
         const info = ctx.getInfo ? ctx.getInfo(prefs.active) : null, pop_ = info && info.population;
         const def = zDefOf(prefs.active);
         const zchip = (z) => { const i = session.zones.indexOf(z), v = zVac(z); return `<span class="tm-achip" data-zi="${i}"><i style="background:${COMP[compKey(z)].color}"></i>${esc(z.name || (TYPES[z.type || 'drink'].label + (z.time ? ' ' + z.time : '')))}${v && v.open ? ` <small>+${v.open}♂</small>` : ''}</span>`; };
         const st = ADV_ON ? statOf(prefs.active) : null;
         const sizeLab = (n) => (n >= 3 ? `Rebanho de ${n}` : n === 2 ? 'Casal' : 'Solo');
-        const stCard = st && st.groups ? `<div class="tm-card"><h4><i class="fas fa-map-location-dot"></i> Zonas encontradas · ${esc(nameOf(prefs.active))}</h4>
-          <div style="font-size:.74rem;color:#aab3bd;line-height:1.45;margin-bottom:6px">Cada grupo percorre 6 ou 7 zonas por dia (comida, bebida e descanso). Quando você acha todas, o grupo está 100% localizado.</div>
-          ${st.complete === st.groups ? '<div class="tm-zfull" style="margin:4px 0 8px">✓ Todas as zonas deste animal foram encontradas!</div>' : ''}
-          <div class="tm-tilegrid" style="margin:0;grid-template-columns:repeat(3,1fr)"><div class="tm-tile"><b style="color:#7dffb0">${st.complete}</b><span>de ${st.groups} grupos completos</span></div><div class="tm-tile"><b style="color:#ffd54a">${st.partial}</b><span>parcialmente</span></div><div class="tm-tile"><b style="color:#8b94a0">${st.none}</b><span>sem nenhuma</span></div></div>
-          <div class="tm-bar2"><i style="width:${st.groups ? st.complete / st.groups * 100 : 0}%"></i></div>
-          ${Object.keys(st.bySize || {}).map(Number).sort((a, b) => b - a).map((n) => { const b = st.bySize[n]; return `<div class="tm-bar" style="padding:2px 6px"><span class="nm" style="width:auto;flex:1">${sizeLab(n)}</span><span>${b.complete} de ${b.groups} completos${b.partial ? ` <span style="color:#8b94a0">· ${b.partial} ${b.partial > 1 ? 'parciais' : 'parcial'}</span>` : ''}</span></div>`; }).join('')}
-          ${prefs.lastSync ? `<div style="font-size:.7rem;color:#8b94a0;margin-top:6px">Lido do save às ${esc(prefs.lastSync)}</div>` : ''}</div>` : '';
+        const stCard = st && st.groups ? (() => {
+            const found = st.groups - (st.none || 0), pct = Math.round(found / st.groups * 100);
+            return `<div class="tm-card"><h4><i class="fas fa-map-location-dot"></i> Grupos localizados · ${esc(nameOf(prefs.active))}</h4>
+          <div class="tm-tiles" style="grid-template-columns:1fr 1fr;margin-top:0"><div><b style="color:#7dffb0">${found}<small>/${st.groups}</small></b><span>com zona achada</span></div><div><b style="color:#8b94a0">${st.none || 0}</b><span>sem nenhuma zona</span></div></div>
+          <div class="tm-bar2"><i style="width:${pct}%"></i></div>
+          ${Object.keys(st.bySize || {}).map(Number).sort((a, b) => b - a).map((n) => { const b = st.bySize[n], f = (b.complete || 0) + (b.partial || 0); return `<div class="tm-bar" style="padding:2px 6px"><span class="nm" style="width:auto;flex:1">${sizeLab(n)}</span><span>${f} de ${b.groups}</span></div>`; }).join('')}
+          <div class="tm-sp-note" style="margin-top:6px">Cada grupo passa por 6 ou 7 zonas por dia.${st.complete ? ` <b>${st.complete}</b> com todas as zonas achadas.` : ''}${prefs.lastSync ? ` Lido do save às ${esc(prefs.lastSync)}.` : ''}</div></div>`;
+        })() : '';
         const fsl = foodSlots(prefs.active);
         const foodCard = fsl.length ? `<div class="tm-card"><h4><i class="fas fa-leaf"></i> Zonas de comida por horário</h4>
           <div style="font-size:.72rem;color:#8b94a0;margin-bottom:6px">${fsl.length > 1 ? 'Este animal come em horários diferentes, cada um com suas zonas. Escolha um para ver só essas zonas de comida no mapa.' : 'Horário de comida deste animal.'}</div>
@@ -1213,7 +1238,7 @@ export function renderTacticalMap(host, session, ctx) {
           ${segs.map((g) => { const zz = mainZ.filter((z) => TYPES[z.type || 'drink'].sched.some((x) => ({ drink: 'bebida', eat: 'comida', feed: 'comida', rest: 'descanso' })[x] === g.t)); return `<div class="tm-bar" style="padding:3px 2px"><span class="nm" style="width:auto;flex:1;color:${NTc[g.t]}">${hh(g.a)}–${hh(g.b)}h ${g.t}</span><span style="color:#aab3bd">${zz.length ? `${zz.length} ${zz.length > 1 ? 'principais' : 'principal'}` : '—'}</span></div>`; }).join('')}
           <div class="tm-sp-note">O horário vale para a hora do jogo (o relógio do jogo ainda não é lido pelo app).</div></div>` : '';
         // níveis dos machos
-        const mt = {}; zs.forEach((z) => (z.gameGroups || []).forEach((g) => (g.a || []).forEach((x) => { if (x[0] !== 1) return; const l = lvShown(z, x, sg); mt[l] = (mt[l] || 0) + 1; })));
+        const mt = {}; { const T = zonesTotals(zs); T.list.forEach(({ g, c }) => { const z = T.zOf(g); (g.a || []).forEach((x) => { if (x[0] !== 1) return; const l = lvShown(z, x, sg); mt[l] = (mt[l] || 0) + c; }); }); }
         const mk = Object.keys(mt).map(Number).sort((a, b) => a - b), mtot = mk.reduce((t, l) => t + mt[l], 0);
         const lvCard = mtot ? `<div class="tm-card" data-fk="mn-niveis"><h4><i class="fas fa-mars"></i> Níveis dos machos · ${mtot}</h4>
           <div class="tm-lvbar">${mk.map((l) => `<i style="width:${mt[l] / mtot * 100}%;background:${LV_COL[l]}" title="Nv ${l}: ${mt[l]}"></i>`).join('')}</div>
@@ -1221,12 +1246,12 @@ export function renderTacticalMap(host, session, ctx) {
         // melhores zonas para caçar
         const bz = mainZ.length ? mainZ : zs;
         const bestL = bz.slice().sort((a, b) => (zBestM(b, sg) - zBestM(a, sg)) || (zoneCounts(b).m - zoneCounts(a).m)).slice(0, 5);
-        const bestCard = bestL.length ? `<div class="tm-card" data-fk="mn-melhores"><h4><i class="fas fa-bullseye"></i> Onde caçar ${mainZ.length ? '(principais)' : ''}</h4>${bestL.map((z) => { const i = session.zones.indexOf(z), t = z.type || 'drink', bm = zBestM(z, sg), c = zoneCounts(z); return `<div class="tm-row tm-zrow${zPrio(z) ? ' main' : ''}" data-k="z" data-i="${i}">${miniPin(z, t, COMP[compKey(z)].color, zPrio(z))}<div class="tx"><b>${esc(z.name || (TYPES[t].label + (z.time ? ' · ' + z.time : '')))}</b><small><span style="color:#3b9eff">♂${c.m}</span> <span style="color:#ff5fa2">♀${c.f}</span>${bm ? ` · melhor ♂ <b style="color:${LV_COL[bm]}">Nv ${bm}</b>` : ''}</small></div><span class="kl${+z.kills >= 3 ? ' hot' : ''}">${+z.kills || 0}</span></div>`; }).join('')}</div>` : '';
+        const bestCard = bestL.length ? `<div class="tm-card" data-fk="mn-melhores"><h4><i class="fas fa-bullseye"></i> Onde caçar ${mainZ.length ? '(principais)' : ''}</h4>${bestL.map((z) => { const i = session.zones.indexOf(z), t = z.type || 'drink', bm = zBestM(z, sg), c = zoneCounts(z); const _w = groupSummary(z) || COMP[compKey(z)].label; z = Object.assign(Object.create(z), { name: z.name || `${_w.charAt(0).toUpperCase() + _w.slice(1)} · ${TYPES[t].label.toLowerCase()}` }); return `<div class="tm-row tm-zrow${zPrio(z) ? ' main' : ''}" data-k="z" data-i="${i}">${miniPin(z, t, COMP[compKey(z)].color, zPrio(z))}<div class="tx"><b>${esc(z.name || (TYPES[t].label + (z.time ? ' · ' + z.time : '')))}</b><small><span style="color:#3b9eff">♂${c.m}</span> <span style="color:#ff5fa2">♀${c.f}</span>${bm ? ` · melhor ♂ <b style="color:${LV_COL[bm]}">Nv ${bm}</b>` : ''}</small></div><span class="kl${+z.kills >= 3 ? ' hot' : ''}">${+z.kills || 0}</span></div>`; }).join('')}</div>` : '';
         // por tipo de zona
-        const typeRows = Object.entries(TYPES).map(([k, v]) => { const g = zs.filter((z) => (z.type || 'drink') === k); if (!g.length) return ''; let m = 0, f = 0; g.forEach((z) => { const c = zoneCounts(z); m += c.m; f += c.f; }); return `<div class="tm-bar" style="padding:4px 2px"><span class="nm" style="width:auto;flex:1"><i class="fas ${v.icon}"></i> ${v.label}</span><span>${g.length} zona${g.length > 1 ? 's' : ''} · <span style="color:#3b9eff">♂${m}</span> <span style="color:#ff5fa2">♀${f}</span> · ${g.filter(zPrio).length} ★</span></div>`; }).join('');
+        const typeRows = Object.entries(TYPES).map(([k, v]) => { const g = zs.filter((z) => (z.type || 'drink') === k); if (!g.length) return ''; const { m, f } = zonesTotals(g); return `<div class="tm-bar" style="padding:4px 2px"><span class="nm" style="width:auto;flex:1"><i class="fas ${v.icon}"></i> ${v.label}</span><span>${g.length} zona${g.length > 1 ? 's' : ''} · <span style="color:#3b9eff">♂${m}</span> <span style="color:#ff5fa2">♀${f}</span> · ${g.filter(zPrio).length} ★</span></div>`; }).join('');
         const hot = zs.filter((z) => (+z.kills || 0) >= 2).sort((a, b) => (+b.kills || 0) - (+a.kills || 0));
         return `
-        <div class="tm-tiles" style="grid-template-columns:repeat(4,1fr);margin-top:0"><div class="gold"><b>${mainZ.length}</b><span>★ principais</span></div><div><b style="color:#3b9eff">${mM}</b><span>♂ nelas</span></div><div><b style="color:${best ? LV_COL[best] : '#aab3bd'}">${best ? (best === 10 ? '★' : 'Nv ' + best) : '—'}</b><span>melhor ♂</span></div><div><b style="color:${kills ? '#ffb02e' : '#aab3bd'}">${kills}</b><span>abates</span></div></div>
+        <div class="tm-tiles" style="grid-template-columns:repeat(4,1fr);margin-top:0"><div class="gold"><b>${mainZ.length}</b><span>★ principais</span></div><div><b style="color:#3b9eff">${mM}</b><span>♂ nas principais</span></div><div><b style="color:${best ? LV_COL[best] : '#aab3bd'}">${best ? (best === 10 ? '★' : 'Nv ' + best) : '—'}</b><span>melhor ♂</span></div><div><b style="color:${kills ? '#ffb02e' : '#aab3bd'}">${kills}</b><span>abates</span></div></div>
         <div class="tm-sp-note" style="margin:-2px 2px 8px">${esc(nameOf(prefs.active))} · ${n} zona${n !== 1 ? 's' : ''} (${secZ.length} secundária${secZ.length !== 1 ? 's' : ''})</div>
         ${n ? '' : `<div class="tm-empty"><i class="fas fa-chart-pie"></i>Marque zonas (ou importe do jogo) para ver o resumo do seu manejo aqui.</div>`}
         ${todoCard}
@@ -1240,7 +1265,7 @@ export function renderTacticalMap(host, session, ctx) {
         ${pop_ ? `<div class="tm-card" data-fk="mn-pop" data-fdef="shut"><h4>População no jogo · ${esc(nameOf(prefs.active))}</h4>
           <div class="tm-tilegrid" style="margin:0;grid-template-columns:repeat(4,1fr)"><div class="tm-tile"><b>${pop_.total ?? '-'}</b><span>Total</span></div><div class="tm-tile"><b>${pop_.zonasGrupo ?? '-'}</b><span>Grupos</span></div><div class="tm-tile"><b>${pop_.solos ?? '-'}</b><span>Solos</span></div><div class="tm-tile"><b style="font-size:.95rem;line-height:1.5">${pop_.machos ?? '-'}/${pop_.femeas ?? '-'}</b><span>♂ / ♀</span></div></div></div>` : ''}
         ${ADV_ON ? `<div class="tm-card" data-fk="mn-go" data-fdef="shut"><h4>Great One</h4>
-          <div style="font-size:.76rem;color:#aab3bd;line-height:1.5;margin-bottom:8px">Quem não quer saber se há um Great One nas zonas deixa desligado: ele aparece só como um animal do nível máximo comum, sem destaque. Ligado, o nível 10 e o selo ◆ aparecem.</div>
+          <div style="font-size:.74rem;color:#aab3bd;line-height:1.45;margin-bottom:8px">Desligado, o Great One aparece como um animal comum de nível máximo.</div>
           <div class="tm-actions"><button class="tm-b${sg ? ' on' : ''}" data-act="greatpref"><i class="fas fa-${sg ? 'eye' : 'eye-slash'}"></i> ${sg ? 'Mostrando Great One' : 'Great One oculto'}</button></div></div>` : ''}
         <div class="tm-card" data-fk="mn-dicas" data-fdef="shut"><h4><i class="fas fa-book"></i> Dicas</h4>
           <div class="tm-zsec">Confirmadas no jogo</div><ul class="tm-tips">
@@ -1571,7 +1596,6 @@ export function renderTacticalMap(host, session, ctx) {
        Contorno de cada área da espécie (dados do jogo), animais/grupos ao vivo do save,
        mínimo/máximo por área e pontos de comida/bebida/descanso onde as zonas podem nascer.
        ========================================================================== */
-    const SP_PTS = { f: { label: 'Comida', col: '#4caf50' }, d: { label: 'Bebida', col: '#00bcd4' }, r: { label: 'Descanso', col: '#ff9800' } };
     const spDesk = () => (typeof window !== 'undefined' && window.hunterDesktop && typeof window.hunterDesktop.spawnAreas === 'function') ? window.hunterDesktop : null;
     const spOn = () => prefs.spawnOn !== false;   // áreas de spawn: liberadas para todos (versão simples só vê as áreas)
     const spPts = () => Object.assign({ f: true, d: true, r: true }, prefs.spawnPts || {});
@@ -1607,13 +1631,9 @@ export function renderTacticalMap(host, session, ctx) {
         return { by, num, kills: kills.length, news: news.length, q, sus, delays, last: ev.filter((e) => e.ev !== 'd').slice(-14).reverse() };
     };
     const fmtDur = (ms) => { const m = Math.round(ms / 60000); return m < 1 ? 'na mesma gravação' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
-    const spColor = (n) => `hsl(${(n * 47) % 360},85%,58%)`;
     // posição no mapa (%) de um ponto do mundo (X, Z em metros), igual às zonas importadas (inclui o alinhamento feito na aba Dados)
     const spXform = () => {
-        const idx = ctx.reserveIndex, go = GAME_ORIGIN[idx];
-        let f = null;
-        if (prefs.mapSrc === 'game' && go) f = (x, z) => ({ x: (x - go[0]) / GAME_CELL * 100, y: (z - go[1]) / GAME_CELL * 100 });
-        else if (idx === 21 && prefs.mapSrc !== 'game') f = (x, z) => PERU_XFORM(x, z);
+        const f = worldToMapPct(ctx.reserveIndex, prefs.mapSrc === 'game');
         if (!f) return null;
         const a = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs[alKey()]);
         return (x, z) => { const p = f(x, z); return { x: 50 + (p.x - 50) * (a.sc || 1) + a.dx, y: 50 + (p.y - 50) * (a.sc || 1) + a.dy }; };
@@ -1661,48 +1681,12 @@ export function renderTacticalMap(host, session, ctx) {
         const o = SPW.st.origin, side = SPW.st.tile * SPW.st.grid;
         const p0 = xf(o[0], o[1]), p1 = xf(o[0] + side, o[1] + side);
         Object.assign(spawnCv.style, { display: 'block', left: p0.x + '%', top: p0.y + '%', width: (p1.x - p0.x) + '%', height: (p1.y - p0.y) + '%' });
-        const T = 4, own = new Int16Array(256 * 256).fill(-1);
-        s.areas.forEach((ar, i) => ar.runs.forEach(([y, x0, x1]) => { for (let x = x0; x <= x1; x++) own[y * 256 + x] = i; }));
-        // preenchimento (áreas coloridas do spawn trap): só com "Áreas" ligado
-        if (areasOn) {
-        g.globalAlpha = spAlpha();
-        s.areas.forEach((ar) => { g.fillStyle = spColor(ar.n); ar.runs.forEach(([y, x0, x1]) => g.fillRect(x0 * T, y * T, (x1 - x0 + 1) * T, T)); });
-        // contorno
-        g.globalAlpha = 0.95; g.fillStyle = '#0b0d10';
-        for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
-            const v = own[y * 256 + x]; if (v < 0) continue;
-            if (x === 255 || own[y * 256 + x + 1] !== v) g.fillRect(x * T + T - 1, y * T, 1, T);
-            if (x === 0 || own[y * 256 + x - 1] !== v) g.fillRect(x * T, y * T, 1, T);
-            if (y === 255 || own[(y + 1) * 256 + x] !== v) g.fillRect(x * T, y * T + T - 1, T, 1);
-            if (y === 0 || own[(y - 1) * 256 + x] !== v) g.fillRect(x * T, y * T, T, 1);
-        }
-        }
-        // pontos de comida / bebida / descanso do jogo
-        const pts = spPtsOn() ? spPts() : {}, px = (wx) => (wx - o[0]) / SPW.st.tile * T, pz = (wz) => (wz - o[1]) / SPW.st.tile * T;
-        g.globalAlpha = 1;
-        [['pr', 'r'], ['pf', 'f'], ['pd', 'd']].forEach(([k, t]) => {
-            if (!pts[t]) return;
-            g.fillStyle = SP_PTS[t].col; g.strokeStyle = '#0b0d10'; g.lineWidth = 1;
-            s.areas.forEach((ar) => (ar[k] || []).forEach(([wx, wz]) => { g.beginPath(); g.arc(px(wx), pz(wz), t === 'd' ? 3.2 : 2.2, 0, 6.2832); g.fill(); g.stroke(); }));
-        });
-        // spawn trap escolhida: contorno dourado + círculo de 512 m (dentro dele o jogo não repõe a área)
         const TR = spTraps(s);
-        if (TR.length && areasOn) {
-            const ti = new Set(s.areas.map((a, i) => TR.includes(a.k) ? i : -1).filter((i) => i >= 0));
-            g.globalAlpha = 1; g.fillStyle = '#ffd24a';
-            for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
-                const v = own[y * 256 + x]; if (!ti.has(v)) continue;
-                if (x === 255 || own[y * 256 + x + 1] !== v) g.fillRect(x * T + T - 2, y * T, 2, T);
-                if (x === 0 || own[y * 256 + x - 1] !== v) g.fillRect(x * T, y * T, 2, T);
-                if (y === 255 || own[(y + 1) * 256 + x] !== v) g.fillRect(x * T, y * T + T - 2, T, 2);
-                if (y === 0 || own[(y - 1) * 256 + x] !== v) g.fillRect(x * T, y * T, T, 2);
-            }
-            if (prefs.spawnRing !== false) {
-                const R = 512 / SPW.st.tile * T;
-                g.setLineDash([6, 4]); g.lineWidth = 1.6; g.strokeStyle = 'rgba(255,210,74,.95)'; g.fillStyle = 'rgba(255,210,74,.06)';
-                s.areas.filter((a) => TR.includes(a.k)).forEach((a) => { g.beginPath(); g.arc(px(a.c[0]), pz(a.c[1]), R, 0, 6.2832); g.fill(); g.stroke(); });
-                g.setLineDash([]);
-            }
+        paintSpawnAreas(g, SPW.st, s, { areas: areasOn, alpha: spAlpha(), pts: spPtsOn() ? spPts() : {}, traps: TR, ring: prefs.spawnRing !== false });
+        // número de cada área no mapa (fica preso à área no zoom e ao arrastar). Com as etiquetas completas, o número já vai nelas.
+        if (areasOn && (!spFull() || prefs.spawnLabels === false)) {
+            spawnLb.innerHTML = s.areas.map((ar) => { const p = xf(ar.c[0], ar.c[1]); return spNumBadge(ar).replace('style="', `style="left:${p.x}%;top:${p.y}%;`); }).join('');
+            return;
         }
         // etiqueta de cada área: número · animais agora · ♂/♀ · situação em relação à trap
         if (!areasOn || !spFull() || prefs.spawnLabels === false) return;   // etiquetas: só versão avançada no app (e com as áreas ligadas)
@@ -1998,7 +1982,9 @@ export function renderTacticalMap(host, session, ctx) {
         const R = spFujao(s);
         if (!R) return h + '<div class="tm-sp-note">Sem save desta reserva: entre na reserva uma vez para o app contar os bandos.</div></div>';
         const O = R.out, where = R.hasTrap ? 'fora da trap' : 'em todas as áreas';
-        h += `<div class="tm-sp-note" style="margin:0 0 6px">Quando você abate só parte de um bando, o abatido volta completando um bando sorteado, em qualquer área, que ainda tenha lugar para ele. Esse é o "fujão". ${R.hasTrap ? '' : '<b>Marque a trap com ★</b> para separar o que está dentro e fora dela.'}</div>
+        // explicações longas ficam recolhidas em "Como funciona" (os números ficam sempre à vista)
+        const howTo = [];
+        h += `${R.hasTrap ? '' : '<div class="tm-sp-note" style="margin:0 0 6px"><b>Marque a trap com ★</b> para separar o que está dentro e fora dela.</div>'}
           <div class="tm-sp-kv"><span>Bandos (2+ animais) ${where}</span><b>${O.g}</b></div>
           <div class="tm-sp-kv"><span>Aceitam mais um macho</span><b style="color:${O.mo ? '#ffd24a' : '#7dffb0'}">${O.mo} bandos · ${O.mv} vagas ♂</b></div>
           <div class="tm-sp-kv"><span>Fechados para macho</span><b>${O.mc}</b></div>
@@ -2012,10 +1998,13 @@ export function renderTacticalMap(host, session, ctx) {
             tips.push(`<b>${O.mv} machos fujões ainda cabem ${where}</b> antes de todos esses bandos fecharem. Bando só fecha para macho quando chega ao máximo de machos${mx ? ` (${mx})` : ''}${P.mixed.length ? ': fêmea não ocupa vaga de macho, porque o tamanho máximo do bando misto é a soma do máximo de machos com o de fêmeas' : ''}.`);
             tips.push('<b>Para fechar os bandos de fora:</b> deixe vivos os machos que estão neles (não abata machos fora da trap) e, nas trocas, mande machos pequenos para eles.');
             tips.push('<b>Para não gerar fujão:</b> abata o bando inteiro na trap, ou deixe sobrar 2 só quando quiser manter a zona.');
-            h += `<ul class="tm-tips">${tips.map((t) => `<li>${t}</li>`).join('')}</ul>`;
+            howTo.push(...tips);
             h += `<div class="tm-zsec">Áreas ${R.hasTrap ? 'de fora ' : ''}com mais vagas de macho</div>` + R.areas.slice(0, 5).map((A) => `<div class="tm-sp-row" data-sparea="${A.ar.k}"><i class="sw" style="background:${spColor(A.ar.n)}"></i><b>Área ${A.ar.n}</b><em>${A.mo} de ${A.g} bando${A.g > 1 ? 's' : ''} aberto${A.mo > 1 ? 's' : ''} · ${A.mv} vaga${A.mv > 1 ? 's' : ''} ♂</em></div>`).join('');
         }
-        h += `<div class="tm-sp-note"><b>Confirmado no jogo:</b> o fujão completa um bando que tenha lugar, em qualquer área; bando de 1 nunca é completado. <b>Hipótese:</b> o save não diz o tipo de cada bando, então o app deduz pelo tamanho e pelos sexos; o sorteio igual entre bandos ainda não foi medido.</div></div>`;
+        h += `<details class="tm-more"><summary>Como funciona o fujão</summary>
+          <div class="tm-sp-note" style="margin:6px 0">Quando você abate só parte de um bando, o abatido volta completando um bando sorteado, em qualquer área, que ainda tenha lugar para ele.</div>
+          ${howTo.length ? `<ul class="tm-tips">${howTo.map((t) => `<li>${t}</li>`).join('')}</ul>` : ''}
+          <div class="tm-sp-note"><b>Confirmado no jogo:</b> o fujão completa um bando que tenha lugar, em qualquer área; bando de 1 nunca é completado. <b>Hipótese:</b> o save não diz o tipo de cada bando, então o app deduz pelo tamanho e pelos sexos; o sorteio igual entre bandos ainda não foi medido.</div></details></div>`;
         return h;
     };
     // ---- v7: trap detectada pelo save (áreas só com machos, numa espécie que tem fêmeas) ----
@@ -2105,22 +2094,17 @@ export function renderTacticalMap(host, session, ctx) {
             if (dfm) rowsC.push(`<tr><td>Em bandos <span style="color:#ff5fa2">♀</span></td>${cell(dfm, alive.gf)}</tr>`);
             rowsC.push(`<tr class="sub"><td colspan="3">${esc(tip)}</td></tr>`);
         }
-        // horário das necessidades: barra de 24 h
-        const NT = { comida: SP_PTS.f, bebida: SP_PTS.d, descanso: SP_PTS.r };
-        const H = (df.horarios || []).slice().sort((a, b) => a.inicio_h - b.inicio_h);
-        const segs = [];
-        H.forEach((x, k) => { const a = x.inicio_h, b = k + 1 < H.length ? H[k + 1].inicio_h : 24 + H[0].inicio_h; const L = segs[segs.length - 1]; if (L && L.t === x.tipo) L.b = b; else segs.push({ t: x.tipo, a, b }); });
-        if (segs.length > 1 && segs[0].t === segs[segs.length - 1].t && segs[0].a === 0) { segs[segs.length - 1].b = 24 + segs[0].b; segs.shift(); }
-        const bar = H.length ? `<div class="tm-hbar">${segs.flatMap((g) => g.b > 24 ? [{ ...g, b: 24 }, { ...g, a: 0, b: g.b - 24 }] : [g]).map((g) => `<i style="left:${g.a / 24 * 100}%;width:${(g.b - g.a) / 24 * 100}%;background:${(NT[g.t] || {}).col || '#888'}" title="${String(Math.round(g.a)).padStart(2, '0')}h–${String(Math.round(g.b) % 24).padStart(2, '0')}h ${g.t}"></i>`).join('')}</div><div class="tm-hax"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>
-          <div class="tm-chips" style="margin-top:4px">${segs.map((g) => `<span class="tm-chip" style="color:${(NT[g.t] || {}).col || '#fff'}">${String(Math.round(g.a)).padStart(2, '0')}–${String(Math.round(g.b) % 24).padStart(2, '0')}h ${g.t}</span>`).join('')}</div>` : '';
-        const onlySolo = !multi.length;
+        // (a rotina da espécie fica só na aba Manejo, junto das zonas de cada horário: não repete aqui)
+        const onlySolo = !multi.length, perArea = df.total ? Math.round(df.total / s.areas.length) : null;
         h += `<div class="tm-card tm-spsp"><h4>${esc(spName(s))}${df.great_ones_limit ? '<span class="tm-badge t">GREAT ONE</span>' : SP_SOON[s.key] ? `<span class="tm-badge s">GO EM ${SP_SOON[s.key].slice(0, 3).toUpperCase()}.</span>` : ''}</h4>
-          <div class="tm-tiles" style="grid-template-columns:1fr 1fr 1fr"><div><b>${s.areas.length}</b><span>áreas</span></div><div><b>${lv ? lv.animals : '—'}<small>/${df.total || '?'}</small></b><span>vivos / do jogo</span></div><div><b>~${df.total ? spNum((df.total / s.areas.length).toFixed(1)) : '?'}</b><span>por área</span></div></div>
-          ${lv ? `<div class="tm-sp-kv"><span>${onlySolo ? 'Todos solitários' : 'Bandos agora'}</span><b>${onlySolo ? `${lv.animals} animais` : `${lv.groups} (incl. solitários)`}</b></div>` : '<div class="tm-sp-kv"><span>Agora no save</span><b>sem save desta reserva</b></div>'}
+          <div class="tm-tiles" style="grid-template-columns:1fr 1fr 1fr">
+            <div><b>${s.areas.length}</b><span>áreas${perArea ? ` · ~${perArea} cada` : ''}</span></div>
+            <div><b>${lv ? lv.animals : '—'}<small>/${df.total || '?'}</small></b><span>vivos / jogo</span></div>
+            <div><b>${lv ? (onlySolo ? lv.animals : lv.groups) : '—'}</b><span>${onlySolo ? 'solitários' : 'bandos agora'}</span></div></div>
+          ${!lv ? '<div class="tm-sp-note" style="margin:6px 0 0">Sem leitura do save desta reserva: entre nela uma vez no jogo.</div>' : ''}
           ${spBack(s) ? `<div class="tm-sp-kv"><span>Ainda vão renascer</span><b>${spBack(s)}</b></div>` : ''}
-          <div class="tm-zsec" style="margin-top:10px">Composição: definido pelo jogo × agora</div>
-          <table class="tm-comp"><tr><th></th><th>jogo</th><th>agora</th></tr>${rowsC.join('')}</table>
-          ${bar ? `<div class="tm-zsec" style="margin-top:10px">Rotina (hora do jogo)</div>${bar}` : ''}</div>`;
+          <div class="tm-zsec" style="margin-top:10px">Composição <span style="text-transform:none;letter-spacing:0;color:#8b94a0;font-weight:600">· jogo → agora</span></div>
+          <table class="tm-comp"><tr><th></th><th>jogo</th><th>agora</th></tr>${rowsC.join('')}</table></div>`;
         h += spTrapHTML(s) + spFujaoHTML(s);
         const nx = spNext(s), rk = spRank(s), best = rk.length ? rk[0].ar.k : null, PLn = spTraps(s).length ? spTrapPlan(s) : null;
         const sitOf = (ar, now) => {
