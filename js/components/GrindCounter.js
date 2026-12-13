@@ -43,7 +43,7 @@ export function createGrindCounter({ label, icon, value, type, isInput = false, 
             <div class="pop-data">
                 <div>Machos: <b>${pop.machos || 0}</b></div>
                 <div>Fêmeas: <b>${pop.femeas || 0}</b></div>
-                <div>Zonas: <b>${pop.zonasGrupo || 0}</b></div>
+                <div>Rebanhos: <b>${pop.zonasGrupo || 0}</b></div>
                 <div>Solos: <b>${pop.solos || 0}</b></div>
             </div>`;
         

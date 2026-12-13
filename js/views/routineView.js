@@ -58,7 +58,7 @@ export function renderRoutineDetailView(container, name, slug, originReserveKey 
                     </div>
                     <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px;">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                            <span style="color: #aaa; font-size: 0.95rem;"><i class="fas fa-map-marker-alt" style="color: #ff9800; width: 20px;"></i> Zonas de Grupo:</span>
+                            <span style="color: #aaa; font-size: 0.95rem;"><i class="fas fa-map-marker-alt" style="color: #ff9800; width: 20px;"></i> Rebanhos:</span>
                             <span style="color: #ff9800; font-family: monospace; font-size: 1.1rem; font-weight: bold;">${popZonasGrupo}</span>
                         </div>
                         <div style="display: flex; justify-content: space-between;">

@@ -711,7 +711,7 @@ export async function renderGrindCounterView(sessionId) {
         <div class="tactical-modal-grid">
             <div class="tactical-stat-card"><i class="fas fa-mars" style="color:#42a5f5; filter: drop-shadow(0 0 5px rgba(66, 165, 245, 0.6));"></i><span class="tactical-stat-label">Machos</span><span class="tactical-stat-value" style="color:#42a5f5;">${pop.machos}</span></div>
             <div class="tactical-stat-card"><i class="fas fa-venus" style="color:#ec407a; filter: drop-shadow(0 0 5px rgba(236, 64, 122, 0.6));"></i><span class="tactical-stat-label">Fêmeas</span><span class="tactical-stat-value" style="color:#ec407a;">${pop.femeas}</span></div>
-            <div class="tactical-stat-card"><i class="fas fa-map-marked-alt" style="color:var(--primary-color); filter: drop-shadow(0 0 5px rgba(var(--primary-rgb), 0.6));"></i><span class="tactical-stat-label">Zonas</span><span class="tactical-stat-value">${pop.zonasGrupo}</span></div>
+            <div class="tactical-stat-card"><i class="fas fa-map-marked-alt" style="color:var(--primary-color); filter: drop-shadow(0 0 5px rgba(var(--primary-rgb), 0.6));"></i><span class="tactical-stat-label">Rebanhos</span><span class="tactical-stat-value">${pop.zonasGrupo}</span></div>
             <div class="tactical-stat-card"><i class="fas fa-dot-circle" style="color:var(--primary-color); filter: drop-shadow(0 0 5px rgba(var(--primary-rgb), 0.6));"></i><span class="tactical-stat-label">Solos</span><span class="tactical-stat-value">${pop.solos}</span></div>
         </div>
     `);
@@ -1021,7 +1021,7 @@ function renderPremiumHotspotModal(reserveKey, animalSlug, hotspotInfo, session)
           <div class="dz-pop-top"><b>${totalPop.toLocaleString('pt-BR')}</b><span>animais estimados</span></div>
           <div class="dz-sx" title="Machos e fêmeas"><div style="width:${pctM}%"></div><div style="width:${totalPop ? 100 - pctM : 0}%"></div></div>
           <div class="dz-sxl"><span style="color:#42a5f5"><i class="fas fa-mars"></i> Machos ${machos} (${pctM}%)</span><span style="color:#ec407a">Fêmeas ${femeas} (${totalPop ? 100 - pctM : 0}%) <i class="fas fa-venus"></i></span></div>
-          ${pop.zonasGrupo || pop.solos ? `<div class="dz-chips"><span class="dz-chip">Grupos<b>${+pop.zonasGrupo || 0}</b></span><span class="dz-chip">Solos<b>${+pop.solos || 0}</b></span></div>` : ''}
+          ${pop.zonasGrupo || pop.solos ? `<div class="dz-chips"><span class="dz-chip" title="Grupos de 2 ou mais animais">Rebanhos<b>${+pop.zonasGrupo || 0}</b></span><span class="dz-chip">Solos<b>${+pop.solos || 0}</b></span></div>` : ''}
         </aside>
       </div>`;
 

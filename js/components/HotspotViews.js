@@ -321,7 +321,7 @@ export function renderHotspotDetail(container, reserveKey, animalSlug, reserve, 
             <div class="hs-sec">
                 <h4>População no mapa <em>estimativa base</em></h4>
                 ${splitBlock(pop.males, pop.females)}
-                <div class="hs-pop"><div><b>${fmt(pop.total)}</b><span>Total</span></div><div><b>${fmt(pop.solos)}</b><span>Solos</span></div><div><b>${pop.zones ? fmt(pop.zones) : '—'}</b><span>Zonas de grupo</span></div></div>
+                <div class="hs-pop"><div><b>${fmt(pop.total)}</b><span>Total</span></div><div><b>${fmt(pop.solos)}</b><span>Solos</span></div><div title="Rebanhos = grupos de 2 ou mais animais (solos ficam à parte). Número de referência do álbum: no seu save ele varia um pouco."><b>${pop.zones ? fmt(pop.zones) : '—'}</b><span>Rebanhos</span></div></div>
             </div>` : ''}
             <div class="hs-sec hs-live" id="hs-live" style="display:none"></div>
         </div>`;
@@ -355,11 +355,14 @@ export function renderHotspotDetail(container, reserveKey, animalSlug, reserve, 
             if (!container.isConnected) return;
             const p = data && data[clean(animalSlug)];
             if (!p) { box.innerHTML = '<h4>No seu save agora</h4><div class="hs-note">Sem leitura. Vincule a pasta do save em Ajustes e abra o jogo nesta reserva.</div><button>Tentar de novo</button>'; box.querySelector('button').onclick = run; return; }
-            const groups = Object.entries(p.groups || {}).sort((a, b) => b[0] - a[0]).map(([n, c]) => `<span>${c}× grupo de ${n}</span>`).join('');
+            // rebanho = grupo de 2 ou mais; solos (grupo de 1) já têm o quadro deles
+            const herdSizes = Object.entries(p.groups || {}).filter(([n]) => +n >= 2);
+            const herds = herdSizes.length ? herdSizes.reduce((t, [, c]) => t + (+c || 0), 0) : p.zones;
+            const groups = herdSizes.sort((a, b) => b[0] - a[0]).map(([n, c]) => `<span>${c}× rebanho de ${n}</span>`).join('');
             box.innerHTML = `
                 <h4>No seu save agora</h4>
                 ${splitBlock(p.males, p.females)}
-                <div class="hs-pop"><div><b>${fmt(p.total)}</b><span>Total</span></div><div><b>${fmt(p.solos)}</b><span>Solos</span></div><div><b>${fmt(p.zones)}</b><span>Zonas de grupo</span></div></div>
+                <div class="hs-pop"><div><b>${fmt(p.total)}</b><span>Total</span></div><div><b>${fmt(p.solos)}</b><span>Solos</span></div><div title="Grupos de 2 ou mais animais, lidos do seu save"><b>${fmt(herds)}</b><span>Rebanhos</span></div></div>
                 ${p.solos ? `<div class="hs-note">Solos: ♂ ${fmt(p.solo_males)} · ♀ ${fmt(p.solo_females)}</div>` : ''}
                 ${groups ? `<div class="hs-groups">${groups}</div>` : ''}
                 ${p.great ? `<div class="hs-groups"><span style="color:#ffd700;border-color:rgba(255,215,0,.6);background:rgba(255,215,0,.1)">★ ${p.great} Great One no mapa</span></div>` : ''}
