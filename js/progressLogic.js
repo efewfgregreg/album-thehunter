@@ -2,6 +2,23 @@
 import { rareFursData, diamondFursData, greatsFursData, items, animalHotspotData, reservesData, multiMountsData } from '../data/gameData.js';
 import { slugify } from './utils.js';
 
+// Só conta o que existe na lista atual de cada espécie (nomes antigos ou digitados errado não contam)
+const _labels = (data) => new Set([...(data?.macho || []).map(f => `Macho ${f}`), ...(data?.femea || []).map(f => `Fêmea ${f}`)]);
+function validDiamondCount(slug, savedData) {
+    const ok = _labels(diamondFursData[slug]);
+    return new Set((savedData.diamantes?.[slug] || []).map(t => t && t.type).filter(t => ok.has(t))).size;
+}
+function validFurCount(slug, savedData, cat) {
+    const rare = rareFursData[slug] || {};
+    let data = rare;
+    if (cat === 'super_raros') {
+        const dia = diamondFursData[slug] || {};
+        data = { macho: (dia.macho?.length ? rare.macho : []), femea: (dia.femea?.length ? rare.femea : []) };
+    }
+    const ok = _labels(data);
+    return Object.entries(savedData[cat]?.[slug] || {}).filter(([k, v]) => v === true && ok.has(k)).length;
+}
+
 // Analisa os dados para filtros de Classe e Nível
 export function getUniqueAnimalData() {
     const classes = new Set();
@@ -47,10 +64,42 @@ export function getAnimalAttributes(slug) {
     };
 }
 
+// ---- Great Ones: junta o que foi marcado em qualquer formato salvo (furs antigo, trophies[].furName, greatOnes[]) ----
+const _gNorm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const _gKeys = (slug) => { const b = String(slug).normalize('NFC'); const n = b.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return [...new Set([b, b.replace(/-/g, '_'), b.replace(/_/g, '-'), n, n.replace(/-/g, '_'), n.replace(/_/g, '-')])]; };
+export function greatEntryName(e) { return typeof e === 'string' ? e : (e && (e.combo || e.pelagem)) || ''; }
+export function greatCollectedSet(slug, savedData) {
+    const got = new Set();
+    _gKeys(slug).forEach(k => {
+        const g = savedData?.greats?.[k];
+        if (g) {
+            Object.entries(g.furs || {}).forEach(([n, f]) => { if (f?.trophies?.length > 0) got.add(_gNorm(n)); });
+            (Array.isArray(g.trophies) ? g.trophies : []).forEach(t => { if (t?.furName) got.add(_gNorm(t.furName)); });
+        }
+        const arr = savedData?.greatOnes?.[k];
+        if (Array.isArray(arr)) arr.forEach(n => got.add(_gNorm(n)));
+    });
+    return got;
+}
+export function greatCollectedCount(slug, savedData) {
+    const list = greatsFursData[slug] || [];
+    const got = greatCollectedSet(slug, savedData);
+    let n = 0; const pelWithCombo = new Set(); const pels = new Set();
+    list.forEach(e => {
+        const pel = (e && typeof e === 'object') ? _gNorm(e.pelagem) : '';
+        if (pel) pels.add(pel);
+        if (got.has(_gNorm(greatEntryName(e)))) { n++; if (pel) pelWithCombo.add(pel); }
+    });
+    // Marcado só pela pelagem (sem a variação): conta 1 por pelagem, se nenhum combo dela já foi marcado
+    pels.forEach(pel => { if (!pelWithCombo.has(pel) && got.has(pel)) n++; });
+    return Math.min(n, list.length);
+}
+
 export function checkAndSetGreatOneCompletion(slug, currentData) {
     const requiredFurs = greatsFursData[slug];
     if (!requiredFurs || !currentData) return;
-    currentData.completo = requiredFurs.every(furName => currentData.furs?.[furName]?.trophies?.length > 0);
+    const tmp = { greats: { [slug]: currentData } };
+    currentData.completo = requiredFurs.length > 0 && greatCollectedCount(slug, tmp) >= requiredFurs.length;
 }
 
 // Cálculo detalhado do progresso geral (Recebe savedData como argumento)
@@ -112,7 +161,7 @@ export function calcularProgressoDetalhado(savedData) {
             if (totalForSpecies > 0) {
                 progress.diamonds.speciesTotal++;
                 progress.diamonds.total += totalForSpecies;
-                const collectedForSpecies = new Set((savedData.diamantes?.[slug] || []).map(t => t.type)).size;
+                const collectedForSpecies = validDiamondCount(slug, savedData);
                 progress.diamonds.collected += collectedForSpecies;
                 if (collectedForSpecies > 0) {
                     progress.diamonds.speciesCollected++;
@@ -130,7 +179,7 @@ export function calcularProgressoDetalhado(savedData) {
 
             if (totalForSpecies > 0) {
                 progress.super_raros.total += totalForSpecies;
-                progress.super_raros.collected += Object.values(savedData.super_raros?.[slug] || {}).filter(v => v).length;
+                progress.super_raros.collected += validFurCount(slug, savedData, 'super_raros');
             }
         }
     });
@@ -139,13 +188,8 @@ export function calcularProgressoDetalhado(savedData) {
     Object.entries(greatsFursData).forEach(([slug, furs]) => {
         progress.greats.total += furs.length;
         const animalName = items.find(i => slugify(i) === slug) || slug;
-        let collectedForAnimal = 0;
-        furs.forEach(furName => {
-            if (savedData.greats?.[slug]?.furs?.[furName]?.trophies?.length > 0) {
-                progress.greats.collected++;
-                collectedForAnimal++;
-            }
-        });
+        const collectedForAnimal = greatCollectedCount(slug, savedData);
+        progress.greats.collected += collectedForAnimal;
         progress.greats.byAnimal[animalName] = { collected: collectedForAnimal, total: furs.length };
     });
 
@@ -167,17 +211,17 @@ export function calcularReserveProgress(reserveKey, savedData) {
         // Rares
         if (rareFursData[slug]) {
             progress.totalRares += (rareFursData[slug].macho?.length || 0) + (rareFursData[slug].femea?.length || 0);
-            progress.collectedRares += Object.values(savedData.pelagens?.[slug] || {}).filter(v => v === true).length;
+            progress.collectedRares += validFurCount(slug, savedData, 'pelagens');
         }
         // Diamonds
         if (diamondFursData[slug]) {
             progress.totalDiamonds += (diamondFursData[slug].macho?.length || 0) + (diamondFursData[slug].femea?.length || 0);
-            progress.collectedDiamonds += new Set((savedData.diamantes?.[slug] || []).map(t => t.type)).size;
+            progress.collectedDiamonds += validDiamondCount(slug, savedData);
         }
         // Great Ones
         if (greatsFursData[slug]) {
             progress.totalGreatOnes += greatsFursData[slug].length;
-            progress.collectedGreatOnes += Object.values(savedData.greats?.[slug]?.furs || {}).filter(f => f.trophies?.length > 0).length;
+            progress.collectedGreatOnes += greatCollectedCount(slug, savedData);
         }
         // Super Rares
         const speciesRareFurs = rareFursData[slug];
@@ -190,7 +234,7 @@ export function calcularReserveProgress(reserveKey, savedData) {
                 progress.totalSuperRares += speciesRareFurs.femea.length;
             }
         }
-        progress.collectedSuperRares += Object.values(savedData.super_raros?.[slug] || {}).filter(v => v === true).length;
+        progress.collectedSuperRares += validFurCount(slug, savedData, 'super_raros');
     });
     return progress;
 }
@@ -242,7 +286,7 @@ export function getAnimalCardStatus(slug, tabKey, savedData) {
         const sourceData = rareFursData[slug]; // Importado de gameData
         
         // Conta quantos itens true existem
-        collected = Object.values(dataSet?.[slug] || {}).filter(v => v === true).length;
+        collected = validFurCount(slug, savedData, tabKey);
         
         if (sourceData) {
             if (tabKey === 'super_raros') {
@@ -259,7 +303,7 @@ export function getAnimalCardStatus(slug, tabKey, savedData) {
     else if (tabKey === 'diamantes') {
         const sourceData = diamondFursData[slug];
         // Conta tipos únicos coletados
-        collected = new Set((savedData.diamantes?.[slug] || []).map(t => t.type)).size;
+        collected = validDiamondCount(slug, savedData);
         if (sourceData) {
             total = (sourceData.macho?.length || 0) + (sourceData.femea?.length || 0);
         }
@@ -271,8 +315,9 @@ export function getAnimalCardStatus(slug, tabKey, savedData) {
         // Verifica completude usando a função que já existe
         checkAndSetGreatOneCompletion(slug, animalData);
         
-        collected = Object.values(animalData.furs || {}).filter(f => f.trophies?.length > 0).length;
+        collected = greatCollectedCount(slug, savedData);
         total = sourceData?.length || 0;
+        animalData.completo = total > 0 && collected >= total;
         
         // Great Ones tem uma lógica de status levemente diferente (completo vs incompleto)
         if (animalData.completo) status = 'completed';

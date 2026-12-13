@@ -63,11 +63,22 @@ export function compKey(z) {
 }
 export function zoneCounts(z) {
     const h = z.herdType || 'solo';
-    if (Array.isArray(z.gameGroups) && z.gameGroups.length > 1) return { m: +z.males || 0, f: +z.females || 0, u: 0 };
+    // zona lida do jogo: a verdade são os grupos que passam por ela (vale também quando é um grupo só)
+    if (Array.isArray(z.gameGroups) && z.gameGroups.length) return z.gameGroups.reduce((t, g) => ({ m: t.m + (+g.m || 0), f: t.f + (+g.f || 0), u: 0 }), { m: 0, f: 0, u: 0 });
     if (h === 'casal') return { m: 1, f: 1, u: 0 };
     if (h === 'rebanho') return { m: +z.males || 0, f: +z.females || 0, u: 0 };
     const k = compKey(z);
     return { m: k === 'solo_m' ? 1 : 0, f: k === 'solo_f' ? 1 : 0, u: k === 'solo_u' ? 1 : 0 };
+}
+export const groupKey = (sp, g) => (g && g.id != null) ? `${sp}#${g.id}` : `${sp}|${JSON.stringify([g.n, g.m, g.f, g.a || [], g.zp || []])}`;
+// Soma os animais de vários grupos contando cada grupo uma vez. Com o id do grupo (app 1.0.14+) é exato.
+// Sem id (zonas lidas por versões antigas): grupos iguais são separados pelo nº de zonas encontradas da rota de cada um (zp).
+export function uniqueGroupTotals(list) {
+    const by = new Map();
+    list.forEach(({ sp, g }) => { const k = groupKey(sp, g); const e = by.get(k) || { g, occ: 0, exact: g && g.id != null }; e.occ++; by.set(k, e); });
+    let m = 0, f = 0, n = 0;
+    by.forEach((e) => { const nz = Math.max(1, (e.g.zp || []).filter((x) => x).length); const c = e.exact ? 1 : Math.max(1, Math.ceil(e.occ / nz)); m += c * (+e.g.m || 0); f += c * (+e.g.f || 0); n += c; });
+    return { m, f, groups: n };
 }
 const totalOf = (z) => { const c = zoneCounts(z); return c.m + c.f + c.u; };
 const groupsText = (z) => (Array.isArray(z.gameGroups) && z.gameGroups.length > 1) ? z.gameGroups.map((g) => g.n).join(' + ') : '';
@@ -411,6 +422,15 @@ function injectStyle() {
     .tm-keys{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:.78rem;color:#aeb8c2;text-align:left;margin-top:12px}
     .tm-keys kbd{background:#0d0f13;border:1px solid rgba(255,255,255,.18);border-radius:5px;padding:1px 7px;font:700 .72rem monospace;color:#fff;text-align:center}
     .tm-zc{display:flex;flex-direction:column;gap:9px}
+    .tm-zcnt{display:flex;gap:6px}.tm-zcnt>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+    .tm-zcnt b{display:block!important;font:800 1.05rem/1 var(--tm-f)!important;margin:0!important;color:#fff}.tm-zcnt span{font:700 .62rem/1.1 var(--tm-f);color:#9aa4ae;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+    .tm-zcnt .m{border-color:rgba(59,158,255,.45);background:rgba(59,158,255,.1)}.tm-zcnt .m b,.tm-zcnt .m span{color:#6db7ff}
+    .tm-zcnt .f{border-color:rgba(255,95,162,.45);background:rgba(255,95,162,.1)}.tm-zcnt .f b,.tm-zcnt .f span{color:#ff8cbc}
+    .tm-sxw{display:inline-flex;gap:4px}.tm-sxc{font:800 .66rem/1 var(--tm-f);padding:3px 6px;border-radius:6px}.tm-sxc.m{color:#6db7ff;background:rgba(59,158,255,.14)}.tm-sxc.f{color:#ff8cbc;background:rgba(255,95,162,.14)}
+    .tm-zp2 .sx{font-style:normal}.tm-zp2.m .sx{color:#6db7ff}.tm-zp2.f .sx{color:#ff8cbc}.tm-zp2 b{display:inline!important;font-size:inherit!important;margin:0!important}
+    .tm-zmulti-h{font:800 .64rem/1 var(--tm-f);letter-spacing:1.2px;text-transform:uppercase;color:#7f8a96;margin-bottom:8px}
+    .tm-zmulti+.tm-zmulti{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.16)}
+    .tm-zc-foot{margin-top:8px;opacity:.7}
     .tm-zc-h{display:flex;align-items:center;gap:10px}
     .tm-zc-ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:2px solid rgba(0,0,0,.4);font-size:.9rem}
     .tm-zc-t{font-weight:800;font-size:.92rem;line-height:1.15}.tm-zc-s{font-size:.72rem;color:#9aa5b0;margin-top:2px}
@@ -688,40 +708,52 @@ export function renderTacticalMap(host, session, ctx) {
     /* ---------- card de informações da zona (balão e painel) ---------- */
     const zoneCardHTML = (z, inPanel) => {
         const k = compKey(z), c = zoneCounts(z), t = z.type || 'drink', sg = getShowGreat(), tot = c.m + c.f + c.u, main = zPrio(z);
-        const times = z.time || '';
-        const title = z.name || `${TYPES[t].label}${times ? ' · ' + times : ''}`;
-        const sub = `${esc(nameOf(zSp(z)))}${groupSummary(z) ? ' · ' + esc(groupSummary(z)) : ' · ' + COMP[k].label}${z.name && times ? ' · ' + esc(times) : ''}`;
+        // sem nome do animal (já está no topo do mapa) e sem horário (fica no painel da zona)
+        const title = z.name || `Zona de ${TYPES[t].label.toLowerCase()}`;
+        const sub = groupSummary(z) ? esc(groupSummary(z)) : COMP[k].label;
         const hasLv = zoneHasLv(z), rows = groupRows(z, sg), bm = zBestM(z, sg), kills = +z.kills || 0, v = zVac(z);
         const zfound = (zp) => { if (!zp || !inPanel) return ''; const f = zp.filter((x) => x).length, all = f === zp.length; return `<div class="tm-zc-zf">${all ? '<span class="tm-zfull">✓ Todas as zonas do grupo encontradas</span>' : `Zonas do grupo encontradas: <b>${f} de ${zp.length}</b>`}</div>`; };
-        const pill = (p_) => `<span class="tm-zp2 ${p_.sex}${p_.great ? ' g' : ''}" style="--c:${p_.lv ? LV_COL[p_.lv] : '#6b7480'}">${p_.sex === 'm' ? '♂' : '♀'}${p_.lv ? ` <b>${p_.great ? '★' : p_.lv}</b>` : ''}</span>`;
-        const grp = (r, lab) => `<div class="tm-zg"><div class="h"><b>${lab}</b><span><span style="color:#3b9eff">♂${r.m}</span> <span style="color:#ff5fa2">♀${r.f}</span></span></div>${zfound(r.zp)}<div class="p">${r.pills.map(pill).join('')}</div></div>`;
+        // cada animal: símbolo do sexo na cor do sexo + "Nv" (para não confundir nível com quantidade)
+        const pill = (p_) => `<span class="tm-zp2 ${p_.sex}${p_.great ? ' g' : ''}" style="--c:${p_.lv ? LV_COL[p_.lv] : '#6b7480'}" title="${p_.sex === 'm' ? 'Macho' : 'Fêmea'}${p_.lv ? ' · nível ' + p_.lv : ''}"><i class="sx">${p_.sex === 'm' ? '♂' : '♀'}</i>${p_.lv ? ` <b>${p_.great ? '★' : 'Nv' + p_.lv}</b>` : ''}</span>`;
+        const sexCnt = (m, f) => `<span class="tm-sxc m">♂ ${m}</span><span class="tm-sxc f">♀ ${f}</span>`;
+        const grp = (r, lab) => `<div class="tm-zg"><div class="h"><b>${lab}</b><span class="tm-sxw">${sexCnt(r.m, r.f)}</span></div>${zfound(r.zp)}<div class="p">${r.pills.map(pill).join('')}</div></div>`;
         const herds = rows.filter((r) => r.n >= 2), solos = rows.filter((r) => r.n < 2);
         const herdsH = herds.slice(0, inPanel ? 20 : 4).map((r) => grp(r, r.n === 2 ? (r.m === 1 && r.f === 1 ? 'Casal' : 'Dupla') : `Rebanho · ${r.n}`)).join('') + (!inPanel && herds.length > 4 ? `<div class="tm-zc-s">+ ${herds.length - 4} grupo(s): clique para ver</div>` : '');
         const soloP = solos.flatMap((r) => r.pills).sort((a, b) => b.lv - a.lv);
-        const solosH = soloP.length ? `<div class="tm-zg"><div class="h"><b>Solo${soloP.length > 1 ? 's' : ''} · ${soloP.length}</b></div><div class="p">${soloP.map(pill).join('')}</div></div>` : '';
-        const vacH = v ? (v.open
+        const solosH = soloP.length ? `<div class="tm-zg"><div class="h"><b>Solitário${soloP.length > 1 ? 's' : ''}</b><span class="tm-sxw">${sexCnt(soloP.filter((x) => x.sex === 'm').length, soloP.filter((x) => x.sex === 'f').length)}</span></div><div class="p">${soloP.map(pill).join('')}</div></div>` : '';
+        const vacH = v && !inPanel ? `<div class="tm-zst ${v.open ? (main ? 'ok' : 'warn') : 'lock'}"><i class="fas ${v.open ? 'fa-arrow-right-to-bracket' : 'fa-lock'}"></i><div><b>${v.open ? `Aceita +${v.open} ♂` : 'Fechada para macho'}</b></div></div>` : v ? (v.open
             ? (main ? `<div class="tm-zst ok"><i class="fas fa-arrow-right-to-bracket"></i><div><b>Aceita +${v.open} ♂.</b> Machos abatidos nas outras zonas podem vir completar estes bandos: bom numa principal.</div></div>`
                     : `<div class="tm-zst warn"><i class="fas fa-triangle-exclamation"></i><div><b>Aceita +${v.open} ♂</b> (máx. ${v.maxM} por bando). Machos abatidos nas principais podem vir para cá. Para fechar, deixe os machos daqui vivos.</div></div>`)
             : `<div class="tm-zst lock"><i class="fas fa-lock"></i><div><b>Fechada para macho.</b> ${main ? 'Fujão não cai aqui.' : 'Fujão das principais não vem para cá.'}</div></div>`) : '';
         const lvOnly = hasLv && inPanel ? lvTally([z], sg) : null;
+        const chipsH = (bm || kills || (ADV_ON && z.greatMark)) ? `<div class="tm-chips">${bm ? `<span class="tm-chip" style="color:${LV_COL[bm]}">Melhor macho: ${bm === 10 ? '★ Great One' : 'Nv ' + bm}</span>` : ''}${kills ? `<span class="tm-chip" style="color:${kills >= 3 ? '#ff6b6b' : '#ffb02e'}">${kills} abate${kills > 1 ? 's' : ''}</span>` : ''}${ADV_ON && z.greatMark ? '<span class="tm-chip gold">★ Great One (sua marcação)</span>' : ''}</div>` : '';
         return `<div class="tm-zc">
           <div class="tm-zc-h"><span class="tm-zc-ic${main ? ' main' : ''}" style="background:${COMP[k].color};color:${glyphColor(COMP[k].color)}"><i class="fas ${TYPES[t].icon}"></i></span>
             <div style="flex:1;min-width:0"><div class="tm-zc-t">${esc(title)}</div><div class="tm-zc-s">${sub}</div></div>
             <span class="tm-zc-pr${main ? '' : ' sec'}">${main ? '★ PRINCIPAL' : 'SECUNDÁRIA'}</span></div>
-          <div class="tm-chips"><span class="tm-chip" style="color:#3b9eff">♂ ${c.m}</span><span class="tm-chip" style="color:#ff5fa2">♀ ${c.f}</span>${c.u ? `<span class="tm-chip">? ${c.u}</span>` : ''}<span class="tm-chip">${tot} animais</span>${bm ? `<span class="tm-chip" style="color:${LV_COL[bm]}">melhor ♂ ${bm === 10 ? '★ Great One' : 'Nv ' + bm}</span>` : ''}${kills ? `<span class="tm-chip" style="color:${kills >= 3 ? '#ff6b6b' : '#ffb02e'}">${kills} abate${kills > 1 ? 's' : ''}</span>` : ''}${ADV_ON && z.greatMark ? '<span class="tm-chip gold">★ Great One (sua marcação)</span>' : ''}</div>
+          <div class="tm-zcnt"><div class="m"><b>${c.m}</b><span>♂ ${c.m === 1 ? 'macho' : 'machos'}</span></div><div class="f"><b>${c.f}</b><span>♀ ${c.f === 1 ? 'fêmea' : 'fêmeas'}</span></div>${c.u ? `<div class="u"><b>${c.u}</b><span>? sem sexo</span></div>` : ''}<div class="t"><b>${tot}</b><span>${tot === 1 ? 'animal' : 'animais'}</span></div></div>
+          ${chipsH}
           ${vacH}
           ${rows.length ? herdsH + solosH : ''}
           ${rows.length && !hasLv ? '<div class="tm-zc-s" style="font-style:italic">Níveis indisponíveis: sincronize as zonas de novo.</div>' : ''}
           ${lvOnly && Object.keys(lvOnly).length ? `<div class="tm-zsec" style="margin-top:6px">Resumo de níveis</div><div class="tm-chips">${Object.keys(lvOnly).map(Number).sort((a, b) => b - a).map((l) => `<span class="tm-lv${l === 10 ? ' g' : ''}" style="--c:${LV_COL[l]}"><b>${l === 10 ? '★10' : 'Nv ' + l}</b>×${lvOnly[l]}</span>`).join('')}</div>` : ''}
           ${z.notes ? `<div class="tm-zc-s" style="color:#c3ccd4;margin-top:6px">${esc(String(z.notes).slice(0, inPanel ? 400 : 110))}</div>` : ''}
-          ${inPanel ? '' : '<div class="tm-zc-s" style="margin-top:6px;opacity:.75">Clique na zona para editar</div>'}
         </div>`;
     };
+    // zonas no mesmo lugar (ex.: bebida e comida juntas): cada tipo vira uma seção separada no balão
+    const TYPE_ORDER = { drink: 0, feed: 1, rest: 2 };
+    const sameSpot = (z) => session.zones.filter((o) => o === z || (!isMarker(o) && zoneVisible(o) && cl(zSp(o)) === cl(zSp(z)) && Math.abs(o.x - z.x) < 0.45 && Math.abs(o.y - z.y) < 0.45))
+        .sort((a, b) => (a === z ? -1 : b === z ? 1 : 0) || (TYPE_ORDER[a.type || 'drink'] - TYPE_ORDER[b.type || 'drink']));
     const showTip = (z, d) => {
         const r = d.getBoundingClientRect(), sr = stage.getBoundingClientRect();
         let h;
         if (isMarker(z)) h = `<b>${esc(z.name || 'Pino livre')}</b>${z.notes ? `<div class="r"><span>${esc(String(z.notes).slice(0, 120))}</span></div>` : ''}`;
-        else h = zoneCardHTML(z, false);
+        else {
+            const here = sameSpot(z);
+            h = here.length > 1
+                ? `<div class="tm-zmulti-h">${here.length} zonas neste local</div>` + here.map((o) => `<div class="tm-zmulti">${zoneCardHTML(o, false)}</div>`).join('') + '<div class="tm-zc-s tm-zc-foot">Clique na zona para editar</div>'
+                : zoneCardHTML(z, false) + '<div class="tm-zc-s tm-zc-foot">Clique na zona para editar</div>';
+        }
         tip.innerHTML = h; tip.style.display = 'block';
         let left = r.right - sr.left + 10, top = r.top - sr.top - 6;
         if (left + 320 > sr.width) left = r.left - sr.left - tip.offsetWidth - 10;
@@ -1543,6 +1575,8 @@ export function renderTacticalMap(host, session, ctx) {
     const spDesk = () => (typeof window !== 'undefined' && window.hunterDesktop && typeof window.hunterDesktop.spawnAreas === 'function') ? window.hunterDesktop : null;
     const spOn = () => prefs.spawnOn !== false;   // áreas de spawn: liberadas para todos (versão simples só vê as áreas)
     const spPts = () => Object.assign({ f: true, d: true, r: true }, prefs.spawnPts || {});
+    const spPtsOn = () => prefs.spawnPtsOn !== false;   // pontos exatos (comida/bebida/descanso): independentes das áreas coloridas
+    const spAnyOn = () => spOn() || (spPtsOn() && Object.values(spPts()).some(Boolean));
     const spAlpha = () => (prefs.spawnAlpha != null ? +prefs.spawnAlpha : 0.3);
     const SPW = { st: null, live: null, err: null, loading: false, at: null, sel: null, log: null };
     // Sem o app (site no navegador): lê só os dados fixos do jogo publicados em data/spawn/ — sem contagens ao vivo
@@ -1621,14 +1655,16 @@ export function renderTacticalMap(host, session, ctx) {
         if (!spawnCv) return;
         const g = spawnCv.getContext('2d'); g.clearRect(0, 0, 1024, 1024); spawnLb.innerHTML = '';
         spawnCv.style.display = 'none';
-        if (!spOn() || !SPW.st) return;
+        if (!spAnyOn() || !SPW.st) return;
         const s = spSpecies(), xf = spXform(); if (!s || !xf) return;
+        const areasOn = spOn();
         const o = SPW.st.origin, side = SPW.st.tile * SPW.st.grid;
         const p0 = xf(o[0], o[1]), p1 = xf(o[0] + side, o[1] + side);
         Object.assign(spawnCv.style, { display: 'block', left: p0.x + '%', top: p0.y + '%', width: (p1.x - p0.x) + '%', height: (p1.y - p0.y) + '%' });
         const T = 4, own = new Int16Array(256 * 256).fill(-1);
         s.areas.forEach((ar, i) => ar.runs.forEach(([y, x0, x1]) => { for (let x = x0; x <= x1; x++) own[y * 256 + x] = i; }));
-        // preenchimento
+        // preenchimento (áreas coloridas do spawn trap): só com "Áreas" ligado
+        if (areasOn) {
         g.globalAlpha = spAlpha();
         s.areas.forEach((ar) => { g.fillStyle = spColor(ar.n); ar.runs.forEach(([y, x0, x1]) => g.fillRect(x0 * T, y * T, (x1 - x0 + 1) * T, T)); });
         // contorno
@@ -1640,8 +1676,9 @@ export function renderTacticalMap(host, session, ctx) {
             if (y === 255 || own[(y + 1) * 256 + x] !== v) g.fillRect(x * T, y * T + T - 1, T, 1);
             if (y === 0 || own[(y - 1) * 256 + x] !== v) g.fillRect(x * T, y * T, T, 1);
         }
+        }
         // pontos de comida / bebida / descanso do jogo
-        const pts = spPts(), px = (wx) => (wx - o[0]) / SPW.st.tile * T, pz = (wz) => (wz - o[1]) / SPW.st.tile * T;
+        const pts = spPtsOn() ? spPts() : {}, px = (wx) => (wx - o[0]) / SPW.st.tile * T, pz = (wz) => (wz - o[1]) / SPW.st.tile * T;
         g.globalAlpha = 1;
         [['pr', 'r'], ['pf', 'f'], ['pd', 'd']].forEach(([k, t]) => {
             if (!pts[t]) return;
@@ -1650,7 +1687,7 @@ export function renderTacticalMap(host, session, ctx) {
         });
         // spawn trap escolhida: contorno dourado + círculo de 512 m (dentro dele o jogo não repõe a área)
         const TR = spTraps(s);
-        if (TR.length) {
+        if (TR.length && areasOn) {
             const ti = new Set(s.areas.map((a, i) => TR.includes(a.k) ? i : -1).filter((i) => i >= 0));
             g.globalAlpha = 1; g.fillStyle = '#ffd24a';
             for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
@@ -1668,7 +1705,7 @@ export function renderTacticalMap(host, session, ctx) {
             }
         }
         // etiqueta de cada área: número · animais agora · ♂/♀ · situação em relação à trap
-        if (!spFull() || prefs.spawnLabels === false) return;   // etiquetas: só versão avançada no app
+        if (!areasOn || !spFull() || prefs.spawnLabels === false) return;   // etiquetas: só versão avançada no app (e com as áreas ligadas)
         const live = spLive(s), lgs = spLogStats(s), nx = spNext(s), PL = TR.length ? spTrapPlan(s) : null;
         s.areas.forEach((ar) => {
             const p = xf(ar.c[0], ar.c[1]), now = spAreaNow(s, ar), rg = spRange(s, ar);
@@ -1884,42 +1921,6 @@ export function renderTacticalMap(host, session, ctx) {
         return Object.assign({}, st, { maxCap, herd, maleTrap, L, T, surplus, atLim, room, sobTot, pull: Math.min(room, sobTot), add, stuck, queue: lv ? lv.queue : 0 });
     };
     const spAreaChips = (rows, max) => rows.slice(0, max).map((r) => `<span class="tm-achip" data-sparea="${r.ar.k}"><i style="background:${spColor(r.ar.n)}"></i>${r.ar.n}</span>`).join('') + (rows.length > max ? `<span class="tm-achip more">+${rows.length - max}</span>` : '');
-    // card "Como grindar": método e regras da espécie nesta reserva
-    const spGuideHTML = (s) => {
-        const P = spProfile(s), lv = spLive(s), df = s.def || {};
-        const nm = esc(spName(s));
-        const KIND = {
-            solo: ['Só solitários', 'Cada animal vive sozinho. Grind por <b>spawn trap</b>: o abatido renasce na área com menos animais da espécie.'],
-            casal: ['Solitários e casais', 'Grind por <b>spawn trap</b>. O casal só renasce quando há um macho <b>e</b> uma fêmea na fila: abata os dois.'],
-            rebanho: ['Rebanhos', P.soloM + P.soloF ? 'Dá para grindar em <b>zonas fixas</b> (rebanhos que não se desfazem) ou em <b>spawn trap</b> (área mais vazia).' : 'Grind em <b>zonas fixas</b> (rebanhos) ou <b>spawn trap</b>.']
-        }[P.kind];
-        const tips = [];
-        tips.push('<b>Recolha todo abate.</b> Recolhido entra na fila na hora; deixado no chão continua contando no grupo e só sai depois (~60 min) ou quando você sai do mapa.');
-        tips.push(`<b>Respawn a cada ${spIvTxt(s)}</b> (tempo real, contado desde que você entrou na reserva). Descansar ou mudar a hora não acelera.`);
-        tips.push('<b>Na hora do respawn, fique fora do círculo tracejado da trap.</b> O círculo marca 512 m do centro da área. Se você estiver dentro dele quando o jogo for repor, ele pula a trap e manda o animal para a próxima área mais vazia (vira fujão). Abata, saia do círculo, espere o respawn e só então volte para caçar.');
-        if (P.go) tips.push('<b>Great One:</b> não saia pro menu com abates ainda na fila (abates que passam por salvar/sair perdem a chance). A chance é só na reposição.');
-        if (P.multi.length) tips.push('<b>Deixe no mínimo 2 animais em cada zona.</b> Grupo com 1 animal vira "solo" e nunca mais é completado; os abatidos criam zona nova em outro lugar.');
-        if (P.multi.length) tips.push('<b>Abate parcial gera fujão:</b> quem sobra no grupo fica, e o abatido vai completar um grupo sorteado em qualquer área. Para a trap, abata o grupo inteiro.');
-        if (P.maxMixM) tips.push(`<b>Máximo de ${P.maxMixM} machos por grupo misto.</b> Grupo que já tem ${P.maxMixM} machos não recebe outro.${P.maxM > P.maxMixM ? ` (grupos só de machos aceitam até ${P.maxM})` : ''}`);
-        const sexSplit = P.multi.length && P.multi.every((g) => !((g.max_m || 0) > 0 && (g.max_f || 0) > 0) && !(g.machos && g.femeas));
-        if (sexSplit) tips.push('<b>Machos e fêmeas em bandos separados.</b> Macho abatido só volta como solitário ou num bando de machos; fêmea, só num bando de fêmeas. Bando de machos fecha só com machos.');
-        if (P.pairs.length) tips.push('<b>Casal = 1 ♂ + 1 ♀ obrigatório.</b> Matar só o macho deixa a fêmea sozinha e o macho fica parado na fila até entrar uma fêmea.');
-        if (P.soloM && P.multi.length) tips.push(`<b>Solos são limitados a ${P.soloM} ♂${P.soloF ? ` e ${P.soloF} ♀` : ''}.</b> Deixar um macho sozinho cria um solo extra; abater um solo grande depois faz ele voltar dentro de um rebanho.`);
-        tips.push('<b>Trocas (macho × fêmea):</b> abata a fêmea na área do grind (pode deixar no chão) e um macho em outra área (recolha), sem sair do mapa. As duas áreas ficam empatadas e o macho volta em uma delas (~50%).');
-        const pop = lv ? `<div class="tm-sp-kv"><span>Vivos / definido pelo jogo</span><b>${lv.animals} / ${df.total || '?'}</b></div>` : '';
-        return `<div class="tm-card tm-gp"><h4><i class="fas fa-crosshairs"></i> Como grindar ${nm}${P.go ? '<span class="tm-badge t">GREAT ONE</span>' : ''}${SP_SOON[s.key] ? `<span class="tm-badge s">GREAT ONE EM ${SP_SOON[s.key].slice(0, 3).toUpperCase()}.</span>` : ''}</h4>
-          ${SP_SOON[s.key] ? `<div class="tm-st info"><i class="fas fa-star"></i><div><b>Great One chega em ${SP_SOON[s.key]}</b> (anúncio oficial da Expansive Worlds). O limite de Great Ones desta espécie ainda não existe nos arquivos do jogo; o app mostra quando o patch sair. Dá para preparar a trap e fechar os bandos de fora desde já.</div></div>` : ''}
-          <div class="tm-sp-kv"><span>Tipo</span><b>${KIND[0]}</b></div>
-          <div class="tm-sp-kv"><span>Solitários</span><b><span style="color:#3b9eff">♂${P.soloM}</span> <span style="color:#ff5fa2">♀${P.soloF}</span></b></div>
-          ${P.multi.length ? `<div class="tm-sp-kv"><span>Em grupos</span><b><span style="color:#3b9eff">♂${P.grpM}</span> <span style="color:#ff5fa2">♀${P.grpF}</span></b></div>` : ''}
-          ${P.maxMixM ? `<div class="tm-sp-kv"><span>Máx. de machos por grupo misto</span><b>${P.maxMixM}</b></div>` : ''}
-          <div class="tm-sp-kv"><span>Respawn (cada conferência)</span><b>${spIvTxt(s)}</b></div>
-          ${pop}
-          ${spBack(s) ? `<div class="tm-sp-kv"><span>Ainda vão renascer</span><b>${spBack(s)}</b></div>` : ''}
-          
-          <div class="tm-st info"><i class="fas fa-lightbulb"></i><div>${KIND[1]}</div></div>
-          <ul class="tm-tips">${tips.map((t) => `<li>${t}</li>`).join('')}</ul></div>`;
-    };
     // card "Spawn trap": situação da trap escolhida
     const spTrapHTML = (s) => {
         const T = spTraps(s), lv = spLive(s), rk = spRank(s);
@@ -2079,15 +2080,15 @@ export function renderTacticalMap(host, session, ctx) {
         let h = `<div class="tm-card tm-spctl"><h4><i class="fas fa-draw-polygon"></i> Áreas de spawn<button class="tm-ico" data-act="sp-reload" title="Ler o save de novo agora"><i class="fas fa-rotate"></i></button></h4>
           <div class="tm-sp-live"><i class="fas fa-circle ${SPW.err ? 'bad' : 'ok'}"></i><span>${SPW.web ? 'Dados do jogo (áreas e regras). Contagens ao vivo só no app Hunter Companion.' : SPW.err === 'no-folder' ? 'Vincule a pasta do save no app para ver as contagens.' : SPW.err ? 'Erro ao ler o save (' + esc(SPW.err) + ')' : SPW.at ? `Lido do save às <b>${SPW.at}</b> · atualiza sozinho quando o jogo grava` : 'Lendo o save…'}</span></div>
           <div class="tm-zsec" style="margin-top:10px">Animal ${curTag}</div>${sel}
-          <div class="tm-zsec" style="margin-top:12px">No mapa</div>
-          <div class="tm-sws">${sw('sp-on', spOn(), 'Áreas', 'fa-vector-square')}${spFull() ? sw('sp-lbl', prefs.spawnLabels !== false, 'Etiquetas', 'fa-tag') : ''}</div>
-          <div class="tm-zsec" style="margin-top:12px">Onde as zonas podem nascer</div>
-          <div class="tm-sws">${['f', 'd', 'r'].map((t) => `<button class="tm-sw pt${pts[t] ? ' on' : ''}" data-act="sp-pt" data-v="${t}" style="--pc:${SP_PTS[t].col}"><i class="fas ${pts[t] ? 'fa-circle-check' : 'fa-circle'}" style="color:${SP_PTS[t].col}"></i><span>${SP_PTS[t].label}</span></button>`).join('')}</div>
-          <div class="tm-zsec" style="margin-top:12px;display:flex;justify-content:space-between">Transparência das áreas <b style="color:#e6ebf0">${Math.round(spAlpha() * 100)}%</b></div>
-          <input type="range" min="0.1" max="0.7" step="0.05" value="${spAlpha()}" data-spalpha="1" style="width:100%">
+          <div class="tm-zsec" style="margin-top:12px">Mostrar no mapa <span style="text-transform:none;letter-spacing:0;font-weight:600;color:#8b94a0">· áreas coloridas e pontos exatos</span></div>
+          <div class="tm-sws">${sw('sp-on', spOn(), 'Áreas', 'fa-vector-square')}${sw('sp-ptson', spPtsOn(), 'Pontos', 'fa-location-crosshairs')}${spFull() && spOn() ? sw('sp-lbl', prefs.spawnLabels !== false, 'Etiquetas', 'fa-tag') : ''}</div>
+          <div class="tm-zsec" style="margin-top:12px">Pontos de spawn por tipo</div>
+          <div class="tm-sws"${spPtsOn() ? '' : ' style="opacity:.45;pointer-events:none"'}>${['f', 'd', 'r'].map((t) => `<button class="tm-sw pt${pts[t] ? ' on' : ''}" data-act="sp-pt" data-v="${t}" style="--pc:${SP_PTS[t].col}"><i class="fas ${pts[t] ? 'fa-circle-check' : 'fa-circle'}" style="color:${SP_PTS[t].col}"></i><span>${SP_PTS[t].label}</span></button>`).join('')}</div>
+          <div${spOn() ? '' : ' style="opacity:.45;pointer-events:none"'}><div class="tm-zsec" style="margin-top:12px;display:flex;justify-content:space-between">Cor das áreas (opacidade) <b style="color:#e6ebf0">${Math.round(spAlpha() * 100)}%</b></div>
+          <input type="range" min="0.05" max="0.8" step="0.05" value="${spAlpha()}" data-spalpha="1" style="width:100%"></div>
           ${!xf ? '<div class="tm-gi-warn" style="margin-top:8px">Para ver as áreas, use o fundo "Mapa do jogo" (aba Dados).</div>' : ''}</div>`;
         if (!s) return h + `<div class="tm-card"><div class="tm-sp-note">${esc(nameOf(prefs.active))} não tem áreas de spawn nesta reserva. Escolha outro animal acima.</div></div>`;
-        if (!spFull()) return h + spGuideHTML(s);   // versão simples (ou site sem o app): só as áreas no mapa + "Como grindar"
+        if (!spFull()) return h;   // versão simples (ou site sem o app): só as áreas e os pontos no mapa
         const lv = spLive(s), df = s.def || {};
         const GT = { solo_m: 'Solitários', solo_f: 'Solitárias', grupo_m: 'Bandos de machos', grupo_f: 'Bandos de fêmeas', grupo_misto: 'Bandos mistos' };
         // vivos agora por tipo: solitários (grupo de 1) e em bandos (2+), por sexo
@@ -2120,7 +2121,7 @@ export function renderTacticalMap(host, session, ctx) {
           <div class="tm-zsec" style="margin-top:10px">Composição: definido pelo jogo × agora</div>
           <table class="tm-comp"><tr><th></th><th>jogo</th><th>agora</th></tr>${rowsC.join('')}</table>
           ${bar ? `<div class="tm-zsec" style="margin-top:10px">Rotina (hora do jogo)</div>${bar}` : ''}</div>`;
-        h += spGuideHTML(s) + spTrapHTML(s) + spFujaoHTML(s);
+        h += spTrapHTML(s) + spFujaoHTML(s);
         const nx = spNext(s), rk = spRank(s), best = rk.length ? rk[0].ar.k : null, PLn = spTraps(s).length ? spTrapPlan(s) : null;
         const sitOf = (ar, now) => {
             if (!now) return '';
@@ -2175,6 +2176,7 @@ export function renderTacticalMap(host, session, ctx) {
     const spawnAct = (act, chip) => {
         if (act === 'sp-on') { prefs.spawnOn = !spOn(); if (!prefs.spawnOn) closeSCard(); }
         else if (act === 'sp-lbl') prefs.spawnLabels = prefs.spawnLabels === false;
+        else if (act === 'sp-ptson') prefs.spawnPtsOn = !spPtsOn();
         else if (act === 'sp-pt') { const p = spPts(); p[chip.dataset.v] = !p[chip.dataset.v]; prefs.spawnPts = p; }
         else if (act === 'sp-reload') { hint('Lendo o save do jogo…'); spLoad(false); return; }
         else if (act === 'sp-trap') { const s = spSpecies(); if (s) spToggleTrap(s, +chip.dataset.v); }
@@ -2254,11 +2256,26 @@ export function renderTacticalMap(host, session, ctx) {
 
     /* ---------- status ---------- */
     function renderStatus() {
+        // Zonas = pontos visíveis no mapa. Animais = cada grupo do jogo contado UMA vez (o mesmo grupo passa por 6-7 zonas).
         const zs = session.zones.filter((z) => !isMarker(z) && isVisSp(zSp(z)) && zoneVisible(z));
-        const by = new Map(); zs.forEach((z) => { const sp = zSp(z); const e = by.get(sp) || { z: 0, m: 0, f: 0, u: 0 }; const c = zoneCounts(z); e.z++; e.m += c.m; e.f += c.f; e.u += c.u; by.set(sp, e); });
+        const by = new Map();
+        zs.forEach((z) => {
+            const sp = zSp(z); const e = by.get(sp) || { z: 0, m: 0, f: 0, u: 0, gl: [] };
+            e.z++;
+            if (Array.isArray(z.gameGroups) && z.gameGroups.length) z.gameGroups.forEach((g) => e.gl.push({ sp: cl(sp), g }));
+            else { const c = zoneCounts(z); e.m += c.m; e.f += c.f; e.u += c.u; }
+            by.set(sp, e);
+        });
+        by.forEach((e) => { const t = uniqueGroupTotals(e.gl); e.m += t.m; e.f += t.f; });
         const hot = zs.filter((z) => (+z.kills || 0) >= 3).length;
-        const stBadge = (sp) => { const st = ADV_ON ? statOf(sp) : null; return st && st.groups ? ` · Grupos localizados <b style="color:${st.complete === st.groups ? '#7dffb0' : '#fff'}">${st.complete}/${st.groups}</b>` : ''; };
-        const one = (e, name, sp) => `<span class="tm-stbadge">${name ? `<b>${esc(name)}</b>` : ''}Zonas <b>${e.z}</b> · Animais <b>${e.m + e.f + e.u}</b> <span style="color:#3b9eff">♂${e.m}</span> <span style="color:#ff5fa2">♀${e.f}</span>${e.u ? ` <span style="color:#94a3b8">?${e.u}</span>` : ''}${stBadge(sp)}${foodWant(sp) ? ` · <span style="color:#7dffb0">🍃 ${(slotOf(foodWant(sp).replace('-', 'h-') + 'h') || {}).label || foodWant(sp)}</span>` : ''}</span>`;
+        // grupos localizados = grupos da espécie com pelo menos 1 zona encontrada (todas as zonas da espécie, sem filtro) / total do jogo
+        const foundGroups = (sp) => { const gl = []; session.zones.forEach((z) => { if (isMarker(z) || z.goneFromGame || cl(zSp(z)) !== cl(sp)) return; (z.gameGroups || []).forEach((g) => gl.push({ sp: cl(sp), g })); }); return uniqueGroupTotals(gl).groups; };
+        const stBadge = (sp) => {
+            const st = ADV_ON ? statOf(sp) : null; if (!st || !st.groups) return '';
+            const f = Math.min(st.groups, st.found != null ? st.found : foundGroups(sp));
+            return ` · <span title="Grupos da espécie com pelo menos uma zona encontrada / total de grupos no jogo${st.complete ? ` · ${st.complete} com todas as zonas` : ''}">Grupos localizados <b style="color:${f === st.groups ? '#7dffb0' : '#fff'}">${f}/${st.groups}</b></span>`;
+        };
+        const one = (e, name, sp) => `<span class="tm-stbadge">${name ? `<b>${esc(name)}</b>` : ''}Zonas <b>${e.z}</b> · Animais <b>${e.m + e.f + e.u}</b> <span style="color:#6db7ff" title="Machos">♂ ${e.m}</span> <span style="color:#ff8cbc" title="Fêmeas">♀ ${e.f}</span>${e.u ? ` <span style="color:#94a3b8">?${e.u}</span>` : ''}${stBadge(sp)}${foodWant(sp) ? ` · <span style="color:#7dffb0">🍃 ${(slotOf(foodWant(sp).replace('-', 'h-') + 'h') || {}).label || foodWant(sp)}</span>` : ''}</span>`;
         let h;
         if (by.size === 0) h = `<span>Nenhuma zona visível</span>`;
         else if (by.size === 1) { const [sp, e] = [...by.entries()][0]; h = one(e, nameOf(sp), sp); }

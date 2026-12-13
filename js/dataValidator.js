@@ -71,3 +71,49 @@ export function runDataValidation() {
     }
     console.groupEnd();
 }
+
+// ---------------------------------------------------------------
+// Renomeia pelagens antigas nos dados salvos quando o nome no álbum muda
+// (ex.: nomes conferidos no jogo depois do lançamento do Texas).
+// Vale para pelagens, super raros e diamantes. Roda ao carregar os dados.
+// ---------------------------------------------------------------
+const FUR_RENAMES = {
+    'cervo_do_padre_david': { 'Cinza': 'Cinzento' },
+    'ankole_watusi': { 'Marrom Escuro': 'Pardo Escuro' },
+    'veado_das_montanhas_rochosas': { 'Eritrístico': 'Eritristico' },
+    'órix_de_cimitarra': { 'Malhado': 'Malhado Variação 1' },
+    'gamo': { 'Leucismo ': 'Leucismo' }
+};
+const _spKey = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-\s]+/g, '_');
+const _RENAMES = Object.fromEntries(Object.entries(FUR_RENAMES).map(([k, v]) => [_spKey(k), v]));
+const _renameLabel = (label, map) => {
+    const m = /^(Macho|Fêmea) (.*)$/s.exec(String(label));
+    if (!m) return label;
+    const fur = map[m[2]] !== undefined ? map[m[2]] : (map[m[2].trim()] !== undefined && m[2] !== m[2].trim() ? map[m[2].trim()] : null);
+    if (fur !== null && fur !== undefined) return `${m[1]} ${fur}`;
+    if (m[2] !== m[2].trim()) return `${m[1]} ${m[2].trim()}`;   // tira espaço sobrando
+    return label;
+};
+export function migrateFurNames(data) {
+    if (!data || typeof data !== 'object') return false;
+    let changed = false;
+    for (const cat of ['pelagens', 'super_raros']) {
+        const node = data[cat]; if (!node || typeof node !== 'object') continue;
+        for (const [sp, obj] of Object.entries(node)) {
+            const map = _RENAMES[_spKey(sp)]; if (!map || !obj || typeof obj !== 'object') continue;
+            for (const key of Object.keys(obj)) {
+                const nk = _renameLabel(key, map);
+                if (nk !== key) { if (obj[key] && !obj[nk]) obj[nk] = obj[key]; delete obj[key]; changed = true; }
+            }
+        }
+    }
+    const dia = data.diamantes;
+    if (dia && typeof dia === 'object') {
+        for (const [sp, arr] of Object.entries(dia)) {
+            const map = _RENAMES[_spKey(sp)]; if (!map || !Array.isArray(arr)) continue;
+            arr.forEach(t => { if (t && t.type) { const nt = _renameLabel(t.type, map); if (nt !== t.type) { t.type = nt; changed = true; } } });
+        }
+    }
+    if (changed) console.log('🔧 Nomes de pelagens antigos atualizados nos dados salvos.');
+    return changed;
+}

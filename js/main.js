@@ -4,7 +4,7 @@
 
 import { renderLoginForm, setupLogoutButton, closeModal, showCustomAlert } from './auth.js';
 import { auth } from './firebase.js';
-import { runDataValidation } from './dataValidator.js';
+import { runDataValidation, migrateFurNames } from './dataValidator.js';
 import { initBackground, rotateBackground } from './utils.js';
 import { TABS, categorias } from './constants.js';
 import { createPageHeader } from './components/PageHeader.js';
@@ -260,6 +260,7 @@ function onRemoteData(newData) {
     if (window.__hcGrindRunning) return false;
     const before = JSON.stringify(savedData.grindSessions || []);
     savedData = newData;
+    try { migrateFurNames(savedData); } catch (e) { /* ignore */ }
     const changed = before !== JSON.stringify(newData.grindSessions || []);
     const st = history.state || {};
     try {
@@ -302,6 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (user) {
             currentUser = user;
             savedData = await loadDataFromFirestore(user);
+            try { migrateFurNames(savedData); } catch (e) { console.warn('Migração de nomes falhou:', e); }
             startRemoteSync(user, onRemoteData);
             setupLogoutButton(currentUser, document.body); 
             renderNavigationHub();

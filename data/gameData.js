@@ -45,7 +45,7 @@ export const rareFursData = {
     "frisada": { macho: ["Albino", "Melânico", "Leucismo"], femea: ["Albino", "Melânico", "Leucismo"] },
     "galinha_montês": { macho: ["Pálida", "Híbrido", "Escuro"], femea: ["Pálida", "Híbrido", "Escuro"] },
     "galo_lira": { macho: ["Leucismo Variação 1", "Leucismo Variação 2", "Leucismo Variação 3", "Melânico Variação 1", "Melânico Variação 2"], femea: ["Laranja", "Ouro"] },
-    "gamo": { macho: ["Albino", "Melânico", "Malhado Variação 1", "Malhado Variação 2", "Acromelanística", "Eritrística", "Leucismo " ], femea: ["Albino", "Melânico", "Malhado","Acromelanística", "Eritrística", "Leucismo " ] },
+    "gamo": { macho: ["Albino", "Melânico", "Malhado Variação 1", "Malhado Variação 2", "Acromelanística", "Eritrística", "Leucismo" ], femea: ["Albino", "Melânico", "Malhado","Acromelanística", "Eritrística", "Leucismo" ] },
     "ganso_bravo": { macho: ["Híbrido", "Leucismo Variação 1", "Leucismo Variação 2", "Leucismo Variação 3", "Leucismo Variação 4", "Leucismo Variação 5"], femea: ["Híbrido", "Leucismo Variação 1", "Leucismo Variação 2", "Leucismo Variação 3", "Leucismo Variação 4", "Leucismo Variação 5"] },
     "ganso_campestre_da_tundra": { macho: ["Leucismo Variação 1", "Leucismo Variação 2", "Leucismo Variação 3"], femea: ["Leucismo Variação 1", "Leucismo Variação 2", "Leucismo Variação 3"] },
     "ganso_pega": { macho: ["Melânico", "Leucismo Variação 1", "Leucismo Variação 2", "Malhado Variação 1", "Malhado Variação 2"], femea: ["Melânico", "Leucismo Variação 1", "Leucismo Variação 2", "Malhado Variação 1", "Malhado Variação 2"] },

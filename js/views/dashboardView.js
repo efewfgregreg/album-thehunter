@@ -10,6 +10,7 @@ import { calcularProgressoDetalhado } from '../progressLogic.js';
  */
 const SALES_URL = 'https://hunter-companion-site.netlify.app/';                        // página de vendas / download do app
 const RELEASES_API = 'https://api.github.com/repos/efewfgregreg/hunter-companion/releases/latest';
+const RELEASES_PAGE = 'https://github.com/efewfgregreg/hunter-companion/releases/latest';  // no app de PC: baixa direto a versão mais nova
 const verParts = (v) => { const m = String(v || '').match(/(\d+)\.(\d+)(?:\.(\d+))?/); return m ? [+m[1], +m[2], +(m[3] || 0)] : null; };
 const isNewer = (a, b) => { const x = verParts(a), y = verParts(b); if (!x || !y) return false; for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };
 // última versão publicada (guarda por 6 h para não consultar o GitHub toda hora)
@@ -185,7 +186,12 @@ export function renderDashboardView(container, savedData, navigateCallback) {
         .as-header { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; margin-bottom: 5px; }
         .as-status-tag { background: var(--magenta); color: #fff; font-size: 0.55rem; font-weight: 900; padding: 2px 8px; border-radius: 2px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
         .as-reserve-name { color: var(--cyan); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
-        .as-animal-name { font-family: 'Bebas Neue', cursive; font-size: 1.8rem; color: #fff; position: relative; z-index: 2; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 3px; }
+        .as-animal-name { font-family: 'Bebas Neue', cursive; font-size: 1.8rem; line-height: 1.05; color: #fff; position: relative; z-index: 2; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 3px;
+            box-sizing: border-box; width: 100%; max-width: 100%; padding: 0 16px; text-align: center; overflow-wrap: anywhere;
+            display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+        .as-animal-name.as-long { font-size: 1.45rem; letter-spacing: 1px; }
+        .as-animal-name.as-xlong { font-size: 1.2rem; letter-spacing: .5px; }
+        .as-reserve-name { max-width: 100%; padding: 0 16px; box-sizing: border-box; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .as-divider { width: 25%; height: 1px; background: linear-gradient(90deg, transparent, var(--magenta), transparent); margin: 7px 0; position: relative; z-index: 2; }
         .as-kills-value { font-family: 'Bebas Neue', cursive; font-size: 4.4rem; color: #fff; line-height: 0.8; position: relative; z-index: 2; text-shadow: 0 0 25px rgba(213, 0, 249, 0.3); }
         .as-label { font-size: 0.65rem; color: #888; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; position: relative; z-index: 2; margin-top: 5px; }
@@ -244,7 +250,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
                     <section>
                         <h3 class="sec-title">Coleções</h3>
                         <div class="card-grid">
-                            ${card('nav-greats', 'var(--yellow)', img('greatone_save_icon.png', 'greatone_icon.png'), 'Great Ones', `Lendas · <b>${stats.greats}</b> marcados`)}
+                            ${card('nav-greats', 'var(--yellow)', img('greatone_save_icon.png', 'greatone_icon.png'), 'Great Ones', `Lendas · <b>${stats.greats}</b> de ${stats.greatsTotal}`)}
                             ${card('nav-diamonds', 'var(--cyan)', img('diamante_save_icon.png', 'diamante_icon.png'), 'Diamantes', `Elite · <b>${stats.diamonds}</b> de ${stats.diamondsTotal}`)}
                             ${card('nav-rares', 'var(--orange)', img('raro_save_icon.png', 'pata_icon.png'), 'Pelagens Raras', `Raros · <b>${stats.rares}</b> de ${stats.raresTotal}`)}
                             ${card('nav-super', 'var(--magenta)', img('superaro_save_icon.png', 'coroa_icon.png'), 'Super Raros', `Únicos · <b>${stats.supers}</b> de ${stats.supersTotal}`)}
@@ -272,7 +278,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
                             <span class="as-status-tag">Ativa</span>
                             <span class="as-reserve-name">${activeGrind.reserveName}</span>
                         </div>
-                        <span class="as-animal-name">${activeGrind.name}</span>
+                        <span class="as-animal-name${String(activeGrind.name || '').length > 24 ? ' as-xlong' : String(activeGrind.name || '').length > 16 ? ' as-long' : ''}" title="${activeGrind.name}">${activeGrind.name}</span>
                         <div class="as-divider"></div>
                         <span class="as-kills-value">${activeGrind.kills}</span>
                         <span class="as-label">Abates</span>
@@ -364,7 +370,7 @@ export function renderDashboardView(container, savedData, navigateCallback) {
     // Card do app: abre a página de vendas/download; no app de PC também avisa quando há versão nova
     const appCard = dashElement.querySelector('#nav-app');
     if (appCard) {
-        appCard.onclick = () => window.open(SALES_URL + (appCard.classList.contains('has-update') ? '#baixar' : ''), '_blank', 'noopener');
+        appCard.onclick = () => window.open(isDesk ? RELEASES_PAGE : SALES_URL, '_blank', 'noopener');
         if (isDesk && window.hunterDesktop.version) {
             Promise.resolve(window.hunterDesktop.version()).then(async (cur) => {
                 const sub = appCard.querySelector('.tc-sub'), name = appCard.querySelector('.tc-name');
@@ -445,18 +451,9 @@ export function renderDashboardView(container, savedData, navigateCallback) {
 // Quantos itens o usuário já marcou em cada coleção (mesma conta da tela de Progresso)
 function getCollectionStats(data) {
     const prog = calcularProgressoDetalhado(data || {});
-    // Great Ones ficam guardados em savedData.greatOnes[animal] (lista) — duplicados por "slug" e "slug_com_underscore"; conta cada um uma vez
-    const seen = new Map();
-    Object.entries((data && data.greatOnes) || {}).forEach(([k, v]) => {
-        const key = String(k).toLowerCase().replace(/-/g, '_');
-        const set = seen.get(key) || new Set();
-        const list = Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.entries(v).filter(([, x]) => x).map(([n]) => n) : []);
-        list.forEach((x) => set.add(typeof x === 'string' ? x : JSON.stringify(x)));
-        seen.set(key, set);
-    });
-    let greats = 0; seen.forEach((set) => { greats += set.size; });
+    // Great Ones: mesma conta da tela de Progresso (marcados / total de combinações do jogo)
     return {
-        greats,
+        greats: prog.greats.collected, greatsTotal: prog.greats.total,
         diamonds: prog.diamonds.collected, diamondsTotal: prog.diamonds.total,
         rares: prog.rares.collected, raresTotal: prog.rares.total,
         supers: prog.super_raros.collected, supersTotal: prog.super_raros.total,
@@ -544,7 +541,7 @@ function getAlbumFacts(data, stats) {
 
     const greatsTotal = Object.values(greatsFursData || {}).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0);
     const coll = [
-        { label: 'Great Ones', done: stats.greats, total: Math.max(greatsTotal, stats.greats), color: '#ffd54f' },
+        { label: 'Great Ones', done: stats.greats, total: stats.greatsTotal || greatsTotal, color: '#ffd54f' },
         { label: 'Diamantes', done: stats.diamonds, total: stats.diamondsTotal, color: '#00e5ff' },
         { label: 'Pelagens', done: stats.rares, total: stats.raresTotal, color: '#ff9800' },
         { label: 'Super raros', done: stats.supers, total: stats.supersTotal, color: '#e040fb' },

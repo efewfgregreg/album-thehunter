@@ -321,6 +321,8 @@ function injectGrindHeaderStyles() {
             font:700 .78rem Montserrat,sans-serif!important;letter-spacing:1px;text-transform:uppercase;cursor:pointer;white-space:nowrap;transform:none!important}
         .page-header.ga-header .back-button:hover{background:var(--primary-color,#00bcd4)!important;color:#001417!important;border-color:var(--primary-color,#00bcd4)!important}
         .page-header.ga-header .back-button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+        .main-content.full-screen-mode .page-header.ga-header{margin:0!important;min-height:58px;padding:8px 20px!important;background:#111!important;border-bottom:1px solid #2a2f33!important}
+        .main-content.full-screen-mode .page-header.ga-header h2{font-size:1.35rem!important}
         @media(max-width:560px){.page-header.ga-header{padding:8px 12px!important}.ga-header .back-button span{display:none}.page-header.ga-header .back-button{padding:11px 14px!important}.ga-header .ga-sub{max-width:52vw}.page-header.ga-header h2{font-size:1.25rem!important}}
     `;
     document.head.appendChild(st);
@@ -485,7 +487,7 @@ function openRarePendingPicker(p, session, onDone) {
         const fs = slugify(name);
         const b = document.createElement('div');
         b.className = 'fur-card incomplete'; b.style.cursor = 'pointer';
-        b.innerHTML = createSafeImgTag(`animais/pelagens/${sl}_${fs}_${gk}.png`, `animais/pelagens/${sl}_${fs}.png`, `animais/${sl}.png`, name) + `<div class="fur-name" style="font-weight:700;text-align:center;margin-top:6px;text-transform:uppercase;font-size:.8rem;">${p.sx} ${name}</div>`;
+        b.innerHTML = createSafeImgTag(`animais/pelagens/${sl}_${fs}_${gk}.webp`, `animais/pelagens/${sl}_${fs}.webp`, `animais/${sl}.webp`, name) + `<div class="fur-name" style="font-weight:700;text-align:center;margin-top:6px;text-transform:uppercase;font-size:.8rem;">${p.sx} ${name}</div>`;
         b.onclick = () => {
             const furName = `${p.sx} ${name}`;
             const e = (session.counts[p.list] || []).find(x => x.id === p.entryId);
@@ -1084,12 +1086,6 @@ export function renderTacticalMapDedicatedView(sessionId) {
     clearGrindHeader(mainContent);
     const container = mainContent.querySelector('.content-container');
 
-    mainContent.querySelector('.page-header h2').textContent = `MAPA TÁTICO: ${session.animalSlug.toUpperCase()}`;
-    const backButton = mainContent.querySelector('.page-header .back-button');
-    backButton.onclick = () => {
-        mainContent.classList.remove('full-screen-mode');
-        renderGrindCounterView(sessionId);
-    };
     mainContent.classList.add('full-screen-mode');
     container.innerHTML = '';
 
@@ -1098,6 +1094,12 @@ export function renderTacticalMapDedicatedView(sessionId) {
     const reserveName = reserve?.name || session.reserveKey;
     const prettify = (slug) => String(slug || '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
     const nameFor = (slug) => items.find((it) => cl(it) === cl(slug)) || prettify(slug);
+    // Cabeçalho igual ao do Grind Ativo: [← GRIND ATIVO]   MAPA TÁTICO   (animal · reserva embaixo, com o nome bonito, sem "_")
+    setGrindHeader(mainContent, {
+        title: 'Mapa tático', sub: `${nameFor(session.animalSlug)} · ${reserveName}`,
+        back: 'Grind ativo', backTitle: 'Voltar para o Grind Ativo',
+        onBack: () => { mainContent.classList.remove('full-screen-mode'); renderGrindCounterView(sessionId); },
+    });
     const animals = (reserve?.animals || []).map((slug) => ({ slug, name: nameFor(slug) }));
     const animalName = nameFor(session.animalSlug);
     const hs = animalHotspotData[session.reserveKey] || {};

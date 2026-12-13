@@ -172,16 +172,11 @@ export function debounce(func, wait) {
  * Gera tag <img> com fallback.
  */
 export function createSafeImgTag(primaryPath, fallbackPath, placeholderPath, altText, className = '') {
-    const safePrimary = primaryPath.replace(/'/g, "\\'");
-    const safeFallback = fallbackPath ? fallbackPath.replace(/'/g, "\\'") : '';
-    const safePlaceholder = placeholderPath ? placeholderPath.replace(/'/g, "\\'") : '';
-    let onErrorLogic = `this.onerror=null; `;
-    if (safeFallback) {
-        onErrorLogic += `if (this.src !== '${safeFallback}') { this.src = '${safeFallback}'; } else { this.src = '${safePlaceholder}'; }`;
-    } else {
-        onErrorLogic += `this.src = '${safePlaceholder}';`;
-    }
-    return `<img src="${safePrimary}" alt="${altText}" class="${className}" loading="lazy" onerror="${onErrorLogic}">`;
+    // Tenta a imagem principal, depois a alternativa, depois a imagem padrão do animal (uma de cada vez).
+    const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    const chain = [fallbackPath, placeholderPath].filter(Boolean).join('|');
+    const onErr = "var l=(this.getAttribute('data-fb')||'').split('|').filter(Boolean);var n=l.shift();this.setAttribute('data-fb',l.join('|'));if(n){this.src=n;}else{this.onerror=null;}";
+    return `<img src="${esc(primaryPath)}" data-fb="${esc(chain)}" alt="${esc(altText)}" class="${esc(className)}" loading="lazy" onerror="${onErr}">`;
 }
 /**
  * Abre o visualizador de imagem em tela cheia.
