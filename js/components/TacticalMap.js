@@ -202,7 +202,8 @@ function injectStyle() {
     .tm-spawn-lb{position:absolute;inset:0;pointer-events:none}
     .tm-arow .hs{text-align:center;white-space:nowrap;font-weight:800;color:#e6ebf0}.tm-arow .hs i{color:#6b7480;font-style:normal;margin:0 1px}
     ${SP_NUM_CSS}
-    .tm-spawn-lb .sp-num{transform:translate(-50%,-50%) scale(var(--inv,1));opacity:.95}
+    .tm-spawn-lb > .sp-num{transform:translate(-50%,-50%) scale(var(--inv,1));opacity:.95}
+    .tm-spawn-lb .sp-tag .sp-num{min-width:30px;height:30px;padding:0 7px;border-radius:15px;font-size:1rem;border-width:2.5px}
     .tm-sa{position:absolute;transform:translate(-50%,-50%) scale(var(--inv,1));pointer-events:auto;cursor:pointer;background:rgba(10,12,16,.82);border:1.5px solid var(--c,#fff);border-radius:9px;padding:2px 7px 3px;font:800 12px/1.15 var(--tm-f);color:#fff;text-align:center;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
     .tm-sa b{font-size:14px;color:var(--c,#fff)}.tm-sa small{display:block;font:700 10px/1.2 var(--tm-f);color:#cfd6dd}
     .tm-sa.on{outline:2px solid #fff;z-index:5}
