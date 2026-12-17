@@ -1,4 +1,5 @@
 import { GAME_CELL, GAME_ORIGIN, PERU_XFORM, SP_PTS, spColor, paintSpawnAreas, worldToMapPct, spNumBadge, spAreaTag, herdSolo, herdSoloFromSizes, SP_NUM_CSS } from './spawnShared.js';
+import * as MG from './sharedGrind.js';
 /* ==========================================================================
    MAPA TÁTICO v4 — tela completa reorganizada (estilo planejador de pinos)
    - v7 (só versão avançada, como toda a aba Spawn): aba Spawn: card "Vagas de fujão" (bandos de fora que ainda aceitam macho, fêmeas para fechar, chance
@@ -477,6 +478,34 @@ function injectStyle() {
       .tm-zoom{bottom:auto;top:96px}
       .tm-hint{bottom:66px}
     }`;
+    st.textContent += `
+    .tm-mg{position:absolute;inset:0;pointer-events:none;z-index:120}
+    .tm-mgm{position:absolute;transform:translate(-50%,-50%) scale(var(--inv,1));pointer-events:auto;cursor:pointer;width:26px;height:26px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;font:900 .78rem var(--tm-f,sans-serif);color:#111;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 3px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.6)}
+    .tm-mgm::after{content:'';position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--r);border:2px solid #111}
+    .tm-mgm.sel{outline:3px solid #fff;outline-offset:3px}
+    .tm-mgm:hover{filter:brightness(1.15)}
+    .tm-mg-sp{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:.8rem;cursor:pointer}
+    .tm-mg-sp input{accent-color:var(--primary-color,#00bcd4)}
+    .tm-mg-sp em{margin-left:auto;font-style:normal;color:#8b94a0;font-size:.72rem}
+    .tm-mg-sp.main{cursor:default;color:#ffd24a}
+    .tm-mg-row{display:flex;align-items:center;gap:8px;padding:7px 6px;border-radius:8px;cursor:pointer;font-size:.78rem;border:1px solid transparent}
+    .tm-mg-row:hover{background:rgba(255,255,255,.05)}.tm-mg-row.on{border-color:var(--primary-color,#00bcd4);background:rgba(0,188,212,.08)}
+    .tm-mg-n{flex:0 0 24px;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:#111;background:var(--c)}
+    .tm-mg-tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:800;color:#111;background:var(--r);white-space:nowrap}
+    .tm-mg-spc{border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;margin:8px 0;background:rgba(255,255,255,.02)}
+    .tm-mg-spc h5{margin:0 0 6px;font-size:.84rem;display:flex;align-items:center;gap:6px}
+    .tm-mg-g{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 6px}
+    .tm-mg-g div{background:rgba(255,255,255,.04);border-radius:6px;padding:4px;text-align:center;font-size:.68rem;color:#aab3bd}
+    .tm-mg-g b{display:block;font-size:.95rem;color:#fff}
+    .tm-mg-l{font-size:.74rem;color:#c3ccd4;margin:3px 0;line-height:1.5}
+    .tm-mg-warn{font-size:.74rem;color:#ffb02e;margin-top:4px}
+    .tm-mg-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
+    .tm-mg-f label{font-size:.74rem;color:#c3ccd4;display:flex;align-items:center;gap:4px}
+    .tm-mg-f select{background:#1b2027;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:3px 6px;font-size:.74rem}
+    .tm-mg-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:.72rem;color:#aab3bd;margin-top:8px}
+    .tm-mg-leg span{display:flex;align-items:center;gap:4px}.tm-mg-leg i{width:12px;height:12px;border-radius:50%;display:inline-block;background:var(--c)}
+    `;
     document.head.appendChild(st);
 }
 
@@ -539,6 +568,7 @@ export function renderTacticalMap(host, session, ctx) {
             <div class="tm-spawn" id="tm-spawn"><canvas id="tm-spawn-cv" width="1024" height="1024"></canvas><div class="tm-spawn-lb" id="tm-spawn-lb"></div></div>
             <svg class="tm-svg" id="tm-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
             <div class="tm-pins" id="tm-pins"></div>
+            <div class="tm-mg" id="tm-mg"></div>
             <div class="tm-texts" id="tm-texts"></div>
           </div>
         </div>
@@ -582,6 +612,7 @@ export function renderTacticalMap(host, session, ctx) {
           <button class="tm-tab" data-tab="manage"><i class="fas fa-chart-pie"></i>Manejo</button>
           <button class="tm-tab" data-tab="data"><i class="fas fa-file-export"></i>Dados</button>
           <button class="tm-tab" data-tab="spawn" id="tm-tab-spawn" style="display:none"><i class="fas fa-draw-polygon"></i>Spawn</button>
+          <button class="tm-tab" data-tab="multi" id="tm-tab-multi" style="display:none" title="Grinds compartilhados"><i class="fas fa-layer-group"></i>Multi</button>
           <button class="x" id="tm-close" title="Recolher painel"><i class="fas fa-chevron-right"></i></button>
         </div>
         <div class="tm-body" id="tm-body"></div>
@@ -614,7 +645,7 @@ export function renderTacticalMap(host, session, ctx) {
     /* ---------- visão (zoom / mover) ---------- */
     const apply = () => {
         content.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`;
-        const inv = 1 / view.s; pinsLayer.style.setProperty('--inv', inv); textLayer.style.setProperty('--inv', inv); spawnLb.style.setProperty('--inv', inv); spawnLb.classList.toggle('compact', view.s < (view.fit || 1) * 1.7);
+        const inv = 1 / view.s; pinsLayer.style.setProperty('--inv', inv); { const ml = host.querySelector('#tm-mg'); if (ml) ml.style.setProperty('--inv', inv); } textLayer.style.setProperty('--inv', inv); spawnLb.style.setProperty('--inv', inv); spawnLb.classList.toggle('compact', view.s < (view.fit || 1) * 1.7);
         $('tm-zlbl').textContent = Math.round(view.s / (view.fit || 1) * 100) + '%';
         renderStatus();
     };
@@ -711,6 +742,7 @@ export function renderTacticalMap(host, session, ctx) {
             d.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
             pinsLayer.appendChild(d); pinEls[i] = d;
         });
+        renderMG();
     };
     /* ---------- card de informações da zona (balão e painel) ---------- */
     const zoneCardHTML = (z, inPanel) => {
@@ -959,6 +991,7 @@ export function renderTacticalMap(host, session, ctx) {
     const placePop = (btn) => { const r = btn.getBoundingClientRect(), sr = stage.getBoundingClientRect(); pop.style.top = (r.bottom - sr.top + 6) + 'px'; pop.style.left = Math.max(8, Math.min(r.left - sr.left, sr.width - 340)) + 'px'; };
     const spCount = (slug) => session.zones.filter((z) => !isMarker(z) && cl(zSp(z)) === cl(slug)).length;
     const renderSpBtn = () => {
+        renderMG(); if (tab === 'multi' && typeof mgPanelHTML === 'function') setTimeout(() => { if (tab === 'multi') renderPanel(); }, 0);
         const n = prefs.visible.length;
         $('tm-sp-btn').innerHTML = `<i class="fas fa-paw"></i> ${esc(nameOf(prefs.active))} <small>${n > 1 ? `+${n - 1} visível` + (n > 2 ? 'is' : '') : 'marcando'}</small> <i class="fas fa-chevron-down" style="font-size:.7rem"></i>`;
     };
@@ -1329,6 +1362,7 @@ export function renderTacticalMap(host, session, ctx) {
         } else if (tab === 'list') { body.innerHTML = listShell(); renderList(); }
         else if (tab === 'manage') { body.innerHTML = manageHTML(); spFoldApply(); }
         else if (tab === 'spawn') { body.innerHTML = spawnPanelHTML(); spFoldApply(); }
+        else if (tab === 'multi') { body.innerHTML = mgPanelHTML(); }
         else body.innerHTML = dataHTML();
     };
     host.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; renderPanel(); });
@@ -1468,16 +1502,21 @@ export function renderTacticalMap(host, session, ctx) {
     };
 
     /* aplica as zonas lidas do save: cria novas, atualiza as existentes (sem mexer em prioridade/abates/notas) */
+    /* posição no mapa (0-100) de uma zona lida do save: a mesma conta para as zonas importadas e para os marcadores de grind compartilhado */
+    const gameBase = (z) => {
+        const go = GAME_ORIGIN[ctx.reserveIndex], hasW = z.x != null && z.z != null;
+        const useW = prefs.mapSrc === 'game' && go && hasW, usePeru = ctx.reserveIndex === 21 && hasW && prefs.mapSrc !== 'game';
+        const pw = usePeru ? PERU_XFORM(z.x, z.z) : null;
+        return { bx: useW ? (z.x - go[0]) / GAME_CELL * 100 : pw ? pw.x : z.px, by: useW ? (z.z - go[1]) / GAME_CELL * 100 : pw ? pw.y : z.py };
+    };
     const applyGameData = (d, picked, opts) => {
+        mgSetData(d);
         const showNew = !!(opts && opts.manual);          // só a importação manual liga o olho; sincronizar nunca reabre um animal que você escondeu
         const al = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs[alKey()]);
         let added = 0, updated = 0, gone = 0; const seen = new Set();
         d.zones.filter((z) => picked.some((p) => cl(p) === cl(z.species))).forEach((z) => {
             const slug = canon(z.species); seen.add(z.gameId);
-            const go = GAME_ORIGIN[ctx.reserveIndex], hasW = z.x != null && z.z != null;
-            const useW = prefs.mapSrc === 'game' && go && hasW, usePeru = ctx.reserveIndex === 21 && hasW && prefs.mapSrc !== 'game';
-            const pw = usePeru ? PERU_XFORM(z.x, z.z) : null;
-            const bx = useW ? (z.x - go[0]) / GAME_CELL * 100 : pw ? pw.x : z.px, by = useW ? (z.z - go[1]) / GAME_CELL * 100 : pw ? pw.y : z.py;
+            const { bx, by } = gameBase(z);
             const pos = alignPos(bx, by, al);
             const fields = { species: slug, type: z.type, herdType: z.herdType || 'rebanho', sex: z.herdType === 'solo' ? (z.sex || '') : '', males: z.males || 0, females: z.females || 0, gx: bx, gy: by, gameGroups: z.groupList || [], gameLmax: z.lmax || 0, gameId: z.gameId, goneFromGame: false };
             if (z.start != null && z.end != null && z.start !== z.end) fields.time = `${String(z.start).padStart(2, '0')}h–${String(z.end).padStart(2, '0')}h`;
@@ -1546,6 +1585,7 @@ export function renderTacticalMap(host, session, ctx) {
         let r; try { r = await ctx.gameZones(ctx.reserveIndex); } catch (e) { r = { ok: false, error: String(e) }; }
         if (!r || !r.ok) { ctx.toast(r && r.error === 'no-folder' ? 'Vincule a pasta do save no app primeiro.' : 'Não consegui ler o save: ' + ((r && r.error) || 'erro')); return; }
         const d = r.data;
+        mgSetData(d);
         if (!d.zones.length) { ctx.toast('Nenhuma zona descoberta nesta reserva no save.'); return; }
         const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const bySp = {}; d.zones.forEach((z) => { const k = z.species || '?'; bySp[k] = (bySp[k] || 0) + 1; });
@@ -2243,6 +2283,192 @@ export function renderTacticalMap(host, session, ctx) {
         signal.addEventListener('abort', () => { clearTimeout(t); closeSCard(); if (typeof un === 'function') un(); });
     };
 
+    /* ---------- grind compartilhado (multi-grind): pontos de bebida usados por 2+ espécies (módulo sharedGrind.js) ---------- */
+    // Usa a última leitura do save que o mapa já fez (sincronização/importação); só lê de novo se ainda não houver nenhuma.
+    // Funções declaradas (sobem para o topo): o desenho dos pinos chama renderMG() desde o início.
+    var MGS;
+    function mgPrefs() {
+        const d = { on: true, extras: [], f: { d2: true, d3: true, d4: true, must: '', males: false, lv: 0, hideBad: false, sort: 'score' } };
+        prefs.mg = Object.assign(d, prefs.mg || {});
+        prefs.mg.f = Object.assign(d.f, prefs.mg.f || {});
+        return prefs.mg;
+    }
+    function mgSetData(d) {
+        if (!d || !Array.isArray(d.zones)) return;
+        if (!MGS) MGS = { data: null, index: null, sel: null, loading: false };
+        MGS.data = d; MGS.index = MG.buildIndex(d.zones, canon);
+        if (typeof renderMG === 'function') renderMG();
+        if (tab === 'multi') renderPanel();
+    }
+    function mgPoints() {
+        if (!MGS || !MGS.index) return [];
+        const P = mgPrefs(), main = canon(prefs.active);
+        const extras = P.extras.map(canon).filter((s) => cl(s) !== cl(main));
+        return MG.sharedPoints(MGS.index, main, extras, 'drink');
+    }
+    function MG_N_COL(n) { return n >= 4 ? '#ffb020' : n === 3 ? '#b07cff' : '#2fd3c0'; }
+    function MG_N_LAB(n) { return n >= 4 ? 'Multi-Grind' : n === 3 ? 'Grind Triplo' : 'Grind Duplo'; }
+    function mgPos(p) {
+        const al = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs[alKey()]);
+        const { bx, by } = gameBase(p.ref);
+        if (bx == null || by == null || Number.isNaN(bx) || Number.isNaN(by)) return null;
+        return alignPos(bx, by, al);
+    }
+    function renderMG() {
+        const layer = host.querySelector('#tm-mg'); if (!layer) return;
+        layer.innerHTML = '';
+        if (!MGS || !MGS.index || !ADV_ON) return;
+        const P = mgPrefs(); if (!P.on || !P.extras.length) return;
+        const pts = MG.filterPoints(mgPoints(), P.f);
+        const seen = new Set();
+        for (const p of pts) {
+            if (seen.has(p.key)) continue; seen.add(p.key);          // um marcador por ponto
+            const pos = mgPos(p); if (!pos) continue;
+            const m = document.createElement('div');
+            m.className = 'tm-mgm' + (MGS.sel === p.key ? ' sel' : '');
+            m.style.left = pos.x + '%'; m.style.top = pos.y + '%';
+            m.style.setProperty('--c', MG_N_COL(p.n)); m.style.setProperty('--r', MG.RATING[p.rating.level].color);
+            m.textContent = p.n >= 4 ? '4+' : String(p.n);
+            m.title = `${MG_N_LAB(p.n)} · ${MG.RATING[p.rating.level].short} · ${p.species.map(nameOf).join(' + ')}`;
+            m.addEventListener('pointerdown', (e) => e.stopPropagation());
+            m.addEventListener('click', (e) => { e.stopPropagation(); MGS.sel = p.key; tab = 'multi'; openPanel(); renderPanel(); renderMG(); });
+            layer.appendChild(m);
+        }
+    }
+    function mgLv(t) {
+        const ks = Object.keys(t).map(Number).sort((a, b) => b - a);
+        return ks.length ? ks.map((l) => `<span class="tm-lv${l === 10 ? ' g' : ''}" style="--c:${LV_COL[l] || '#6b7480'}"><b>${l === 10 ? '★GO' : l ? 'Nv ' + l : 'Nv ?'}</b>×${t[l]}</span>`).join('') : '<span style="color:#6b7480">nenhum</span>';
+    }
+    function mgSpeciesCard(sp, s) {
+        const herds = s.herds.length ? s.herds.map((h) => `${h.n} (♂${h.m} ♀${h.f})`).join(' · ') : 'nenhum';
+        const warn = s.onlyFemales ? 'Só fêmeas nesta zona: nada para abater desta espécie.' : s.oneSoloMale ? 'Só 1 macho solo: poucas oportunidades desta espécie aqui.'
+            : s.malesHuntable === 1 ? 'Só 1 macho: poucas oportunidades desta espécie aqui.' : (s.malesHuntable === 0 && s.greatM) ? 'O único macho é Great One.' : '';
+        return `<div class="tm-mg-spc">
+          <h5><i class="fas fa-paw"></i> ${esc(nameOf(sp))}<span style="margin-left:auto;font-weight:600;color:#8b94a0;font-size:.72rem">bebe ${esc(MG.hoursText(s.hours))}</span></h5>
+          <div class="tm-mg-g"><div><b>${s.total}</b>animais</div><div><b style="color:#64b5f6">${s.m}</b>♂ machos</div><div><b style="color:#f48fb1">${s.f}</b>♀ fêmeas</div><div><b>${s.groups.length}</b>grupos</div></div>
+          <div class="tm-mg-l">Níveis ♂: <span class="tm-chips" style="display:inline-flex;flex-wrap:wrap;gap:3px">${mgLv(s.lvM)}</span></div>
+          <div class="tm-mg-l">Níveis ♀: <span class="tm-chips" style="display:inline-flex;flex-wrap:wrap;gap:3px">${mgLv(s.lvF)}</span></div>
+          <div class="tm-mg-l">Solos: ♂ ${s.solosM} · ♀ ${s.solosF}</div>
+          <div class="tm-mg-l">Bandos: ${herds}</div>
+          ${!s.hasLevels ? '<div class="tm-mg-l" style="font-style:italic;color:#8b94a0">Níveis indisponíveis nesta leitura (sincronize de novo).</div>' : ''}
+          ${warn ? `<div class="tm-mg-warn"><i class="fas fa-triangle-exclamation"></i> ${warn}</div>` : ''}
+        </div>`;
+    }
+    function mgDetailHTML(p, extras) {
+        const r = p.rating, R = MG.RATING[r.level];
+        const hrs = p.species.map((sp) => `${esc(nameOf(sp))} ${esc(MG.hoursText(p.info.get(sp).hours))}`).join(' · ');
+        const common = r.common.size ? `se cruzam: ${esc(MG.hoursText(r.common))}` : 'não se cruzam (cada espécie bebe em outra hora)';
+        const near = MG.nearOthers(MGS.index, p, [canon(prefs.active), ...extras], 'drink');
+        return `<div class="tm-card">
+          <h4><span class="tm-mg-n" style="--c:${MG_N_COL(p.n)}">${p.n >= 4 ? '4+' : p.n}</span> ${MG_N_LAB(p.n)} <span class="tm-mg-tag" style="--r:${R.color};margin-left:auto">${R.short}</span></h4>
+          <div class="tm-mg-l"><b>${esc(R.label)}</b> · ${r.strong} espécie(s) com 2+ machos, ${r.weak} com 1 macho.</div>
+          <div class="tm-mg-l"><i class="far fa-clock"></i> Horários de bebida: ${hrs}<br>Horários ${common}.</div>
+          ${p.species.map((sp) => mgSpeciesCard(sp, p.info.get(sp))).join('')}
+          ${near.length ? `<div class="tm-mg-l" style="color:#8b94a0">Perto, mas em outro ponto de bebida (não conta como compartilhado): ${near.map((o) => `${esc(nameOf(o.sp))} a ${o.d} m`).join(' · ')}</div>` : ''}
+          <div class="tm-actions" style="margin-top:6px"><button class="tm-b" data-mg="center"><i class="fas fa-crosshairs"></i> Centralizar no mapa</button></div>
+        </div>`;
+    }
+    function mgPanelHTML() {
+        const P = mgPrefs(), main = canon(prefs.active);
+        if (!ADV_ON || !ctx.gameZones) return `<div class="tm-card"><div class="tm-sp-note">Grinds compartilhados usam as zonas lidas do save: funciona na versão avançada do app Hunter Companion.</div></div>`;
+        if (!MGS || !MGS.index) return `<div class="tm-card"><h4><i class="fas fa-layer-group"></i> Grinds compartilhados</h4>
+            <div class="tm-sp-note" style="margin-bottom:8px">${MGS && MGS.loading ? 'Lendo as zonas do save…' : 'Ainda não há zonas lidas do save neste mapa.'}</div>
+            <div class="tm-actions"><button class="tm-b on" data-mg="load"><i class="fas fa-gamepad"></i> Ler zonas do save</button></div></div>`;
+        const ov = MG.speciesOverview(MGS.index, main, 'drink').filter((o) => cl(o.slug) !== cl(main)).sort((a, b) => b.withMain - a.withMain || nameOf(a.slug).localeCompare(nameOf(b.slug)));
+        const hasMain = MG.speciesOverview(MGS.index, main, 'drink').some((o) => cl(o.slug) === cl(main));
+        const isOn = (sp) => P.extras.some((x) => cl(x) === cl(sp));
+        const all = mgPoints(), pts = MG.filterPoints(all, P.f);
+        const cnt = (n) => all.filter((p) => (n >= 4 ? p.n >= 4 : p.n === n)).length;
+        const sel = MGS.sel ? all.find((p) => p.key === MGS.sel) : null;
+        const extras = P.extras.map(canon);
+        const opt = (v, lab, cur) => `<option value="${v}"${String(cur) === String(v) ? ' selected' : ''}>${lab}</option>`;
+        return `
+        <div class="tm-card">
+          <h4><i class="fas fa-layer-group"></i> Grinds compartilhados</h4>
+          <div class="tm-mg-l">Pontos de <b>bebida</b> em que a espécie principal e outras espécies bebem <b>no mesmo ponto do jogo</b> (mesma posição no save, não só perto). Só entram zonas que você já descobriu no jogo.</div>
+          <label class="tm-mg-sp main"><i class="fas fa-star"></i> ${esc(nameOf(main))} <em>principal (troque no topo do mapa)</em></label>
+          ${!hasMain ? `<div class="tm-mg-warn">${esc(nameOf(main))} não tem zonas de bebida descobertas nesta reserva.</div>` : ''}
+          ${ov.map((o) => `<label class="tm-mg-sp"><input type="checkbox" data-mgsp="${esc(o.slug)}"${isOn(o.slug) ? ' checked' : ''}> ${esc(nameOf(o.slug))}<em>${o.withMain ? `divide ${o.withMain} ponto${o.withMain > 1 ? 's' : ''}` : 'nenhum ponto em comum'}</em></label>`).join('') || '<div class="tm-sp-note">Nenhuma outra espécie com zonas de bebida descobertas.</div>'}
+          <div class="tm-actions" style="margin-top:6px"><button class="tm-b" data-mg="allon">Ligar todas</button><button class="tm-b" data-mg="alloff">Desligar todas</button>
+            <button class="tm-b${P.on ? ' on' : ''}" data-mg="toggle"><i class="fas ${P.on ? 'fa-eye' : 'fa-eye-slash'}"></i> ${P.on ? 'No mapa' : 'Oculto'}</button></div>
+          <div class="tm-mg-leg"><span><i style="--c:#2fd3c0"></i>2 Duplo (${cnt(2)})</span><span><i style="--c:#b07cff"></i>3 Triplo (${cnt(3)})</span><span><i style="--c:#ffb020"></i>4+ Multi (${cnt(4)})</span></div>
+        </div>
+        <div class="tm-card">
+          <h4><i class="fas fa-filter"></i> Filtros</h4>
+          <div class="tm-mg-f"><label><input type="checkbox" data-mgf="d2"${P.f.d2 ? ' checked' : ''}> Duplos</label><label><input type="checkbox" data-mgf="d3"${P.f.d3 ? ' checked' : ''}> Triplos</label><label><input type="checkbox" data-mgf="d4"${P.f.d4 ? ' checked' : ''}> Multi (4+)</label></div>
+          <div class="tm-mg-f"><label><input type="checkbox" data-mgf="males"${P.f.males ? ' checked' : ''}> Todas as espécies com macho</label><label><input type="checkbox" data-mgf="hideBad"${P.f.hideBad ? ' checked' : ''}> Ocultar não recomendadas</label></div>
+          <div class="tm-mg-f"><label>Precisa ter <select data-mgs="must">${opt('', 'qualquer espécie', P.f.must)}${extras.map((sp) => opt(sp, esc(nameOf(sp)), P.f.must)).join('')}</select></label>
+            <label>Macho nível ≥ <select data-mgs="lv">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => opt(v, v ? String(v) : 'qualquer', P.f.lv)).join('')}</select></label></div>
+          <div class="tm-mg-f"><label>Ordenar <select data-mgs="sort">${opt('score', 'melhor oportunidade', P.f.sort)}${opt('animals', 'mais animais', P.f.sort)}</select></label></div>
+          <div class="tm-mg-l" style="color:#8b94a0">"Macho nível ≥" mostra o ponto se pelo menos 2 espécies tiverem um macho desse nível ou maior.</div>
+        </div>
+        ${sel ? mgDetailHTML(sel, extras) : ''}
+        <div class="tm-card">
+          <h4><i class="fas fa-list"></i> Pontos (${pts.length}${pts.length !== all.length ? ` de ${all.length}` : ''})</h4>
+          ${!P.extras.length ? '<div class="tm-sp-note">Ligue uma ou mais espécies acima.</div>' : !pts.length ? '<div class="tm-sp-note">Nenhum ponto compartilhado com esses filtros.</div>' : ''}
+          ${pts.slice(0, 200).map((p) => `<div class="tm-mg-row${MGS.sel === p.key ? ' on' : ''}" data-mgpt="${esc(p.key)}"><span class="tm-mg-n" style="--c:${MG_N_COL(p.n)}">${p.n >= 4 ? '4+' : p.n}</span>
+              <div style="flex:1;min-width:0"><div>${p.species.map((sp) => esc(nameOf(sp))).join(' + ')}</div><div style="color:#8b94a0;font-size:.7rem">${p.total} animais · ${[...p.info.values()].reduce((a, s) => a + s.m, 0)} ♂ · ${p.rating.common.size ? 'horários se cruzam' : 'horários diferentes'}</div></div>
+              <span class="tm-mg-tag" style="--r:${MG.RATING[p.rating.level].color}">${MG.RATING[p.rating.level].short}</span></div>`).join('')}
+        </div>
+        <div class="tm-card"><h4><i class="fas fa-circle-info"></i> Como a classificação é feita</h4>${MG.RATING_RULES.map((t) => `<div class="tm-mg-l">• ${esc(t)}</div>`).join('')}
+          <div class="tm-mg-l" style="color:#8b94a0">Machos e níveis vêm dos grupos do save que usam aquele ponto. Great One não conta como macho para abater.</div></div>`;
+    }
+    async function mgLoad() {
+        if (!ctx.gameZones || ctx.reserveIndex == null) { ctx.toast('Isso funciona no app Hunter Companion (Windows).'); return; }
+        if (!MGS) MGS = { data: null, index: null, sel: null, loading: false };
+        MGS.loading = true; if (tab === 'multi') renderPanel();
+        let r; try { r = await ctx.gameZones(ctx.reserveIndex); } catch (e) { r = { ok: false, error: String(e) }; }
+        MGS.loading = false;
+        if (!r || !r.ok || !r.data) { ctx.toast(r && r.error === 'no-folder' ? 'Vincule a pasta do save no app primeiro.' : 'Não consegui ler o save: ' + ((r && r.error) || 'erro')); if (tab === 'multi') renderPanel(); return; }
+        mgSetData(r.data);
+    }
+    function mgCenter(key) {
+        const p = mgPoints().find((x) => x.key === key); if (!p) return;
+        const pos = mgPos(p); if (!pos) return;
+        const w = img.naturalWidth, h = img.naturalHeight; view.s = Math.min(maxS(), Math.max(view.s, view.fit * 2.2));
+        view.x = vp.clientWidth / 2 - (pos.x / 100) * w * view.s; view.y = vp.clientHeight / 2 - (pos.y / 100) * h * view.s; view.moved = true; apply();
+    }
+    function mgInit() {
+        if (!MGS) MGS = { data: null, index: null, sel: null, loading: false };
+        mgPrefs();
+        const tb = $('tm-tab-multi');
+        if (tb && ADV_ON && GAME_IMPORT && ctx.gameZones && ctx.reserveIndex != null) tb.style.display = '';
+        // o mapa reage a mudanças no save: a sincronização automática já relê e chama mgSetData; se ela estiver desligada, relê aqui
+        if (ctx.onGameZonesChanged && ADV_ON) {
+            let t = null;
+            const un = ctx.onGameZonesChanged(() => { if (syncOn() && (prefs.gameSpecies || []).length) return; if (!MGS.data) return; clearTimeout(t); t = setTimeout(mgLoad, 2000); });
+            signal.addEventListener('abort', () => { clearTimeout(t); if (typeof un === 'function') un(); });
+        }
+    }
+    body.addEventListener('click', (e) => {
+        if (tab !== 'multi') return;
+        const b = e.target.closest('[data-mg]'), row = e.target.closest('[data-mgpt]');
+        const P = mgPrefs();
+        if (row) { MGS.sel = row.dataset.mgpt; renderPanel(); renderMG(); mgCenter(MGS.sel); return; }
+        if (!b) return;
+        const a = b.dataset.mg;
+        if (a === 'load') { mgLoad(); return; }
+        if (a === 'center') { if (MGS.sel) mgCenter(MGS.sel); return; }
+        if (a === 'toggle') P.on = !P.on;
+        if (a === 'allon') { P.extras = MG.speciesOverview(MGS.index, canon(prefs.active), 'drink').map((o) => o.slug).filter((s) => cl(s) !== cl(canon(prefs.active))); P.on = true; }
+        if (a === 'alloff') { P.extras = []; MGS.sel = null; }
+        scheduleSave(); renderPanel(); renderMG();
+    }, { signal });
+    body.addEventListener('change', (e) => {
+        if (tab !== 'multi') return;
+        const t = e.target, P = mgPrefs();
+        if (t.dataset.mgsp) {
+            const sp = t.dataset.mgsp;
+            P.extras = P.extras.filter((x) => cl(x) !== cl(sp));
+            if (t.checked) { P.extras.push(sp); P.on = true; }
+            if (P.f.must && !P.extras.some((x) => cl(x) === cl(P.f.must))) P.f.must = '';
+        } else if (t.dataset.mgf) P.f[t.dataset.mgf] = t.checked;
+        else if (t.dataset.mgs) P.f[t.dataset.mgs] = t.dataset.mgs === 'lv' ? +t.value : t.value;
+        else return;
+        if (MGS.sel && !MG.filterPoints(mgPoints(), P.f).some((p) => p.key === MGS.sel)) MGS.sel = null;
+        scheduleSave(); renderPanel(); renderMG();
+    }, { signal });
+
     /* ---------- status ---------- */
     function renderStatus() {
         // Zonas = pontos visíveis no mapa. Animais = cada grupo do jogo contado UMA vez (o mesmo grupo passa por 6-7 zonas).
@@ -2290,7 +2516,7 @@ export function renderTacticalMap(host, session, ctx) {
     }, { signal });
 
     /* ---------- início ---------- */
-    renderLegend(); renderSpBtn(); updateFCount(); renderCtx(); setTool('select'); spawnInit();
+    renderLegend(); renderSpBtn(); updateFCount(); renderCtx(); setTool('select'); spawnInit(); mgInit();
     renderPanel(); renderStatus(); syncHist();
     img.onload = () => { content.style.width = img.naturalWidth + 'px'; content.style.height = img.naturalHeight + 'px'; doFit(); renderItems(); renderSpawn(); requestAnimationFrame(() => { if (!view.moved) doFit(); }); };
     img.src = curMapUrl();
