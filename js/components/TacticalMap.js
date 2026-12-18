@@ -276,7 +276,9 @@ function injectStyle() {
     .tm-blk{border-top:1px solid rgba(255,255,255,.07);margin-top:8px;padding-top:7px}.tm-blk h6{margin:0 0 4px;font-size:.74rem;display:flex;align-items:center;gap:6px}.tm-blk p{margin:2px 0 5px;font-size:.72rem;color:#aab3bd;line-height:1.4}
     .tm-achip{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:20px;background:rgba(255,255,255,.07);margin:0 4px 4px 0;cursor:pointer}.tm-achip i{width:8px;height:8px;border-radius:2px;display:inline-block}.tm-achip.more{cursor:default;color:#8b94a0}
     .tm-meter{height:7px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin:3px 0 6px}.tm-meter i{display:block;height:100%;background:linear-gradient(90deg,#2ecc71,#ffd24a)}
-    .tm-scard{position:absolute;z-index:820;background:rgba(10,12,16,.97);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 13px;width:300px;font-size:.78rem;box-shadow:0 8px 24px rgba(0,0,0,.5);color:#e6ebf0}
+    .tm-scard{position:absolute;z-index:820;background:rgba(10,12,16,.97);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 13px;width:300px;font-size:.78rem;box-shadow:0 8px 24px rgba(0,0,0,.5);color:#e6ebf0;display:flex;flex-direction:column;max-height:calc(100% - 16px);box-sizing:border-box}
+    .tm-scard .bd{flex:1 1 auto;min-height:0;overflow-y:auto;margin-right:-6px;padding-right:6px;scrollbar-width:thin}
+    .tm-scard .ft{flex:none;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)}
     .tm-scard h5{margin:0 0 2px;font-size:.92rem}.tm-scard .s{color:#8b94a0;font-size:.72rem;margin-bottom:8px}
     .tm-scard .kv{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}.tm-scard .kv span{color:#aab3bd}.tm-scard .kv b{text-align:right}
     .tm-scard .x{position:absolute;right:8px;top:6px;border:none;background:transparent;color:#8b94a0;cursor:pointer;font-size:1rem}
@@ -1807,7 +1809,7 @@ export function renderTacticalMap(host, session, ctx) {
         const c = document.createElement('div'); c.className = 'tm-scard';
         c.innerHTML = `<button class="x" title="Fechar">✕</button><h5 style="color:${spColor(ar.n)}">Área ${ar.n}${isTrap ? '<span class="tag trap">★ SUA TRAP</span>' : ''}</h5>
           <div class="s">${esc(spName(s))} · ${spNum((+ar.km2).toFixed(1))} km²</div>
-          <div class="sec">Agora no seu save</div>
+          <div class="bd"><div class="sec" style="margin-top:2px">Agora no seu save</div>
           ${now ? `<div class="big"><b>${now.a}</b><span>animais · ${sexTxt}</span></div>${kv('Como estão', esc(grpTxt(now.gs)))}` : '<div class="tm-sp-note" style="margin:0">Sem dados do save desta reserva. Entre na reserva uma vez para o app ler.</div>'}
           ${nextHTML ? `<div class="sec">Próxima reposição</div>${nextHTML}` : ''}
           ${(() => {
@@ -1826,8 +1828,8 @@ export function renderTacticalMap(host, session, ctx) {
           <div class="sec">Para caçar aqui</div>
           ${lk.pts ? kv(lk.drink ? 'Lagos para checar' : 'Locais para checar', `${lk.n}`, `${lk.ext >= 1000 ? spNum((lk.ext / 1000).toFixed(1)) + ' km' : lk.ext + ' m'} entre os mais distantes`) : ''}
           ${kv('Onde as zonas podem nascer', `<span style="color:${SP_PTS.f.col}">${(ar.pf || []).length}</span> · <span style="color:${SP_PTS.d.col}">${(ar.pd || []).length}</span> · <span style="color:${SP_PTS.r.col}">${(ar.pr || []).length}</span>`, 'pontos do jogo: comida · bebida · descanso')}
-          ${now ? kv('Suas zonas achadas aqui', now.z) : ''}
-          <div class="tm-actions" style="margin-top:10px"><button class="tm-b on" data-zoom="1"><i class="fas fa-magnifying-glass-plus"></i> Aproximar</button><button class="tm-b${isTrap ? ' on' : ''}" data-trap="1"><i class="fas fa-star" style="color:#ffd24a"></i> ${isTrap ? 'Tirar da trap' : 'Usar como spawn trap'}</button></div>`;
+          ${now ? kv('Suas zonas achadas aqui', now.z) : ''}</div>
+          <div class="tm-actions ft"><button class="tm-b on" data-zoom="1"><i class="fas fa-magnifying-glass-plus"></i> Aproximar</button><button class="tm-b${isTrap ? ' on' : ''}" data-trap="1"><i class="fas fa-star" style="color:#ffd24a"></i> ${isTrap ? 'Tirar da trap' : 'Usar como spawn trap'}</button></div>`;
         stage.appendChild(c); scard = c;
         const sr = stage.getBoundingClientRect();
         let left, top;
