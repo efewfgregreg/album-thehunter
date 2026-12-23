@@ -246,34 +246,113 @@ function renderNewGrindAnimalSelection(container) {
     grid.className = 'album-grid selection-mode';
     container.appendChild(grid);
 
-    const grindableAnimals = items.filter(animal => {
-        const slug = slugify(animal);
-        let animalData = null;
-        for (const reserveKey in animalHotspotData) {
-            if (animalHotspotData[reserveKey][slug]) { animalData = animalHotspotData[reserveKey][slug]; break; }
-        }
-        return !!animalData;
-    });
+    // Animais que dá para fazer grind: todos os que aparecem em alguma reserva.
+    // (Antes só entravam os que tinham ficha em animalHotspotData; por isso o Cervo Canadense e o Urso Cinzento sumiam.)
+    const reservesOf = (slug) => Object.keys(reservesData).filter((rk) => reservesData[rk].animals.includes(slug));
+    const infoOf = (slug, rk) => {
+        const list = rk ? [rk] : reservesOf(slug);
+        for (const k of list) { const h = animalHotspotData[k] && animalHotspotData[k][slug]; if (h) return h; }
+        return null;
+    };
+    const levelNum = (h) => { const n = parseInt(String(h && h.maxLevel || ''), 10); return Number.isFinite(n) ? n : null; };
+    const activeSlugs = new Set((savedData.grindSessions || []).map((s) => s.animalSlug));
+    const grindableAnimals = items.filter((animal) => reservesOf(slugify(animal)).length > 0);
 
-    grindableAnimals.sort().forEach(animalName => {
+    // ---------- filtros ----------
+    const FKEY = 'grindPickerFilters';
+    let F = { reserve: '', level: '', cls: '', great: false, active: false };
+    try { F = Object.assign(F, JSON.parse(localStorage.getItem(FKEY) || '{}')); } catch (e) { /* ignore */ }
+    const saveF = () => { try { localStorage.setItem(FKEY, JSON.stringify(F)); } catch (e) { /* ignore */ } };
+
+    const levelLabels = {};
+    const classSet = new Set();
+    for (const rk in animalHotspotData) for (const sl in animalHotspotData[rk]) {
+        const h = animalHotspotData[rk][sl]; const n = levelNum(h);
+        if (n != null) levelLabels[n] = String(h.maxLevel);
+        if (h.animalClass) classSet.add(String(h.animalClass));
+    }
+    const reserveOpts = Object.entries(reservesData).sort((x, y) => x[1].name.localeCompare(y[1].name))
+        .map(([k, r]) => `<option value="${k}">${r.name}</option>`).join('');
+    const levelOpts = Object.keys(levelLabels).map(Number).sort((x, y) => x - y).map((n) => `<option value="${n}">${levelLabels[n]}</option>`).join('');
+    const classOpts = [...classSet].map(Number).sort((x, y) => x - y).map((c) => `<option value="${c}">Classe ${c}</option>`).join('');
+
+    const fstyle = document.createElement('style');
+    fstyle.textContent = `
+        .gp-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;max-width:1000px;width:95%;margin:-14px auto 24px}
+        .gp-filters select{background:#222;color:#fff;border:2px solid #333;border-radius:22px;padding:9px 14px;font:600 .85rem Montserrat,sans-serif;outline:none;cursor:pointer;max-width:220px}
+        .gp-filters select:focus{border-color:#00bcd4}
+        .gp-chip{display:inline-flex;align-items:center;gap:7px;background:#222;color:#cfd8dc;border:2px solid #333;border-radius:22px;padding:8px 14px;font:600 .82rem Montserrat,sans-serif;cursor:pointer;user-select:none}
+        .gp-chip.on{border-color:#00bcd4;color:#fff;background:rgba(0,188,212,.18)}
+        .gp-clear{background:none;border:none;color:#8fa3ad;font:600 .8rem Montserrat,sans-serif;cursor:pointer;text-decoration:underline}
+        .gp-count{width:100%;text-align:center;color:#8fa3ad;font:600 .78rem Montserrat,sans-serif;letter-spacing:.5px}
+        .gp-empty{grid-column:1/-1;text-align:center;color:#8fa3ad;padding:30px 10px;font:600 .95rem Montserrat,sans-serif}
+    `;
+    container.appendChild(fstyle);
+
+    const fbar = document.createElement('div');
+    fbar.className = 'gp-filters';
+    fbar.innerHTML = `
+        <select id="gp-reserve" title="Filtrar por reserva"><option value="">Todas as reservas</option>${reserveOpts}</select>
+        <select id="gp-level" title="Nível máximo do animal"><option value="">Qualquer nível máximo</option>${levelOpts}</select>
+        <select id="gp-class" title="Classe de arma"><option value="">Qualquer classe</option>${classOpts}</select>
+        <span class="gp-chip" id="gp-great" role="button" tabindex="0"><i class="fas fa-crown"></i> Tem Grande Único</span>
+        <span class="gp-chip" id="gp-active" role="button" tabindex="0"><i class="fas fa-crosshairs"></i> Com grind ativo</span>
+        <button class="gp-clear" id="gp-clear" type="button">Limpar filtros</button>
+        <div class="gp-count" id="gp-count"></div>`;
+    container.insertBefore(fbar, grid);
+
+    grindableAnimals.sort((x, y) => x.localeCompare(y, 'pt-BR')).forEach(animalName => {
         const slug = slugify(animalName);
         const card = createCardElement(animalName);
         card.classList.add('animal-card');
         card.setAttribute('data-name', normalizeText(animalName) || animalName.toLowerCase());
+        card.setAttribute('data-slug', slug);
         card.addEventListener('click', () => renderReserveSelectionForGrind(container, slug));
         grid.appendChild(card);
     });
+    const empty = document.createElement('div');
+    empty.className = 'gp-empty';
+    empty.textContent = 'Nenhum animal com esses filtros.';
+    grid.appendChild(empty);
 
     const filterInput = searchWrapper.querySelector('input');
     const iconClear = searchWrapper.querySelector('.clear-btn');
-    
-    filterInput.addEventListener('input', () => {
+    const $ = (id) => fbar.querySelector('#' + id);
+
+    const apply = () => {
         const term = normalizeText(filterInput.value) || filterInput.value.toLowerCase();
         iconClear.style.display = term.length > 0 ? 'block' : 'none';
+        let shown = 0;
         grid.querySelectorAll('.animal-card').forEach(card => {
-            card.classList.toggle('hidden-card', !(card.getAttribute('data-name') || '').includes(term));
+            const slug = card.getAttribute('data-slug');
+            const h = infoOf(slug, F.reserve);
+            let ok = (card.getAttribute('data-name') || '').includes(term);
+            if (ok && F.reserve) ok = reservesData[F.reserve].animals.includes(slug);
+            if (ok && F.level) ok = levelNum(h) === Number(F.level);
+            if (ok && F.cls) ok = String(h && h.animalClass) === String(F.cls);
+            if (ok && F.great) ok = !!greatsFursData[slug];
+            if (ok && F.active) ok = activeSlugs.has(slug);
+            card.classList.toggle('hidden-card', !ok);
+            if (ok) shown++;
         });
-    });
+        empty.style.display = shown ? 'none' : '';
+        $('gp-count').textContent = shown === grindableAnimals.length ? `${shown} animais` : `${shown} de ${grindableAnimals.length} animais`;
+        $('gp-great').classList.toggle('on', !!F.great);
+        $('gp-active').classList.toggle('on', !!F.active);
+    };
+    $('gp-reserve').value = F.reserve; $('gp-level').value = F.level; $('gp-class').value = F.cls;
+    if ($('gp-reserve').value !== F.reserve) F.reserve = '';   // reserva salva que não existe mais
+    $('gp-reserve').onchange = (e) => { F.reserve = e.target.value; saveF(); apply(); };
+    $('gp-level').onchange = (e) => { F.level = e.target.value; saveF(); apply(); };
+    $('gp-class').onchange = (e) => { F.cls = e.target.value; saveF(); apply(); };
+    const chip = (id, key) => { const el = $(id); const t = () => { F[key] = !F[key]; saveF(); apply(); };
+        el.onclick = t; el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; };
+    chip('gp-great', 'great'); chip('gp-active', 'active');
+    $('gp-clear').onclick = () => { F = { reserve: '', level: '', cls: '', great: false, active: false }; saveF();
+        $('gp-reserve').value = ''; $('gp-level').value = ''; $('gp-class').value = ''; filterInput.value = ''; apply(); };
+    filterInput.addEventListener('input', apply);
+    iconClear.addEventListener('click', () => { filterInput.value = ''; apply(); filterInput.focus(); });
+    apply();
 }
 
 async function renderReserveSelectionForGrind(container, animalSlug) {
