@@ -1,4 +1,4 @@
-import { GAME_CELL, GAME_ORIGIN, PERU_XFORM, SP_PTS, spColor, paintSpawnAreas, worldToMapPct, spNumBadge, spAreaTag, herdSolo, herdSoloFromSizes, SP_NUM_CSS } from './spawnShared.js';
+import { GAME_CELL, GAME_ORIGIN, PERU_XFORM, SP_PTS, spColor, paintSpawnAreas, worldToMapPct, spNumBadge, spAreaTag, herdSolo, herdSoloLabel, herdSoloFromSizes, SP_NUM_CSS } from './spawnShared.js';
 import * as MG from './sharedGrind.js';
 /* ==========================================================================
    MAPA TÁTICO v4 — tela completa reorganizada (estilo planejador de pinos)
@@ -1756,7 +1756,7 @@ export function renderTacticalMap(host, session, ctx) {
             }
             const sx = live ? `<span class="sx"><i style="color:#3b9eff">♂${now.m}</i> <i style="color:#ff5fa2">♀${now.f}</i></span>` : '';
             const hs = live ? herdSolo(now.gs) : null;
-            d.innerHTML = (TR.includes(ar.k) ? '<span class="tr">★ SPAWN TRAP</span>' : '') + (live ? `<b>${ar.n}</b> · ${hs.herds} reb · ${hs.solos} solo${hs.solos === 1 ? '' : 's'}${sx}${st2 ? `<span class="st">${st2}</span>` : ''}` : `<b>${ar.n}</b><small>~${avg} 🐾 (média)</small>`) + tl
+            d.innerHTML = (TR.includes(ar.k) ? '<span class="tr">★ SPAWN TRAP</span>' : '') + (live ? `<b>${ar.n}</b> · ${herdSoloLabel(hs)}${sx}${st2 ? `<span class="st">${st2}</span>` : ''}` : `<b>${ar.n}</b><small>~${avg} 🐾 (média)</small>`) + tl
                 + (isNext ? `<span class="nx">➜ ${nx.tied.length > 1 ? 'próxima (empate)' : 'próxima reposição'}</span>` : '');
             d.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
             d.addEventListener('click', (e) => { e.stopPropagation(); openSCard(s, ar, d); });
@@ -1810,7 +1810,7 @@ export function renderTacticalMap(host, session, ctx) {
         c.innerHTML = `<button class="x" title="Fechar">✕</button><h5 style="color:${spColor(ar.n)}">Área ${ar.n}${isTrap ? '<span class="tag trap">★ SUA TRAP</span>' : ''}</h5>
           <div class="s">${esc(spName(s))} · ${spNum((+ar.km2).toFixed(1))} km²</div>
           <div class="bd"><div class="sec" style="margin-top:2px">Agora no seu save</div>
-          ${now ? `<div class="big"><b>${now.a}</b><span>animais · ${sexTxt}</span></div>${kv('Como estão', esc(grpTxt(now.gs)))}` : '<div class="tm-sp-note" style="margin:0">Sem dados do save desta reserva. Entre na reserva uma vez para o app ler.</div>'}
+          ${now ? `<div class="big"><b>${now.a}</b><span>animais · ${sexTxt}</span></div>${kv('Como estão', esc(grpTxt(now.gs)))}${(() => { const r = herdSolo(now.gs); return r.known ? kv('Localizados', `${r.herdsFound}/${r.herds} rebanhos · ${r.solosFound}/${r.solos} solos${r.allFound ? ' <span class="hf-all">✓ tudo achado</span>' : ` <small style="color:#ffb3b3">(faltam ${r.herds - r.herdsFound + r.solos - r.solosFound})</small>`}`) : ''; })()}` : '<div class="tm-sp-note" style="margin:0">Sem dados do save desta reserva. Entre na reserva uma vez para o app ler.</div>'}
           ${nextHTML ? `<div class="sec">Próxima reposição</div>${nextHTML}` : ''}
           ${(() => {
             const P = spTraps(s).length ? spTrapPlan(s) : null; if (!P || P.all || !now) return '';
@@ -2166,7 +2166,7 @@ export function renderTacticalMap(host, session, ctx) {
         const rows = s.areas.slice().sort((a, b) => (spIsTrap(s, b) - spIsTrap(s, a)) || (a.n - b.n)).map((ar) => {
             const now = spAreaNow(s, ar), lk = spLakes(ar), tr = spIsTrap(s, ar);
             return `<div class="tm-arow${tr ? ' tr' : ''}" data-sparea="${ar.k}"><i class="sw" style="background:${spColor(ar.n)}"></i><b>${ar.n}</b>
-              <span class="n">${now ? now.a : '—'}</span><span class="hs">${now ? (() => { const r = herdSolo(now.gs); return `${r.herds}<i>/</i>${r.solos}`; })() : '—'}</span><span class="sx">${now ? `<i style="color:#3b9eff">♂${now.m}</i> <i style="color:#ff5fa2">♀${now.f}</i>` : ''}</span>
+              <span class="n">${now ? now.a : '—'}</span><span class="hs">${now ? (() => { const r = herdSolo(now.gs); const miss = r.herds - r.herdsFound + r.solos - r.solosFound; return `${r.herds}<i>/</i>${r.solos}` + (!r.known ? '' : r.allFound ? ' <span class="hf-all" title="Todos localizados">✓</span>' : ` <small class="hf-no" title="Rebanhos/solos desta área ainda não localizados">−${miss}</small>`); })() : '—'}</span><span class="sx">${now ? `<i style="color:#3b9eff">♂${now.m}</i> <i style="color:#ff5fa2">♀${now.f}</i>` : ''}</span>
               <span class="lk">${lk.pts ? `${lk.n}${ar.k === best ? '★' : ''}` : '—'}</span><span class="sit">${sitOf(ar, now)}</span>
               <button class="st${tr ? ' on' : ''}" data-act="sp-trap" data-v="${ar.k}" title="${tr ? 'Tirar da spawn trap' : 'Usar como spawn trap'}">★</button></div>`;
         }).join('');

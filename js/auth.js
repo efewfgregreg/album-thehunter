@@ -116,8 +116,11 @@ export function renderLoginForm(container) {
             </div>
 
             <form id="login-form">
-                <input type="email" id="login-email" class="auth-input-modern" placeholder="E-mail" required>
-                <input type="password" id="login-password" class="auth-input-modern" placeholder="Senha" required>
+                <input type="email" id="login-email" class="auth-input-modern" placeholder="E-mail" autocomplete="username" required>
+                <input type="password" id="login-password" class="auth-input-modern" placeholder="Senha" autocomplete="current-password" required>
+                <label style="display:flex;align-items:center;gap:8px;justify-content:flex-start;color:#aaa;font-size:.85rem;margin:6px 2px 0;cursor:pointer;user-select:none">
+                    <input type="checkbox" id="login-keep" style="width:16px;height:16px;accent-color:var(--primary-color);cursor:pointer"> Manter conectado neste aparelho
+                </label>
                 <div class="auth-error" id="login-error" style="color: #ff5252; font-size: 0.9rem; margin: 10px 0; min-height: 20px;"></div>
                 
                 <button type="submit" class="btn-login-premium">
@@ -134,14 +137,27 @@ export function renderLoginForm(container) {
     `;
     
     container.appendChild(authDiv);
-    
+
+    // Lembra o e-mail do último acesso e a escolha de "Manter conectado" (padrão: ligado).
+    const LS_EMAIL = 'hunter_last_email', LS_KEEP = 'hunter_keep_login';
+    const emailIn = document.getElementById('login-email'), passIn = document.getElementById('login-password'), keepIn = document.getElementById('login-keep');
+    try {
+        const last = localStorage.getItem(LS_EMAIL);
+        keepIn.checked = localStorage.getItem(LS_KEEP) !== '0';
+        if (last) { emailIn.value = last; setTimeout(() => passIn.focus(), 0); } else setTimeout(() => emailIn.focus(), 0);
+    } catch (e) { keepIn.checked = true; }
+
     // Eventos
-    document.getElementById('login-form').addEventListener('submit', (e) => {
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const email = document.getElementById('login-email').value;
-        const password = document.getElementById('login-password').value;
+        const email = emailIn.value.trim();
+        const password = passIn.value;
         const errorDiv = document.getElementById('login-error');
-        
+        const keep = keepIn.checked;
+        try { localStorage.setItem(LS_EMAIL, email); localStorage.setItem(LS_KEEP, keep ? '1' : '0'); } catch (err) { /* ignore */ }
+        // LOCAL = continua conectado ao fechar e abrir; SESSION = sai ao fechar a janela.
+        try { await auth.setPersistence(keep ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION); } catch (err) { console.warn('Persistência do login:', err); }
+
         auth.signInWithEmailAndPassword(email, password)
             .then(() => {
                 // Sucesso

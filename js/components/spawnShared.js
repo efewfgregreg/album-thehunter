@@ -87,9 +87,24 @@ export function paintSpawnAreas(g, st, s, opts = {}) {
  * gs: lista de grupos do save no formato [tamanho, machos, fêmeas] (leitura das áreas de spawn).
  */
 export function herdSolo(gs) {
-    const r = { herds: 0, solos: 0, herdM: 0, herdF: 0, soloM: 0, soloF: 0 };
-    (gs || []).forEach(([n, m, f]) => { if (n >= 2) { r.herds++; r.herdM += m || 0; r.herdF += f || 0; } else if (n === 1) { r.solos++; r.soloM += m || 0; r.soloF += f || 0; } });
+    // 4º valor (app 1.0.17+): 1 = o grupo já foi localizado (tem pelo menos 1 zona descoberta). Sem ele: known = false.
+    const r = { herds: 0, solos: 0, herdM: 0, herdF: 0, soloM: 0, soloF: 0, herdsFound: 0, solosFound: 0, known: false };
+    (gs || []).forEach(([n, m, f, seen]) => {
+        if (seen !== undefined) r.known = true;
+        if (n >= 2) { r.herds++; r.herdM += m || 0; r.herdF += f || 0; if (seen) r.herdsFound++; }
+        else if (n === 1) { r.solos++; r.soloM += m || 0; r.soloF += f || 0; if (seen) r.solosFound++; }
+    });
+    r.allFound = r.known && r.herds + r.solos > 0 && r.herdsFound === r.herds && r.solosFound === r.solos;
     return r;
+}
+/** Texto "reb · solos" de uma área. Com a informação de localizados: "3/4 reb · 1/3 solos" e ✓ quando achou tudo. */
+export function herdSoloLabel(hs, bold) {
+    const B = (x) => (bold ? `<b>${x}</b>` : `${x}`);
+    const sl = (n) => `solo${n === 1 ? '' : 's'}`;
+    if (!hs.known) return `${B(hs.herds)} reb · ${B(hs.solos)} ${sl(hs.solos)}`;
+    const part = (f, t) => `<span class="${f >= t ? 'hf-ok' : 'hf-no'}">${B(f)}/${t}</span>`;
+    return `${part(hs.herdsFound, hs.herds)} reb · ${part(hs.solosFound, hs.solos)} ${sl(hs.solos)}`
+        + (hs.allFound ? ` <span class="hf-all" title="Todos os rebanhos e solos desta área já foram localizados">✓</span>` : '');
 }
 /** Mesma regra para o resumo por tamanho do save (needZones: bySize[n] = {groups, complete, partial, none}). */
 export function herdSoloFromSizes(bySize) {
@@ -103,11 +118,14 @@ export const spNumBadge = (ar, extraCls = '') => `<span class="sp-num${extraCls 
 /** Número da área + rebanhos e solos dela (quando há leitura do save). pos = {x, y} em %. */
 export const spAreaTag = (ar, pos, gs) => {
     const hs = gs ? herdSolo(gs) : null;
-    return `<div class="sp-tag" style="left:${pos.x}%;top:${pos.y}%;--c:${spColor(ar.n)}"><span class="sp-num">${ar.n}</span>${hs ? `<span class="sp-hs"><b>${hs.herds}</b> reb · <b>${hs.solos}</b> solo${hs.solos === 1 ? '' : 's'}</span>` : ''}</div>`;
+    return `<div class="sp-tag" style="left:${pos.x}%;top:${pos.y}%;--c:${spColor(ar.n)}"><span class="sp-num">${ar.n}</span>${hs ? `<span class="sp-hs" title="${hs.known ? 'localizados / total' : ''}">${herdSoloLabel(hs, true)}</span>` : ''}</div>`;
 };
 export const SP_NUM_CSS = `.sp-num{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 5px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;
     font:800 .72rem/1 Montserrat,Arial,sans-serif;color:#0b0d10;background:var(--c);border:2px solid rgba(11,13,16,.9);box-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap;z-index:3}
     .sp-tag{position:absolute;transform:translate(-50%,-50%) scale(var(--inv,1));display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;z-index:3}
     .sp-tag .sp-num{position:static;transform:none}
     .sp-hs{font:700 .62rem/1 Montserrat,Arial,sans-serif;color:#fff;background:rgba(11,13,16,.85);border:1px solid var(--c);border-radius:6px;padding:3px 5px;white-space:nowrap}
-    .sp-hs b{color:var(--c);font-weight:800}`;
+    .sp-hs b{color:var(--c);font-weight:800}
+    .hf-ok,.hf-ok b{color:#7dffb0!important}
+    .hf-no{color:#ffb3b3}
+    .hf-all{display:inline-flex;align-items:center;justify-content:center;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#2ecc71;color:#0b0d10;font-weight:900;font-size:.62rem;line-height:1}`;
