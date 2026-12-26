@@ -696,3601 +696,9151 @@ export const diamondFursData = {
     "cervo_canadense": { macho: ["Escuro", "Juba Marrom"], femea: [] },
     "bisão_da_floresta": { macho: ["Ruivo", "Pardo Claro", "Metade Ruivo"], femea: [] }
 };
-export const reservesData = { layton_lake: { name: "Layton Lake", image: "reservas/layton_lake.png", animals: ["alce", "veado_de_cauda_branca", "veado_de_cauda_preta", "veado_de_roosevelt", "urso_negro", "coiote", "pato_real", "lebre_da_cauda_branca", "peru_merriami"] }, hirschfelden: { name: "Hirschfelden", image: "reservas/hirschfelden.png", animals: ["gamo", "corça", "veado_vermelho", "javali", "bisão_europeu", "raposa_vermelha", "ganso_do_canadá", "coelho_europeu", "faisão_de_pescoço_anelado"] }, medved_taiga: { name: "Medved Taiga", image: "reservas/medved_taiga.png", animals: ["alce", "rena_da_montanha", "tetraz_grande", "cervo_almiscarado", "urso_pardo", "javali", "lince_euroasiática", "lobo_cinzento"] }, vurhonga_savanna: { name: "Vurhonga Savana", image: "reservas/vurhonga_savanna.png", animals: ["chacal_listrado", "lebre_nuca_dourada", "piadeira", "cudo_menor", "cabra_de_leque", "javali_africano", "gnu_de_cauda_preta", "búfalo_africano", "leão", "órix_do_cabo"] }, parque_fernando: { name: "Parque Fernando", image: "reservas/parque_fernando.png", animals: ["veado_vermelho", "marreca_carijó", "caititu", "veado_mula", "onça_parda", "antílope_negro", "búfalo_dágua", "chital"] }, yukon_valley: { name: "Yukon Valley", image: "reservas/yukon_valley.png", animals: ["caribu", "ganso_do_canadá", "alce", "urso_cinzento", "lobo_cinzento", "bisão_das_planícies", "raposa_vermelha", "pato_arlequim"] }, cuatro_colinas: { name: "Cuatro Colinas", image: "reservas/cuatro_colinas.png", animals: ["ibex_de_gredos", "faisão_de_pescoço_anelado", "ibex_de_beceite", "ibex_espanhol_do_sudeste", "ibex_de_ronda", "mouflão_ibérico", "lobo_ibérico", "javali", "corça", "lebre_europeia", "veado_vermelho"] }, silver_ridge_peaks: { name: "Silver Ridge Peaks", image: "reservas/silver_ridge_peaks.png", animals: ["antilocapra", "carneiro_selvagem", "bisão_das_planícies", "cabra_da_montanha", "veado_mula", "onça_parda", "urso_negro", "veado_das_montanhas_rochosas", "peru_merriami"] }, te_awaroa: { name: "Te Awaroa", image: "reservas/te_awaroa.png", animals: ["veado_vermelho","gamo", "cabra_selvagem", "porco_selvagem", "cervo_sika", "tahr", "peru_merriami", "camurça", "coelho_europeu", "pato_real"] }, rancho_del_arroyo: { name: "Rancho del Arroyo", image: "reservas/rancho_del_arroyo.png", animals: ["veado_mula", "veado_de_cauda_branca", "carneiro_selvagem", "antilocapra", "caititu", "coiote", "lince_pardo_do_méxico", "peru_selvagem_do_rio_grande", "faisão_de_pescoço_anelado", "lebre_antílope"] }, mississippi_acres: { name: "Mississippi Acres", image: "reservas/mississippi_acres.png", animals: ["veado_de_cauda_branca", "codorniz_da_virgínia", "marrequinha_americana", "peru_selvagem", "porco_selvagem", "urso_negro", "raposa_cinzenta", "guaxinim_comum", "coelho_da_flórida", "jacaré_americano"] }, revontuli_coast: { name: "Costa de Revontuli", image: "reservas/revontuli_coast.png", animals: ["galinha_montês", "veado_de_cauda_branca", "urso_pardo", "alce", "ganso_bravo", "ganso_campestre_da_tundra", "ganso_do_canadá", "lagópode_branco", "lagópode_escocês", "pato_real", "piadeira", "tetraz_grande", "cão_guaxinim", "lince_euroasiática", "galo_lira", "lebre_da_eurásia", "marrequinha_comum", "pato_olho_de_ouro", "zarro_negrinha"] }, new_england_mountains: { name: "New England Mountains", image: "reservas/new_england_mountains.png", animals: ["alce", "codorniz_da_virgínia", "coelho_da_flórida", "faisão_de_pescoço_anelado", "marrequinha_americana", "pato_olho_de_ouro", "pato_real", "peru_selvagem", "guaxinim_comum", "lince_pardo", "raposa_cinzenta", "veado_de_cauda_branca", "urso_negro", "coiote", "raposa_vermelha", "gamo"] }, emerald_coast: { name: "Emerald Coast", image: "reservas/emerald_coast.png", animals: ["canguru_cinza_oriental", "codorna_de_restolho", "raposa_vermelha", "cabra_selvagem", "cervo_porco_indiano", "porco_selvagem", "veado_vermelho", "sambar", "cervo_de_timor", "gamo", "bantengue", "crocodilo_de_água_salgada", "ganso_pega", "chital"] }, sundarpatan: { name: "Sundarpatan", image: "reservas/sundarpatan.png", animals: ["antílope_negro", "ganso_bravo","lebre_peluda", "muntíaco_vermelho_do_norte", "raposa_tibetana", "tahr", "carneiro_azul", "cervo_do_pântano", "nilgó", "búfalo_dágua", "leopardo_das_neves", "iaque_selvagem", "tigre_de_bengala"] }, salzwiesen: { name: "Salzwiesen Park", image: "reservas/salzwiesen.png", animals: ["coelho_europeu", "frisada", "galo_lira", "guaxinim_comum", "raposa_vermelha", "ganso_campestre_da_tundra", "faisão_de_pescoço_anelado", "cão_guaxinim", "ganso_bravo", "marrequinha_comum", "pato_olho_de_ouro", "pato_real", "piadeira", "zarro_negrinha", "zarro_castanho"] }, askiy_ridge: { name: "Askiy Ridge", image: "reservas/askiy_ridge.png", animals: ["alce", "caribu_da_floresta_boreal", "urso_negro", "veado_mula", "bisão_da_floresta", "cabra_da_montanha", "antilocapra", "tetraz_azul", "pato_real", "pato_carolino", "marreca_arrebio", "ganso_do_canadá", "ganso_das_neves", "lobo_cinzento", "cervo_canadense", "veado_de_cauda_branca", "faisão_de_pescoço_anelado", "carneiro_selvagem", "castor_norte_americano"] }, torr_nan_sithean: { name: "Tórr Nan Síthean", image: "reservas/torr_nan_sithean_logo.png", animals: ["corça", "cabra_selvagem", "raposa_vermelha", "gamo", "cervo_sika", "javali", "texugo_europeu", "vison_americano", "marta_europeia", "galinhola_eurasiática", "piadeira", "faisão_de_pescoço_anelado","tetraz_grande","lebre_da_eurásia", "galo_lira", "veado_vermelho", "tetraz_vermelho"] },intisuyu_peru: { name: "Intisuyu Peru", image: "reservas/intisuyu_peru_logo.png", animals: ["veado_de_cauda_branca", "caititu", "onça_parda", "jacaré_açu", "vicuña","taruca", "urso_de_óculos", "anta_sul_americana", "capivara", "jaguatirica", "quati_da_montanha_ocidental", "furão_grande", "marreca_carijó", "onça_pintada"  ] }, goodnight_ranch: { name: "Goodnight Ranch", image: "reservas/goodnight_ranch.png", animals: ["órix_de_cimitarra", "cervo_do_padre_david", "ankole_watusi", "sambar", "antílope_negro", "nilgó", "peru_selvagem_do_rio_grande", "carneiro_selvagem", "bisão_das_planícies", "antilocapra", "veado_das_montanhas_rochosas", "veado_de_cauda_branca", "porco_bravo", "chital", "gamo", "cervo_do_pântano"] }};
+export const reservesData = { layton_lake: { name: "Layton Lake", image: "reservas/layton_lake.png", animals: ["alce", "veado_de_cauda_branca", "veado_de_cauda_preta", "veado_de_roosevelt", "urso_negro", "coiote", "pato_real", "lebre_da_cauda_branca", "peru_merriami"] }, hirschfelden: { name: "Hirschfelden", image: "reservas/hirschfelden.png", animals: ["gamo", "corça", "veado_vermelho", "javali", "bisão_europeu", "raposa_vermelha", "ganso_do_canadá", "coelho_europeu", "faisão_de_pescoço_anelado"] }, medved_taiga: { name: "Medved Taiga", image: "reservas/medved_taiga.png", animals: ["alce", "rena_da_montanha", "tetraz_grande", "cervo_almiscarado", "urso_pardo", "javali", "lince_euroasiática", "lobo_cinzento"] }, vurhonga_savanna: { name: "Vurhonga Savana", image: "reservas/vurhonga_savanna.png", animals: ["chacal_listrado", "lebre_nuca_dourada", "piadeira", "cudo_menor", "cabra_de_leque", "javali_africano", "gnu_de_cauda_preta", "búfalo_africano", "leão", "órix_do_cabo"] }, parque_fernando: { name: "Parque Fernando", image: "reservas/parque_fernando.png", animals: ["veado_vermelho", "marreca_carijó", "caititu", "veado_mula", "onça_parda", "antílope_negro", "búfalo_dágua", "chital"] }, yukon_valley: { name: "Yukon Valley", image: "reservas/yukon_valley.png", animals: ["caribu", "ganso_do_canadá", "alce", "urso_cinzento", "lobo_cinzento", "bisão_das_planícies", "raposa_vermelha", "pato_arlequim"] }, cuatro_colinas: { name: "Cuatro Colinas", image: "reservas/cuatro_colinas.png", animals: ["ibex_de_gredos", "faisão_de_pescoço_anelado", "ibex_de_beceite", "ibex_espanhol_do_sudeste", "ibex_de_ronda", "mouflão_ibérico", "lobo_ibérico", "javali", "corça", "lebre_europeia", "veado_vermelho"] }, silver_ridge_peaks: { name: "Silver Ridge Peaks", image: "reservas/silver_ridge_peaks.png", animals: ["antilocapra", "carneiro_selvagem", "bisão_das_planícies", "cabra_da_montanha", "veado_mula", "onça_parda", "urso_negro", "veado_das_montanhas_rochosas", "peru_merriami"] }, te_awaroa: { name: "Te Awaroa", image: "reservas/te_awaroa.png", animals: ["veado_vermelho","gamo", "cabra_selvagem", "porco_selvagem", "cervo_sika", "tahr", "peru_merriami", "camurça", "coelho_europeu", "pato_real"] }, rancho_del_arroyo: { name: "Rancho del Arroyo", image: "reservas/rancho_del_arroyo.png", animals: ["veado_mula", "veado_de_cauda_branca", "carneiro_selvagem", "antilocapra", "caititu", "coiote", "lince_pardo_do_méxico", "peru_selvagem_do_rio_grande", "faisão_de_pescoço_anelado", "lebre_antílope"] }, mississippi_acres: { name: "Mississippi Acres", image: "reservas/mississippi_acres.png", animals: ["veado_de_cauda_branca", "codorniz_da_virgínia", "marrequinha_americana", "peru_selvagem", "porco_selvagem", "urso_negro", "raposa_cinzenta", "guaxinim_comum", "coelho_da_flórida", "jacaré_americano"] }, revontuli_coast: { name: "Costa de Revontuli", image: "reservas/revontuli_coast.png", animals: ["galinha_montês", "veado_de_cauda_branca", "urso_pardo", "alce", "ganso_bravo", "ganso_campestre_da_tundra", "ganso_do_canadá", "lagópode_branco", "lagópode_escocês", "pato_real", "piadeira", "tetraz_grande", "cão_guaxinim", "lince_euroasiática", "galo_lira", "lebre_da_eurásia", "marrequinha_comum", "pato_olho_de_ouro", "zarro_negrinha"] }, new_england_mountains: { name: "New England Mountains", image: "reservas/new_england_mountains.png", animals: ["alce", "codorniz_da_virgínia", "coelho_da_flórida", "faisão_de_pescoço_anelado", "marrequinha_americana", "pato_olho_de_ouro", "pato_real", "peru_selvagem", "guaxinim_comum", "lince_pardo", "raposa_cinzenta", "veado_de_cauda_branca", "urso_negro", "coiote", "raposa_vermelha"] }, emerald_coast: { name: "Emerald Coast", image: "reservas/emerald_coast.png", animals: ["canguru_cinza_oriental", "codorna_de_restolho", "raposa_vermelha", "cabra_selvagem", "cervo_porco_indiano", "porco_selvagem", "veado_vermelho", "sambar", "cervo_de_timor", "gamo", "bantengue", "crocodilo_de_água_salgada", "ganso_pega", "chital"] }, sundarpatan: { name: "Sundarpatan", image: "reservas/sundarpatan.png", animals: ["antílope_negro", "ganso_bravo","lebre_peluda", "muntíaco_vermelho_do_norte", "raposa_tibetana", "tahr", "carneiro_azul", "cervo_do_pântano", "nilgó", "búfalo_dágua", "leopardo_das_neves", "iaque_selvagem", "tigre_de_bengala"] }, salzwiesen: { name: "Salzwiesen Park", image: "reservas/salzwiesen.png", animals: ["coelho_europeu", "frisada", "galo_lira", "guaxinim_comum", "raposa_vermelha", "ganso_campestre_da_tundra", "faisão_de_pescoço_anelado", "cão_guaxinim", "ganso_bravo", "marrequinha_comum", "pato_olho_de_ouro", "pato_real", "piadeira", "zarro_negrinha", "zarro_castanho"] }, askiy_ridge: { name: "Askiy Ridge", image: "reservas/askiy_ridge.png", animals: ["alce", "caribu_da_floresta_boreal", "urso_negro", "veado_mula", "bisão_da_floresta", "cabra_da_montanha", "antilocapra", "tetraz_azul", "pato_real", "pato_carolino", "marreca_arrebio", "ganso_do_canadá", "ganso_das_neves", "lobo_cinzento", "cervo_canadense", "veado_de_cauda_branca", "faisão_de_pescoço_anelado", "carneiro_selvagem", "castor_norte_americano"] }, torr_nan_sithean: { name: "Tórr Nan Síthean", image: "reservas/torr_nan_sithean_logo.png", animals: ["corça", "cabra_selvagem", "raposa_vermelha", "gamo", "cervo_sika", "javali", "texugo_europeu", "vison_americano", "marta_europeia", "galinhola_eurasiática", "piadeira", "faisão_de_pescoço_anelado","tetraz_grande","lebre_da_eurásia", "galo_lira", "veado_vermelho", "tetraz_vermelho"] },intisuyu_peru: { name: "Intisuyu Peru", image: "reservas/intisuyu_peru_logo.png", animals: ["veado_de_cauda_branca", "caititu", "onça_parda", "jacaré_açu", "vicuña","taruca", "urso_de_óculos", "anta_sul_americana", "capivara", "jaguatirica", "quati_da_montanha_ocidental", "furão_grande", "marreca_carijó", "onça_pintada"  ] }, goodnight_ranch: { name: "Goodnight Ranch", image: "reservas/goodnight_ranch.png", animals: ["órix_de_cimitarra", "cervo_do_padre_david", "ankole_watusi", "sambar", "antílope_negro", "nilgó", "peru_selvagem_do_rio_grande", "carneiro_selvagem", "bisão_das_planícies", "antilocapra", "veado_das_montanhas_rochosas", "veado_de_cauda_branca", "porco_bravo", "chital", "gamo", "cervo_do_pântano"] }};
 // NOVO: Dados dos Hotspots por Reserva e Animal
 export const animalHotspotData = {
-    // TEXAS / Goodnight Ranch (lança 08/12/2026). Pontuação/peso/classe/nível copiados de outra reserva (são da espécie).
-    // FALTA (no dia): population e schedules desta reserva (sai do arquivo do jogo), e os dados das 3 espécies novas.
     "goodnight_ranch": {
-        "órix_de_cimitarra": { maxScore: "154.58", maxWeightEstimate: "140-210 KG", animalClass: "6", maxLevel: "?",
-            population: { total: 170, machos: 65, femeas: 105, solos: 5 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 06:00' },
-                { type: 'rest', time: '06:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 21:00' },
-                { type: 'drink', time: '21:00 - 24:00' }
-            ]
-        }, // NOVO
-        "cervo_do_padre_david": { maxScore: "425.22", maxWeightEstimate: "150-214 KG", animalClass: "6", maxLevel: "?",
-            population: { total: 205, machos: 95, femeas: 110, solos: 5 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 03:00' },
-                { type: 'eat', time: '03:00 - 06:00' },
-                { type: 'drink', time: '06:00 - 09:00' },
-                { type: 'eat', time: '09:00 - 12:00' },
-                { type: 'rest', time: '12:00 - 16:00' },
-                { type: 'eat', time: '16:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
-            ]
-        }, // NOVO
-        "ankole_watusi": { maxScore: "470.98", maxWeightEstimate: "450-730 KG", animalClass: "8", maxLevel: "?",
-            population: { total: 185, machos: 65, femeas: 120, solos: 5 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 03:00' },
-                { type: 'eat', time: '03:00 - 06:00' },
-                { type: 'drink', time: '06:00 - 09:00' },
-                { type: 'rest', time: '09:00 - 12:00' },
-                { type: 'eat', time: '12:00 - 18:00' },
-                { type: 'rest', time: '18:00 - 24:00' }
-            ]
-        }, // NOVO
-        "sambar": { maxScore: "166.43", maxWeightEstimate: "270-300 KG", animalClass: "6", maxLevel: "5 (Médio)",
-            population: { total: 185, machos: 80, femeas: 105, solos: 20 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 03:00' },
-                { type: 'rest', time: '03:00 - 06:00' },
-                { type: 'eat', time: '06:00 - 09:00' },
-                { type: 'rest', time: '09:00 - 17:00' },
-                { type: 'drink', time: '17:00 - 20:00' },
-                { type: 'eat', time: '20:00 - 24:00' }
+        "órix_de_cimitarra": {
+            "maxScore": "153.50",
+            "maxWeightEstimate": "140-210 KG",
+            "animalClass": "6",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 170,
+                "machos": 65,
+                "femeas": 105,
+                "solos": 5
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "21:00 - 24:00"
+                }
             ]
         },
-        "antílope_negro": { maxScore: "132.26", maxWeightEstimate: "44-51 KG", animalClass: "3", maxLevel: "5 (Médio)",
-            population: { total: 165, machos: 60, femeas: 105, solos: 25 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 06:00' },
-                { type: 'eat', time: '06:00 - 12:00' },
-                { type: 'rest', time: '12:00 - 15:00' },
-                { type: 'drink', time: '15:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
+        "cervo_do_padre_david": {
+            "maxScore": "425.22",
+            "maxWeightEstimate": "150-214 KG",
+            "animalClass": "6",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 205,
+                "machos": 95,
+                "femeas": 110,
+                "solos": 5
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "06:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
             ]
         },
-        "nilgó": { maxScore: "94.89", maxWeightEstimate: "256-308 KG", animalClass: "6", maxLevel: "5 (Médio)",
-            population: { total: 310, machos: 125, femeas: 185, solos: 15 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'drink', time: '08:00 - 12:00' },
-                { type: 'rest', time: '12:00 - 16:00' },
-                { type: 'eat', time: '16:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
+        "ankole_watusi": {
+            "maxScore": "467.80",
+            "maxWeightEstimate": "450-730 KG",
+            "animalClass": "8",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 185,
+                "machos": 65,
+                "femeas": 120,
+                "solos": 5
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "06:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 12:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "12:00 - 18:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "18:00 - 24:00"
+                }
             ]
         },
-        "peru_selvagem_do_rio_grande": { maxScore: "4.62", maxWeightEstimate: "9-11 KG", animalClass: "1", maxLevel: "3 (Muito Fácil)",
-            population: { total: 290, machos: 105, femeas: 185, solos: 70 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
+        "sambar": {
+            "maxScore": "166.43",
+            "maxWeightEstimate": "270-300 KG",
+            "animalClass": "7",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 185,
+                "machos": 80,
+                "femeas": 105,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 17:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
             ]
         },
-        "carneiro_selvagem": { maxScore: "196.93", maxWeightEstimate: "132-160 KG", animalClass: "5", maxLevel: "5 (Médio)",
-            population: { total: 310, machos: 120, femeas: 190, solos: 35 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'rest', time: '08:00 - 12:00' },
-                { type: 'drink', time: '12:00 - 15:00' },
-                { type: 'eat', time: '15:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
+        "antílope_negro": {
+            "maxScore": "132.26",
+            "maxWeightEstimate": "44-51 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 165,
+                "machos": 60,
+                "femeas": 105,
+                "solos": 25
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
             ]
         },
-        "bisão_das_planícies": { maxScore: "183.5", maxWeightEstimate: "987-1200 KG", animalClass: "9", maxLevel: "5 (Médio)",
-            population: { total: 170, machos: 70, femeas: 100, solos: 20 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'drink', time: '08:00 - 12:00' },
-                { type: 'rest', time: '12:00 - 16:00' },
-                { type: 'eat', time: '16:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
+        "nilgó": {
+            "maxScore": "94.89",
+            "maxWeightEstimate": "256-308 KG",
+            "animalClass": "6",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 310,
+                "machos": 125,
+                "femeas": 185,
+                "solos": 15
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
             ]
         },
-        "antilocapra": { maxScore: "108", maxWeightEstimate: "57-65 KG", animalClass: "3", maxLevel: "5 (Médio)",
-            population: { total: 165, machos: 90, femeas: 75, solos: 20 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 06:00' },
-                { type: 'eat', time: '06:00 - 12:00' },
-                { type: 'rest', time: '12:00 - 15:00' },
-                { type: 'eat', time: '15:00 - 18:00' },
-                { type: 'drink', time: '18:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
+        "peru_selvagem_do_rio_grande": {
+            "maxScore": "4.62",
+            "maxWeightEstimate": "9-11 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 290,
+                "machos": 105,
+                "femeas": 185,
+                "solos": 70
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
             ]
         },
-        "veado_das_montanhas_rochosas": { maxScore: "481.41", maxWeightEstimate: "410-480 KG", animalClass: "7", maxLevel: "5 (Médio)",
-            population: { total: 310, machos: 130, femeas: 180, solos: 30 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'drink', time: '04:00 - 08:00' },
-                { type: 'eat', time: '08:00 - 12:00' },
-                { type: 'rest', time: '12:00 - 16:00' },
-                { type: 'eat', time: '16:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
+        "carneiro_selvagem": {
+            "maxScore": "196.99",
+            "maxWeightEstimate": "117.7-127 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 310,
+                "machos": 120,
+                "femeas": 190,
+                "solos": 35
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "15:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
             ]
         },
-        "veado_de_cauda_branca": { maxScore: "255.09", maxWeightEstimate: "75-100 KG", animalClass: "4", maxLevel: "3 (Muito Fácil)",
-            population: { total: 180, machos: 90, femeas: 90, solos: 0 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'drink', time: '08:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
+        "bisão_das_planícies": {
+            "maxScore": "183.5",
+            "maxWeightEstimate": "987-1200 KG",
+            "animalClass": "9",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 170,
+                "machos": 70,
+                "femeas": 100,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
             ]
         },
-        "porco_bravo": { maxScore: "144.25", maxWeightEstimate: "161-205 KG", animalClass: "5", maxLevel: "5 (Médio)",
-            population: { total: 185, machos: 100, femeas: 85, solos: 15 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 03:00' },
-                { type: 'drink', time: '03:00 - 06:00' },
-                { type: 'eat', time: '06:00 - 10:00' },
-                { type: 'rest', time: '10:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
+        "antilocapra": {
+            "maxScore": "111.70",
+            "maxWeightEstimate": "57-65 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 165,
+                "machos": 90,
+                "femeas": 75,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
             ]
         },
-        "chital": { maxScore: "217.29", maxWeightEstimate: "67-75 KG", animalClass: "3", maxLevel: "5 (Médio)",
-            population: { total: 205, machos: 100, femeas: 105, solos: 30 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 03:00' },
-                { type: 'drink', time: '03:00 - 06:00' },
-                { type: 'eat', time: '06:00 - 12:00' },
-                { type: 'rest', time: '12:00 - 21:00' },
-                { type: 'eat', time: '21:00 - 24:00' }
+        "veado_das_montanhas_rochosas": {
+            "maxScore": "481.41",
+            "maxWeightEstimate": "410-480 KG",
+            "animalClass": "7",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 310,
+                "machos": 130,
+                "femeas": 180,
+                "solos": 30
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
             ]
         },
-        "gamo": { maxScore: "249.99", maxWeightEstimate: "82-100 KG", animalClass: "4", maxLevel: "5 (Médio)",
-            population: { total: 210, machos: 75, femeas: 135, solos: 30 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 06:00' },
-                { type: 'eat', time: '06:00 - 10:00' },
-                { type: 'drink', time: '10:00 - 13:00' },
-                { type: 'rest', time: '13:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
+        "veado_de_cauda_branca": {
+            "maxScore": "255.09",
+            "maxWeightEstimate": "75-100 KG",
+            "animalClass": "4",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 180,
+                "machos": 90,
+                "femeas": 90,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
             ]
         },
-        "cervo_do_pântano": { maxScore: "226.05", maxWeightEstimate: "242-280 KG", animalClass: "6", maxLevel: "5 (Médio)",
-            population: { total: 205, machos: 90, femeas: 115, solos: 0 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 03:00' },
-                { type: 'eat', time: '03:00 - 09:00' },
-                { type: 'rest', time: '09:00 - 12:00' },
-                { type: 'drink', time: '12:00 - 15:00' },
-                { type: 'eat', time: '15:00 - 18:00' },
-                { type: 'rest', time: '18:00 - 24:00' }
+        "porco_bravo": {
+            "maxScore": "144.25",
+            "maxWeightEstimate": "161-205 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 185,
+                "machos": 100,
+                "femeas": 85,
+                "solos": 15
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
             ]
         },
+        "chital": {
+            "maxScore": "217.29",
+            "maxWeightEstimate": "67-75 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 205,
+                "machos": 100,
+                "femeas": 105,
+                "solos": 30
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 21:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "gamo": {
+            "maxScore": "249.99",
+            "maxWeightEstimate": "82-100 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 210,
+                "machos": 75,
+                "femeas": 135,
+                "solos": 30
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "cervo_do_pântano": {
+            "maxScore": "226.05",
+            "maxWeightEstimate": "242-280 KG",
+            "animalClass": "6",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 205,
+                "machos": 90,
+                "femeas": 115,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        }
     },
-     "layton_lake": {
-        "alce": { 
-            maxScore: "274.99", 
-            maxWeightEstimate: "545-620 KG", 
-            animalClass: "8", 
-            maxLevel: "5 (Médio)",
-            population: { total: 249, machos: 100, femeas: 149, zonasGrupo: 37, solos: 125 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'drink', time: '08:00 - 12:00' },
-                { type: 'rest', time: '12:00 - 16:00' },
-                { type: 'eat', time: '16:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
+    "layton_lake": {
+        "alce": {
+            "maxScore": "274.99",
+            "maxWeightEstimate": "545-620 KG",
+            "animalClass": "8",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 250,
+                "machos": 100,
+                "femeas": 150,
+                "solos": 125
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
             ]
         },
-        "veado_de_cauda_branca": { 
-            maxScore: "255.09", 
-            maxWeightEstimate: "75-100 KG", 
-            animalClass: "4", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 387, machos: 193, femeas: 194, zonasGrupo: 76, solos: 0 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'drink', time: '08:00 - 12:00' },
-                { type: 'rest', time: '12:00 - 16:00' },
-                { type: 'eat', time: '16:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
+        "veado_de_cauda_branca": {
+            "maxScore": "255.09",
+            "maxWeightEstimate": "75-100 KG",
+            "animalClass": "4",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 400,
+                "machos": 200,
+                "femeas": 200,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
             ]
         },
-        "veado_de_cauda_preta": { 
-            maxScore: "177.58", 
-            maxWeightEstimate: "81-95 KG", 
-            animalClass: "4", 
-            maxLevel: "5 (Médio)",
-            population: { total: 390, machos: 210, femeas: 180, solos: 160 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'rest', time: '08:00 - 12:00' },
-                { type: 'eat', time: '12:00 - 16:00' },
-                { type: 'drink', time: '16:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
+        "veado_de_cauda_preta": {
+            "maxScore": "177.58",
+            "maxWeightEstimate": "81-95 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 400,
+                "machos": 220,
+                "femeas": 180,
+                "solos": 160
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
             ]
         },
-        "veado_de_roosevelt": { 
-            maxScore: "380.84", 
-            maxWeightEstimate: "450-500 KG", 
-            animalClass: "7", 
-            maxLevel: "5 (Médio)",
-            population: { total: 250, machos: 101, femeas: 149, solos: 20 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'drink', time: '04:00 - 08:00' },
-                { type: 'eat', time: '08:00 - 12:00' },
-                { type: 'rest', time: '12:00 - 16:00' },
-                { type: 'eat', time: '16:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
+        "veado_de_roosevelt": {
+            "maxScore": "380.84",
+            "maxWeightEstimate": "450-500 KG",
+            "animalClass": "7",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 250,
+                "machos": 100,
+                "femeas": 150,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
             ]
         },
         "urso_negro": {
-    maxScore: "22.8",
-    maxWeightEstimate: "227-290 KG",
-    animalClass: "7",
-    maxLevel: "9 (Lendário)",
-    population: { total: 150, machos: 50, femeas: 100, zonas: 150, solos: 150 },
-    schedules: [
-        { type: 'eat', time: '00:00 - 04:00' },
-        { type: 'drink', time: '04:00 - 08:00' },
-        { type: 'rest', time: '08:00 - 20:00' },
-        { type: 'eat', time: '20:00 - 24:00' }
-    ]
-},
-        "coiote": { 
-            maxScore: "56.87", 
-            maxWeightEstimate: "24-27 KG", 
-            animalClass: "2", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 150, machos: 60, femeas: 90, solos: 60 },
-            schedules: [
-                { type: 'drink', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 24:00' }
+            "maxScore": "22.8",
+            "maxWeightEstimate": "227-290 KG",
+            "animalClass": "7",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 150,
+                "machos": 50,
+                "femeas": 100,
+                "zonas": 150,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
             ]
         },
-        "pato_real": { 
-            maxScore: "19.61", 
-            maxWeightEstimate: "1-2 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 792, machos: 260, femeas: 532 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 05:00' },
-                { type: 'eat', time: '05:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 09:00' },
-                { type: 'eat', time: '09:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 13:00' },
-                { type: 'eat', time: '13:00 - 15:00' },
-                { type: 'rest', time: '15:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 19:00' },
-                { type: 'rest', time: '19:00 - 24:00' }
+        "coiote": {
+            "maxScore": "56.87",
+            "maxWeightEstimate": "24-27 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 150,
+                "machos": 60,
+                "femeas": 90,
+                "solos": 60
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 24:00"
+                }
             ]
         },
-      "lebre_da_cauda_branca": { 
-            maxScore: "6.33", 
-            maxWeightEstimate: "5-6 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 396, machos: 120, femeas: 276, solos: 40 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 06:00' },
-                { type: 'rest', time: '06:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 24:00' }
+        "pato_real": {
+            "maxScore": "19.61",
+            "maxWeightEstimate": "1-2 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 810,
+                "machos": 270,
+                "femeas": 540,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
             ]
         },
-        "peru_merriami": { 
-            maxScore: "4.62", 
-            maxWeightEstimate: "9-11 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 188, machos: 70, femeas: 118, solos: 400 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
-            ]
-          }
-        },
-    "hirschfelden": {
-        "gamo": { 
-            maxScore: "249.99", 
-            maxWeightEstimate: "82-100 KG", 
-            animalClass: "4", 
-            maxLevel: "5 (Médio)",
-            population: { total: 287, machos: 120, femeas: 167, zonasGrupo: 37, solos: 60 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 06:00' },
-                { type: 'eat', time: '06:00 - 10:00' },
-                { type: 'drink', time: '10:00 - 13:00' },
-                { type: 'rest', time: '13:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
+        "lebre_da_cauda_branca": {
+            "maxScore": "6.33",
+            "maxWeightEstimate": "5-6.83 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 400,
+                "machos": 120,
+                "femeas": 280,
+                "solos": 40
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 24:00"
+                }
             ]
         },
-       "corça": { 
-            maxScore: "81.86", 
-            maxWeightEstimate: "29-35 KG", 
-            animalClass: "3", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 348, machos: 144, femeas: 204, zonasGrupo: 48, solos: 300 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 10:00' },
-                { type: 'rest', time: '10:00 - 14:00' },
-                { type: 'drink', time: '14:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
-            ]
-        },
-        "veado_vermelho": { 
-            maxScore: "251.07", 
-            maxWeightEstimate: "210-240 KG", 
-            animalClass: "6", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 595, machos: 200, femeas: 395, zonasGrupo: 67, solos: 100 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 06:00' },
-                { type: 'drink', time: '06:00 - 10:00' },
-                { type: 'rest', time: '10:00 - 13:00' },
-                { type: 'eat', time: '13:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-            ]
-        },
-        "javali": { 
-            maxScore: "144.25", 
-            maxWeightEstimate: "186-240 KG", 
-            animalClass: "5", 
-            maxLevel: "5 (Médio)",
-            population: { total: 391, machos: 150, femeas: 241, zonasGrupo: 62, solos: 25 },
-            schedules: [
-                { type: 'drink', time: '00:00 - 03:00' },
-                { type: 'eat', time: '03:00 - 06:00' },
-                { type: 'rest', time: '06:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 24:00' }
-            ]
-        },
-        "bisão_europeu": { 
-            maxScore: "127.62", 
-            maxWeightEstimate: "765-920 KG", 
-            animalClass: "9", 
-            maxLevel: "5 (Médio)",
-            population: { total: 508, machos: 183, femeas: 325, solos: 25 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 10:00' },
-                { type: 'drink', time: '10:00 - 14:00' },
-                { type: 'rest', time: '14:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
-            ]
-        },
-        "raposa_vermelha": { 
-            maxScore: "14.05", 
-            maxWeightEstimate: "12-15 KG", 
-            animalClass: "2", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 250, machos: 100, femeas: 150, zonasGrupo: 50, solos: 150 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 17:00' },
-                { type: 'drink', time: '17:00 - 20:00' },
-                { type: 'eat', time: '20:00 - 24:00' }
-            ]
-        },
-        "ganso_do_canadá": { 
-            maxScore: "8.59", 
-            maxWeightEstimate: "8-9 KG", 
-            animalClass: "1", 
-            maxLevel: "5 (Médio)",
-            population: { total: 782, machos: 269, femeas: 513, },
-            schedules: [
-                { type: 'rest', time: '00:00 - 05:00' },
-                { type: 'eat', time: '05:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 09:00' },
-                { type: 'eat', time: '09:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 13:00' },
-                { type: 'eat', time: '13:00 - 15:00' },
-                { type: 'rest', time: '15:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 19:00' },
-                { type: 'rest', time: '19:00 - 24:00' }
-            ]
-        },
-        "coelho_europeu": { 
-            maxScore: "2.42", 
-            maxWeightEstimate: "2 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 234, machos: 85, femeas: 149, },
-            schedules: [
-               
-                { type: 'eat', time: '05:00 - 09:00' },
-                { type: 'eat', time: '12:00 - 16:00' },
-                { type: 'eat', time: '18:00 - 22:00' },
-               
-            ]
-        },
-        "faisão_de_pescoço_anelado": { 
-            maxScore: "20.29", 
-            maxWeightEstimate: "2-3 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 250, machos: 83, femeas: 167, zonasGrupo: 32, solos: 50 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'eat', time: '08:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-            ]
-     }   
-},
- "revontuli_coast": {
-    "galinha_montês": { 
-            maxScore: "435", 
-            maxWeightEstimate: "0.41-0.45 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 386, machos: 160, femeas: 226, zonasGrupo: 70, solos: 148 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-            ]
-        },
-    "veado_de_cauda_branca": { 
-            maxScore: "255.09", 
-            maxWeightEstimate: "75-100 KG", 
-            animalClass: "4", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 397, machos: 200, femeas: 197, zonasGrupo: 71, solos: 0 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'drink', time: '08:00 - 12:00' },
-                { type: 'rest', time: '12:00 - 16:00' },
-                { type: 'eat', time: '16:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
-            ]
-       },
-    "urso_pardo": { 
-            maxScore: "27.7", 
-            maxWeightEstimate: "389-452 KG", 
-            animalClass: "7", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 150, machos: 60, femeas: 90, solos: 90 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 04:00' },
-                { type: 'drink', time: '04:00 - 08:00' },
-                { type: 'rest', time: '08:00 - 20:00' },
-                { type: 'eat', time: '20:00 - 24:00' }
-            ]
-     },
-    "alce": { 
-            maxScore: "274.99", 
-            maxWeightEstimate: "545-620 KG", 
-            animalClass: "8", 
-            maxLevel: "5 (Médio)",
-            population: { total: 366, machos: 160, femeas: 206, solos: 150 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'rest', time: '08:00 - 12:00' },
-                { type: 'drink', time: '12:00 - 16:00' },
-                { type: 'eat', time: '16:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
-            ]
-    },
-    "ganso_bravo": { 
-            maxScore: "3.85", 
-            maxWeightEstimate: "3-4 KG", 
-            animalClass: "1", 
-            maxLevel: "5 (Médio)",
-            population: { total: 804, machos: 267, femeas: 537, },
-            schedules: [
-                { type: 'rest', time: '00:00 - 05:00' },
-                { type: 'eat', time: '05:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 09:00' },
-                { type: 'eat', time: '09:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 13:00' },
-                { type: 'eat', time: '13:00 - 15:00' },
-                { type: 'rest', time: '15:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 19:00' },
-                { type: 'rest', time: '19:00 - 24:00' }
-            ]
-     },
-   "ganso_campestre_da_tundra": { 
-            maxScore: "3.16", 
-            maxWeightEstimate: "2-3 KG", 
-            animalClass: "1", 
-            maxLevel: "5 (Médio)",
-            population: { total: 797, machos: 262, femeas: 535, },
-            schedules: [
-                { type: 'rest', time: '00:00 - 05:00' },
-                { type: 'eat', time: '05:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 09:00' },
-                { type: 'eat', time: '09:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 13:00' },
-                { type: 'eat', time: '13:00 - 15:00' },
-                { type: 'rest', time: '15:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 19:00' },
-                { type: 'rest', time: '19:00 - 24:00' }
-            ]
-    },
-    "ganso_do_canadá": { 
-            maxScore: "8.59", 
-            maxWeightEstimate: "8-9 KG", 
-            animalClass: "1", 
-            maxLevel: "5 (Médio)",
-            population: { total: 791, machos: 265, femeas: 526, },
-            schedules: [
-                { type: 'rest', time: '00:00 - 05:00' },
-                { type: 'eat', time: '05:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 09:00' },
-                { type: 'eat', time: '09:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 13:00' },
-                { type: 'eat', time: '13:00 - 15:00' },
-                { type: 'rest', time: '15:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 19:00' },
-                { type: 'rest', time: '19:00 - 24:00' }
-            ]
-        },
-    "lagópode_branco": { 
-            maxScore: "709", 
-            maxWeightEstimate: "0.66-0.74 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 193, machos: 70, femeas: 123, solos: 40 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-            ]
-        },
-    "lagópode_escocês": { 
-            maxScore: "772", 
-            maxWeightEstimate: "0.72-0.81 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 195, machos: 75, femeas: 120, solos: 40 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-            ]
-        },
-    "pato_real": { 
-            maxScore: "19.61", 
-            maxWeightEstimate: "1-2 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 398, machos: 129, femeas: 269,},
-            schedules: [
-                { type: 'rest', time: '00:00 - 05:00' },
-                { type: 'eat', time: '05:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 09:00' },
-                { type: 'eat', time: '09:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 13:00' },
-                { type: 'eat', time: '13:00 - 15:00' },
-                { type: 'rest', time: '15:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 19:00' },
-                { type: 'rest', time: '19:00 - 24:00' }
-            ]
-        },
-    "piadeira": { 
-            maxScore: "905", 
-            maxWeightEstimate: "0 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 378, machos: 127, femeas: 251, },
-            schedules: [
-                { type: 'rest', time: '00:00 - 05:00' },
-                { type: 'eat', time: '05:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 09:00' },
-                { type: 'eat', time: '09:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 13:00' },
-                { type: 'eat', time: '13:00 - 15:00' },
-                { type: 'rest', time: '15:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 19:00' },
-                { type: 'rest', time: '19:00 - 24:00' }
-            ]
-        },
-    "tetraz_grande": { 
-            maxScore: "4.64", 
-            maxWeightEstimate: "4-5 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 199, machos: 75, femeas: 124, solos: 100 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-            ]
-        },
-    "cão_guaxinim": { 
-            maxScore: "9.29", 
-            maxWeightEstimate: "8-10 KG", 
-            animalClass: "2", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 149, machos: 59, femeas: 90, solos: 101 },
-            schedules: [
-                { type: 'drink', time: '00:00 - 03:00' },
-                { type: 'eat', time: '03:00 - 06:00' },
-                { type: 'rest', time: '06:00 - 10:00' },
-                { type: 'eat', time: '10:00 - 13:00' },
-                { type: 'rest', time: '13:00 - 20:00' },
-                { type: 'eat', time: '20:00 - 24:00' }
-            ]
-        },
-    "lince_euroasiática": { 
-            maxScore: "27.68", 
-            maxWeightEstimate: "35-45 KG", 
-            animalClass: "3", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 150, machos: 60, femeas: 90, solos: 150 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 03:00' },
-                { type: 'drink', time: '03:00 - 06:00' },
-                { type: 'eat', time: '06:00 - 09:00' },
-                { type: 'rest', time: '09:00 - 20:00' },
-                { type: 'eat', time: '20:00 - 24:00' }
-            ]
-        },
-    "galo_lira": { 
-            maxScore: "120", 
-            maxWeightEstimate: "0-1 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 198, machos: 74, femeas: 124, solos: 20 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-            ]
-        },
-    "lebre_da_eurásia": { 
-            maxScore: "5.6", 
-            maxWeightEstimate: "5-6 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 150, machos: 75, femeas: 75, solos: 150 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 13:00' },
-                { type: 'rest', time: '13:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-            ]
-        },
-    "marrequinha_comum": { 
-            maxScore: "354", 
-            maxWeightEstimate: "0 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 402, machos: 134, femeas: 268,  },
-            schedules: [
-                { type: 'rest', time: '00:00 - 05:00' },
-                { type: 'eat', time: '05:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 09:00' },
-                { type: 'eat', time: '09:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 13:00' },
-                { type: 'eat', time: '13:00 - 15:00' },
-                { type: 'rest', time: '15:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 19:00' },
-                { type: 'rest', time: '19:00 - 24:00' }
-            ]
-        },
-   "pato_olho_de_ouro": { 
-            maxScore: "1230", 
-            maxWeightEstimate: "0-1 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 388, machos: 130, femeas: 258,  },
-            schedules: [
-                { type: 'rest', time: '00:00 - 05:00' },
-                { type: 'eat', time: '05:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 09:00' },
-                { type: 'eat', time: '09:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 13:00' },
-                { type: 'eat', time: '13:00 - 15:00' },
-                { type: 'rest', time: '15:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 19:00' },
-                { type: 'rest', time: '19:00 - 24:00' }
-            ]
-        },
-    "zarro_negrinha": { 
-            maxScore: "963", 
-            maxWeightEstimate: "0-1 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 385, machos: 132, femeas: 253, },
-            schedules: [
-                { type: 'rest', time: '00:00 - 05:00' },
-                { type: 'eat', time: '05:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 09:00' },
-                { type: 'eat', time: '09:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 13:00' },
-                { type: 'eat', time: '13:00 - 15:00' },
-                { type: 'rest', time: '15:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 19:00' },
-                { type: 'rest', time: '19:00 - 24:00' }
-            ]
-       }
-},
-
-"cuatro_colinas": {
-    "ibex_de_gredos": { 
-            maxScore: "100.17", 
-            maxWeightEstimate: "85-102 KG", 
-            animalClass: "4", 
-            maxLevel: "5 (Médio)",
-            population: { total: 143, machos: 71, femeas: 72, },
-            schedules: [
-                { type: 'eat', time: '00:00 - 04:00' },
-                { type: 'rest', time: '04:00 - 10:00' },
-                { type: 'drink', time: '10:00 - 14:00' },
-                { type: 'rest', time: '14:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-            ]
-        },
-    "faisão_de_pescoço_anelado": { 
-            maxScore: "20.29", 
-            maxWeightEstimate: "2-3 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 226, machos: 84, femeas: 142, zonasGrupo: 30, solos: 50 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'eat', time: '08:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-            ]
-        },
-    "ibex_de_beceite": { 
-            maxScore: "191.63", 
-            maxWeightEstimate: "91-110 KG", 
-            animalClass: "4", 
-            maxLevel: "5 (Médio)",
-            population: { total: 151, machos: 75, femeas: 76, },
-            schedules: [
-                { type: 'eat', time: '00:00 - 04:00' },
-                { type: 'rest', time: '04:00 - 10:00' },
-                { type: 'drink', time: '10:00 - 14:00' },
-                { type: 'rest', time: '14:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-            ]
-        },
-    "ibex_espanhol_do_sudeste": { 
-            maxScore: "89.68", 
-            maxWeightEstimate: "74-87 KG", 
-            animalClass: "4", 
-            maxLevel: "5 (Médio)",
-            population: { total: 151, machos: 75, femeas: 76, },
-            schedules: [
-                { type: 'eat', time: '00:00 - 04:00' },
-                { type: 'rest', time: '04:00 - 10:00' },
-                { type: 'drink', time: '10:00 - 14:00' },
-                { type: 'rest', time: '14:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-            ]
-        },
-    "ibex_de_ronda": { 
-            maxScore: "107.98", 
-            maxWeightEstimate: "61-70 KG", 
-            animalClass: "4", 
-            maxLevel: "5 (Médio)",
-            population: { total: 142, machos: 69, femeas: 73, },
-            schedules: [
-                { type: 'eat', time: '00:00 - 04:00' },
-                { type: 'rest', time: '04:00 - 10:00' },
-                { type: 'drink', time: '10:00 - 14:00' },
-                { type: 'rest', time: '14:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-            ]
-        },
-    "mouflão_ibérico": { 
-            maxScore: "179.56", 
-            maxWeightEstimate: "52-60 KG", 
-            animalClass: "4", 
-            maxLevel: "5 (Médio)",
-            population: { total: 593, machos: 299, femeas: 294,},
-            schedules: [
-                { type: 'eat', time: '00:00 - 03:00' },
-                { type: 'rest', time: '03:00 - 15:00' },
-                { type: 'eat', time: '15:00 - 18:00' },
-                { type: 'drink', time: '18:00 - 21:00' },
-                { type: 'eat', time: '21:00 - 24:00' }
-            ]
-        },
-    "lobo_ibérico": { 
-            maxScore: "39", 
-            maxWeightEstimate: "45-50 KG", 
-            animalClass: "5", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 196, machos: 109, femeas: 87, solos: 20 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 03:00' },
-                { type: 'drink', time: '03:00 - 06:00' },
-                { type: 'rest', time: '06:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 24:00' }
-            ]
-        },
-    "javali": { 
-            maxScore: "144.25", 
-            maxWeightEstimate: "186-240 KG", 
-            animalClass: "5", 
-            maxLevel: "5 (Médio)",
-            population: { total: 386, machos: 151, femeas: 235, zonasGrupo: 64, solos: 25 },
-            schedules: [
-                { type: 'drink', time: '00:00 - 03:00' },
-                { type: 'eat', time: '03:00 - 06:00' },
-                { type: 'rest', time: '06:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 24:00' }
-            ]
-        },
-    "corça": { 
-            maxScore: "81.86", 
-            maxWeightEstimate: "29-35 KG", 
-            animalClass: "3", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 350, machos: 150, femeas: 200, zonasGrupo: 50, solos: 300 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 10:00' },
-                { type: 'rest', time: '10:00 - 14:00' },
-                { type: 'drink', time: '14:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
-            ]
-        },
-    "lebre_europeia": { 
-            maxScore: "6.5", 
-            maxWeightEstimate: "5-7 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 384, machos: 184, femeas: 200, solos: 100 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 06:00' },
-                { type: 'rest', time: '06:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 24:00' }
-            ]
-        },
-    "veado_vermelho": { 
-            maxScore: "251.07", 
-            maxWeightEstimate: "210-240 KG", 
-            animalClass: "6", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 300, machos: 100, femeas: 200, zonasGrupo: 33, solos: 50 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 06:00' },
-                { type: 'drink', time: '06:00 - 10:00' },
-                { type: 'rest', time: '10:00 - 13:00' },
-                { type: 'eat', time: '13:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
+        "peru_merriami": {
+            "maxScore": "4.62",
+            "maxWeightEstimate": "9-11 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 200,
+                "machos": 70,
+                "femeas": 130,
+                "solos": 40
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
             ]
         }
-},
-"emerald_coast": {
-    "canguru_cinza_oriental": { 
-            maxScore: "492", 
-            maxWeightEstimate: "53-66 KG", 
-            animalClass: "4", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 301, machos: 100, femeas: 201, zonasGrupo: 34, solos: 50 },
-            schedules: [
-                { type: 'drink', time: '00:00 - 03:00' },
-                { type: 'eat', time: '03:00 - 06:00' },
-                { type: 'rest', time: '06:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 24:00' }
+    },
+    "hirschfelden": {
+        "gamo": {
+            "maxScore": "249.99",
+            "maxWeightEstimate": "82-100 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 300,
+                "machos": 120,
+                "femeas": 180,
+                "solos": 60
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
             ]
         },
-   "codorna_de_restolho": { 
-            maxScore: "238", 
-            maxWeightEstimate: "0.12-0.13 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 253, machos: 125, femeas: 128 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 10:00' },
-                { type: 'rest', time: '10:00 - 13:00' },
-                { type: 'eat', time: '13:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
+        "corça": {
+            "maxScore": "81.86",
+            "maxWeightEstimate": "29-35 KG",
+            "animalClass": "3",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 400,
+                "machos": 150,
+                "femeas": 250,
+                "solos": 300
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
             ]
         },
-    "raposa_vermelha": { 
-            maxScore: "14.05", 
-            maxWeightEstimate: "12-15 KG", 
-            animalClass: "2", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 250, machos: 100, femeas: 150, zonasGrupo: 50, solos: 150 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 17:00' },
-                { type: 'drink', time: '17:00 - 20:00' },
-                { type: 'eat', time: '20:00 - 24:00' }
+        "veado_vermelho": {
+            "maxScore": "251.07",
+            "maxWeightEstimate": "210-240 KG",
+            "animalClass": "6",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 600,
+                "machos": 200,
+                "femeas": 400,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
             ]
         },
-    "cabra_selvagem": { 
-            maxScore: "208.71", 
-            maxWeightEstimate: "43-50 KG", 
-            animalClass: "3", 
-            maxLevel: "5 (Médio)",
-            population: { total: 185, machos: 70, femeas: 115, solos: 5 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 06:00' },
-                { type: 'eat', time: '06:00 - 12:00' },
-                { type: 'drink', time: '12:00 - 15:00' },
-                { type: 'rest', time: '15:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
+        "javali": {
+            "maxScore": "144.25",
+            "maxWeightEstimate": "186-240 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 400,
+                "machos": 150,
+                "femeas": 250,
+                "solos": 25
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 24:00"
+                }
             ]
         },
-    "cervo_porco_indiano": { 
-            maxScore: "108.68", 
-            maxWeightEstimate: "43-50 KG", 
-            animalClass: "3", 
-            maxLevel: "5 (Médio)",
-            population: { total: 250, machos: 100, femeas: 150, solos: 150 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 13:00' },
-                { type: 'drink', time: '13:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
+        "bisão_europeu": {
+            "maxScore": "127.62",
+            "maxWeightEstimate": "765-920 KG",
+            "animalClass": "9",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 500,
+                "machos": 180,
+                "femeas": 320,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
             ]
         },
-    "porco_selvagem": { 
-            maxScore: "144.25", 
-            maxWeightEstimate: "161-205 KG", 
-            animalClass: "5", 
-            maxLevel: "5 (Médio)",
-            population: { total: 197, machos: 106, femeas: 91, solos: 20 },
-            schedules: [
-                { type: 'drink', time: '00:00 - 03:00' },
-                { type: 'rest', time: '03:00 - 06:00' },
-                { type: 'eat', time: '06:00 - 10:00' },
-                { type: 'rest', time: '10:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
+        "raposa_vermelha": {
+            "maxScore": "14.05",
+            "maxWeightEstimate": "12-15 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 250,
+                "machos": 100,
+                "femeas": 150,
+                "zonasGrupo": 50,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 17:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
             ]
         },
-        "veado_vermelho": { 
-        maxScore: "251.07", 
-        maxWeightEstimate: "210-240 KG", 
-        animalClass: "6", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 275, machos: 100, femeas: 175, solos: 50 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'drink', time: '06:00 - 10:00' },
-            { type: 'rest', time: '10:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
+        "ganso_do_canadá": {
+            "maxScore": "8.59",
+            "maxWeightEstimate": "8-9 KG",
+            "animalClass": "1",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 810,
+                "machos": 270,
+                "femeas": 540,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "coelho_europeu": {
+            "maxScore": "2.42",
+            "maxWeightEstimate": "2.43-2.6 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 250,
+                "machos": 100,
+                "femeas": 150,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 12:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "16:00 - 19:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "19:00 - 23:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "23:00 - 24:00"
+                }
+            ]
+        },
+        "faisão_de_pescoço_anelado": {
+            "maxScore": "20.29",
+            "maxWeightEstimate": "2-3 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 250,
+                "machos": 85,
+                "femeas": 165,
+                "solos": 50
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        }
+    },
+    "revontuli_coast": {
+        "galinha_montês": {
+            "maxScore": "435",
+            "maxWeightEstimate": "0.41-0.45 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 200,
+                "machos": 75,
+                "femeas": 125,
+                "solos": 120
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "veado_de_cauda_branca": {
+            "maxScore": "255.09",
+            "maxWeightEstimate": "75-100 KG",
+            "animalClass": "4",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 400,
+                "machos": 200,
+                "femeas": 200,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "urso_pardo": {
+            "maxScore": "27.7",
+            "maxWeightEstimate": "389-482 KG",
+            "animalClass": "7",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 150,
+                "machos": 60,
+                "femeas": 90,
+                "solos": 90
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "alce": {
+            "maxScore": "274.99",
+            "maxWeightEstimate": "545-620 KG",
+            "animalClass": "8",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 400,
+                "machos": 160,
+                "femeas": 240,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "ganso_bravo": {
+            "maxScore": "3.85",
+            "maxWeightEstimate": "3-4 KG",
+            "animalClass": "1",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 810,
+                "machos": 270,
+                "femeas": 540,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "ganso_campestre_da_tundra": {
+            "maxScore": "3.16",
+            "maxWeightEstimate": "2-3 KG",
+            "animalClass": "1",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 810,
+                "machos": 270,
+                "femeas": 540,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "ganso_do_canadá": {
+            "maxScore": "8.59",
+            "maxWeightEstimate": "8-9 KG",
+            "animalClass": "1",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 810,
+                "machos": 270,
+                "femeas": 540,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "lagópode_branco": {
+            "maxScore": "709",
+            "maxWeightEstimate": "0.66-0.74 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 200,
+                "machos": 75,
+                "femeas": 125,
+                "solos": 40
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "lagópode_escocês": {
+            "maxScore": "772",
+            "maxWeightEstimate": "0.72-0.81 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 200,
+                "machos": 75,
+                "femeas": 125,
+                "solos": 40
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "pato_real": {
+            "maxScore": "19.61",
+            "maxWeightEstimate": "1-2 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 405,
+                "machos": 135,
+                "femeas": 270,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "piadeira": {
+            "maxScore": "905",
+            "maxWeightEstimate": "0.905-0.95 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 405,
+                "machos": 135,
+                "femeas": 270,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "tetraz_grande": {
+            "maxScore": "4.64",
+            "maxWeightEstimate": "4-5 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 200,
+                "machos": 75,
+                "femeas": 125,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "cão_guaxinim": {
+            "maxScore": "9.29",
+            "maxWeightEstimate": "8-10 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 150,
+                "machos": 60,
+                "femeas": 90,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "lince_euroasiática": {
+            "maxScore": "27.68",
+            "maxWeightEstimate": "35-45 KG",
+            "animalClass": "3",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 150,
+                "machos": 60,
+                "femeas": 90,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "galo_lira": {
+            "maxScore": "120",
+            "maxWeightEstimate": "0-1 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 200,
+                "machos": 75,
+                "femeas": 125,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "lebre_da_eurásia": {
+            "maxScore": "5.6",
+            "maxWeightEstimate": "5-6 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 150,
+                "machos": 75,
+                "femeas": 75,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "marrequinha_comum": {
+            "maxScore": "354",
+            "maxWeightEstimate": "0 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 405,
+                "machos": 135,
+                "femeas": 270,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "pato_olho_de_ouro": {
+            "maxScore": "1230",
+            "maxWeightEstimate": "0-1 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 405,
+                "machos": 135,
+                "femeas": 270,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "zarro_negrinha": {
+            "maxScore": "963",
+            "maxWeightEstimate": "0-1 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 405,
+                "machos": 135,
+                "femeas": 270,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        }
+    },
+    "cuatro_colinas": {
+        "ibex_de_gredos": {
+            "maxScore": "100.17",
+            "maxWeightEstimate": "85-102 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 150,
+                "machos": 75,
+                "femeas": 75,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "faisão_de_pescoço_anelado": {
+            "maxScore": "20.29",
+            "maxWeightEstimate": "2-3 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 250,
+                "machos": 85,
+                "femeas": 165,
+                "solos": 50
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "ibex_de_beceite": {
+            "maxScore": "191.63",
+            "maxWeightEstimate": "91-110 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 150,
+                "machos": 75,
+                "femeas": 75,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "ibex_espanhol_do_sudeste": {
+            "maxScore": "89.68",
+            "maxWeightEstimate": "74-87 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 150,
+                "machos": 75,
+                "femeas": 75,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "ibex_de_ronda": {
+            "maxScore": "107.98",
+            "maxWeightEstimate": "61-70 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 150,
+                "machos": 75,
+                "femeas": 75,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "mouflão_ibérico": {
+            "maxScore": "179.56",
+            "maxWeightEstimate": "52-60 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 600,
+                "machos": 300,
+                "femeas": 300,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "03:00 - 15:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "lobo_ibérico": {
+            "maxScore": "39",
+            "maxWeightEstimate": "45-50 KG",
+            "animalClass": "6",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 200,
+                "machos": 110,
+                "femeas": 90,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "javali": {
+            "maxScore": "144.25",
+            "maxWeightEstimate": "186-240 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 400,
+                "machos": 150,
+                "femeas": 250,
+                "solos": 25
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 24:00"
+                }
+            ]
+        },
+        "corça": {
+            "maxScore": "81.86",
+            "maxWeightEstimate": "29-35 KG",
+            "animalClass": "3",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 400,
+                "machos": 150,
+                "femeas": 250,
+                "solos": 300
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "lebre_europeia": {
+            "maxScore": "6.5",
+            "maxWeightEstimate": "5-7 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 400,
+                "machos": 200,
+                "femeas": 200,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "veado_vermelho": {
+            "maxScore": "251.07",
+            "maxWeightEstimate": "210-240 KG",
+            "animalClass": "6",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 300,
+                "machos": 100,
+                "femeas": 200,
+                "zonasGrupo": 33,
+                "solos": 50
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        }
+    },
+    "emerald_coast": {
+        "canguru_cinza_oriental": {
+            "maxScore": "492",
+            "maxWeightEstimate": "53-66 KG",
+            "animalClass": "4",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 300,
+                "machos": 150,
+                "femeas": 150,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "codorna_de_restolho": {
+            "maxScore": "126.00",
+            "maxWeightEstimate": "0.12-0.13 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 250,
+                "machos": 125,
+                "femeas": 125,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "raposa_vermelha": {
+            "maxScore": "14.05",
+            "maxWeightEstimate": "12-15 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 250,
+                "machos": 100,
+                "femeas": 150,
+                "zonasGrupo": 50,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 17:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "cabra_selvagem": {
+            "maxScore": "208.71",
+            "maxWeightEstimate": "43-50 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 200,
+                "machos": 70,
+                "femeas": 130,
+                "solos": 5
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "cervo_porco_indiano": {
+            "maxScore": "108.68",
+            "maxWeightEstimate": "43-50 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 250,
+                "machos": 100,
+                "femeas": 150,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 13:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "13:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "porco_selvagem": {
+            "maxScore": "144.25",
+            "maxWeightEstimate": "161-205 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 200,
+                "machos": 110,
+                "femeas": 90,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "veado_vermelho": {
+            "maxScore": "251.07",
+            "maxWeightEstimate": "210-240 KG",
+            "animalClass": "6",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 300,
+                "machos": 100,
+                "femeas": 200,
+                "solos": 50
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "sambar": {
+            "maxScore": "166.43",
+            "maxWeightEstimate": "270-300 KG",
+            "animalClass": "7",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 350,
+                "machos": 170,
+                "femeas": 180,
+                "solos": 60
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 17:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "cervo_de_timor": {
+            "maxScore": "148.78",
+            "maxWeightEstimate": "145-172 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 250,
+                "machos": 125,
+                "femeas": 125,
+                "solos": 50
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "gamo": {
+            "maxScore": "249.99",
+            "maxWeightEstimate": "82-100 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 300,
+                "machos": 120,
+                "femeas": 180,
+                "solos": 60
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "bantengue": {
+            "maxScore": "137",
+            "maxWeightEstimate": "747-800 KG",
+            "animalClass": "9",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 150,
+                "machos": 60,
+                "femeas": 90,
+                "solos": 15
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "crocodilo_de_água_salgada": {
+            "maxScore": "1015",
+            "maxWeightEstimate": "856-1100 KG",
+            "animalClass": "8",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 150,
+                "machos": 105,
+                "femeas": 45,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "04:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "ganso_pega": {
+            "maxScore": "3.02",
+            "maxWeightEstimate": "2-3 KG",
+            "animalClass": "1",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 810,
+                "machos": 270,
+                "femeas": 540,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "chital": {
+            "maxScore": "217.29",
+            "maxWeightEstimate": "67-75 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 300,
+                "machos": 160,
+                "femeas": 140,
+                "solos": 60
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 21:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        }
+    },
+    "medved_taiga": {
+        "alce": {
+            "maxScore": "274.99",
+            "maxWeightEstimate": "545-620 KG",
+            "animalClass": "8",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 400,
+                "machos": 160,
+                "femeas": 240,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "rena_da_montanha": {
+            "maxScore": "430.23",
+            "maxWeightEstimate": "156-182 KG",
+            "animalClass": "6",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 500,
+                "machos": 180,
+                "femeas": 320,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "tetraz_grande": {
+            "maxScore": "4.64",
+            "maxWeightEstimate": "4-5 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 200,
+                "machos": 75,
+                "femeas": 125,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "cervo_almiscarado": {
+            "maxScore": "249",
+            "maxWeightEstimate": "14-17 KG",
+            "animalClass": "2",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 450,
+                "machos": 160,
+                "femeas": 290,
+                "solos": 450
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "12:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "urso_pardo": {
+            "maxScore": "27.7",
+            "maxWeightEstimate": "389-482 KG",
+            "animalClass": "7",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 250,
+                "machos": 100,
+                "femeas": 150,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "javali": {
+            "maxScore": "144.25",
+            "maxWeightEstimate": "186-240 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 500,
+                "machos": 190,
+                "femeas": 310,
+                "solos": 35
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 24:00"
+                }
+            ]
+        },
+        "lince_euroasiática": {
+            "maxScore": "27.68",
+            "maxWeightEstimate": "35-45 KG",
+            "animalClass": "3",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 200,
+                "machos": 75,
+                "femeas": 125,
+                "solos": 200
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "lobo_cinzento": {
+            "maxScore": "39",
+            "maxWeightEstimate": "67-80 KG",
+            "animalClass": "6",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 200,
+                "machos": 110,
+                "femeas": 90,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 17:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        }
+    },
+    "mississippi_acres": {
+        "veado_de_cauda_branca": {
+            "maxScore": "255.09",
+            "maxWeightEstimate": "75-100 KG",
+            "animalClass": "4",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 438,
+                "machos": 215,
+                "femeas": 223,
+                "zonasGrupo": 85,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "codorniz_da_virgínia": {
+            "maxScore": "238",
+            "maxWeightEstimate": "0 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 240,
+                "machos": 115,
+                "femeas": 125,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "marrequinha_americana": {
+            "maxScore": "480",
+            "maxWeightEstimate": "0 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 789,
+                "machos": 269,
+                "femeas": 520,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "peru_selvagem": {
+            "maxScore": "4.62",
+            "maxWeightEstimate": "9-11 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 350,
+                "machos": 115,
+                "femeas": 235,
+                "solos": 70
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "porco_selvagem": {
+            "maxScore": "144.25",
+            "maxWeightEstimate": "161-205 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 200,
+                "machos": 111,
+                "femeas": 89,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "urso_negro": {
+            "maxScore": "22.8",
+            "maxWeightEstimate": "227-290 KG",
+            "animalClass": "7",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 150,
+                "machos": 50,
+                "femeas": 100,
+                "zonas": 150,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "raposa_cinzenta": {
+            "maxScore": "6.43",
+            "maxWeightEstimate": "5-6.8 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 200,
+                "machos": 75,
+                "femeas": 125,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 17:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "guaxinim_comum": {
+            "maxScore": "12",
+            "maxWeightEstimate": "10-13 KG",
+            "animalClass": "2",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 251,
+                "machos": 125,
+                "femeas": 126,
+                "solos": 120
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "coelho_da_flórida": {
+            "maxScore": "1.97",
+            "maxWeightEstimate": "1-2 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 400,
+                "machos": 200,
+                "femeas": 200,
+                "solos": 400
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "jacaré_americano": {
+            "maxScore": "492",
+            "maxWeightEstimate": "416-530 KG",
+            "animalClass": "7",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 150,
+                "machos": 105,
+                "femeas": 45,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        }
+    },
+    "new_england_mountains": {
+        "alce": {
+            "maxScore": "274.99",
+            "maxWeightEstimate": "545-620 KG",
+            "animalClass": "8",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 471,
+                "machos": 201,
+                "femeas": 270,
+                "zonasGrupo": 76,
+                "solos": 200
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "codorniz_da_virgínia": {
+            "maxScore": "238",
+            "maxWeightEstimate": "0 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 235,
+                "machos": 107,
+                "femeas": 128,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "coelho_da_flórida": {
+            "maxScore": "1.97",
+            "maxWeightEstimate": "1-2 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 400,
+                "machos": 200,
+                "femeas": 200,
+                "solos": 400
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "faisão_de_pescoço_anelado": {
+            "maxScore": "20.29",
+            "maxWeightEstimate": "2-3 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 245,
+                "machos": 82,
+                "femeas": 163,
+                "zonasGrupo": 31,
+                "solos": 50
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "marrequinha_americana": {
+            "maxScore": "480",
+            "maxWeightEstimate": "0 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 394,
+                "machos": 129,
+                "femeas": 265,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "pato_olho_de_ouro": {
+            "maxScore": "1230",
+            "maxWeightEstimate": "0-1 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 391,
+                "machos": 128,
+                "femeas": 263,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "pato_real": {
+            "maxScore": "19.61",
+            "maxWeightEstimate": "1-2 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 389,
+                "machos": 131,
+                "femeas": 258,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "peru_selvagem": {
+            "maxScore": "4.62",
+            "maxWeightEstimate": "9-11 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 332,
+                "machos": 115,
+                "femeas": 217,
+                "solos": 70
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "guaxinim_comum": {
+            "maxScore": "12",
+            "maxWeightEstimate": "10-13 KG",
+            "animalClass": "2",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 251,
+                "machos": 125,
+                "femeas": 126,
+                "solos": 120
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "lince_pardo": {
+            "maxScore": "27.68",
+            "maxWeightEstimate": "18.4-20 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 100,
+                "machos": 60,
+                "femeas": 40,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "raposa_cinzenta": {
+            "maxScore": "6.43",
+            "maxWeightEstimate": "5-6.8 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 150,
+                "machos": 60,
+                "femeas": 90,
+                "solos": 110
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 17:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "veado_de_cauda_branca": {
+            "maxScore": "255.09",
+            "maxWeightEstimate": "75-100 KG",
+            "animalClass": "4",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 592,
+                "machos": 297,
+                "femeas": 295,
+                "solos": 50
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "urso_negro": {
+            "maxScore": "22.8",
+            "maxWeightEstimate": "227-290 KG",
+            "animalClass": "7",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 200,
+                "machos": 70,
+                "femeas": 130,
+                "zonas": 200,
+                "solos": 200
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "coiote": {
+            "maxScore": "56.87",
+            "maxWeightEstimate": "24-27 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 100,
+                "machos": 40,
+                "femeas": 60,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 24:00"
+                }
+            ]
+        },
+        "raposa_vermelha": {
+            "maxScore": "14.05",
+            "maxWeightEstimate": "12-15 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 150,
+                "machos": 60,
+                "femeas": 90,
+                "zonasGrupo": 25,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 17:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        }
+    },
+    "parque_fernando": {
+        "veado_vermelho": {
+            "maxScore": "251.07",
+            "maxWeightEstimate": "210-240 KG",
+            "animalClass": "6",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 592,
+                "machos": 189,
+                "femeas": 403,
+                "zonasGrupo": 65,
+                "solos": 96
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "marreca_carijó": {
+            "maxScore": "4.62",
+            "maxWeightEstimate": "0 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 235,
+                "machos": 107,
+                "femeas": 128,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "caititu": {
+            "maxScore": "144.25",
+            "maxWeightEstimate": "26-31 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 391,
+                "machos": 190,
+                "femeas": 201,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "03:00 - 07:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "07:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "veado_mula": {
+            "maxScore": "311.95",
+            "maxWeightEstimate": "175-210 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 581,
+                "machos": 280,
+                "femeas": 301,
+                "zonasGrupo": 51,
+                "solos": 200
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 15:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "onça_parda": {
+            "maxScore": "39",
+            "maxWeightEstimate": "86-105 KG",
+            "animalClass": "5",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 200,
+                "machos": 100,
+                "femeas": 100,
+                "solos": 200
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 15:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "antílope_negro": {
+            "maxScore": "132.26",
+            "maxWeightEstimate": "44-51 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 297,
+                "machos": 98,
+                "femeas": 199,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "búfalo_dágua": {
+            "maxScore": "167.54",
+            "maxWeightEstimate": "1067-1250 KG",
+            "animalClass": "9",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 401,
+                "machos": 141,
+                "femeas": 260,
+                "solos": 10
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "chital": {
+            "maxScore": "217.29",
+            "maxWeightEstimate": "67-75 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 593,
+                "machos": 310,
+                "femeas": 283,
+                "solos": 125
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 21:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        }
+    },
+    "rancho_del_arroyo": {
+        "veado_mula": {
+            "maxScore": "311.95",
+            "maxWeightEstimate": "175-210 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 291,
+                "machos": 139,
+                "femeas": 152,
+                "zonasGrupo": 25,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 15:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "veado_de_cauda_branca": {
+            "maxScore": "255.09",
+            "maxWeightEstimate": "75-100 KG",
+            "animalClass": "4",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 288,
+                "machos": 145,
+                "femeas": 143,
+                "zonasGrupo": 52,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "carneiro_selvagem": {
+            "maxScore": "196.99",
+            "maxWeightEstimate": "117.7-127 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 396,
+                "machos": 198,
+                "femeas": 198,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "antilocapra": {
+            "maxScore": "111.70",
+            "maxWeightEstimate": "57-65 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 541,
+                "machos": 279,
+                "femeas": 262,
+                "solos": 50
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "caititu": {
+            "maxScore": "144.25",
+            "maxWeightEstimate": "26-31 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 391,
+                "machos": 190,
+                "femeas": 201,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "03:00 - 07:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "07:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "coiote": {
+            "maxScore": "56.87",
+            "maxWeightEstimate": "24-27 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 200,
+                "machos": 100,
+                "femeas": 100,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 21:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "lince_pardo_do_méxico": {
+            "maxScore": "27.68",
+            "maxWeightEstimate": "16.6-18 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 100,
+                "machos": 60,
+                "femeas": 40,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "peru_selvagem_do_rio_grande": {
+            "maxScore": "4.62",
+            "maxWeightEstimate": "9-11 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 332,
+                "machos": 115,
+                "femeas": 217,
+                "solos": 70
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "faisão_de_pescoço_anelado": {
+            "maxScore": "20.29",
+            "maxWeightEstimate": "2-3 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 249,
+                "machos": 84,
+                "femeas": 165,
+                "zonasGrupo": 34,
+                "solos": 50
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "lebre_antílope": {
+            "maxScore": "6.33",
+            "maxWeightEstimate": "3-4.7 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 450,
+                "machos": 225,
+                "femeas": 225,
+                "solos": 450
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        }
+    },
+    "salzwiesen": {
+        "coelho_europeu": {
+            "maxScore": "2.42",
+            "maxWeightEstimate": "2.43-2.6 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 125,
+                "machos": 50,
+                "femeas": 75,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 12:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "16:00 - 19:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "19:00 - 23:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "23:00 - 24:00"
+                }
+            ]
+        },
+        "frisada": {
+            "maxScore": "1050",
+            "maxWeightEstimate": "0-1 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 315,
+                "machos": 105,
+                "femeas": 210,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "galo_lira": {
+            "maxScore": "120",
+            "maxWeightEstimate": "0-1 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 80,
+                "machos": 36,
+                "femeas": 44,
+                "solos": 26
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "guaxinim_comum": {
+            "maxScore": "12",
+            "maxWeightEstimate": "10-13 KG",
+            "animalClass": "2",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 120,
+                "machos": 60,
+                "femeas": 60,
+                "solos": 40
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "raposa_vermelha": {
+            "maxScore": "14.05",
+            "maxWeightEstimate": "12-15 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 80,
+                "machos": 35,
+                "femeas": 45,
+                "solos": 40
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 17:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "ganso_campestre_da_tundra": {
+            "maxScore": "3.16",
+            "maxWeightEstimate": "2-3 KG",
+            "animalClass": "1",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 630,
+                "machos": 210,
+                "femeas": 420,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "faisão_de_pescoço_anelado": {
+            "maxScore": "20.29",
+            "maxWeightEstimate": "2-3 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 160,
+                "machos": 60,
+                "femeas": 100,
+                "solos": 40
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "cão_guaxinim": {
+            "maxScore": "9.29",
+            "maxWeightEstimate": "8-10 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 120,
+                "machos": 50,
+                "femeas": 70,
+                "solos": 80
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "ganso_bravo": {
+            "maxScore": "3.85",
+            "maxWeightEstimate": "3-4 KG",
+            "animalClass": "1",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 630,
+                "machos": 210,
+                "femeas": 420,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "marrequinha_comum": {
+            "maxScore": "354",
+            "maxWeightEstimate": "0 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 315,
+                "machos": 105,
+                "femeas": 210,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "pato_olho_de_ouro": {
+            "maxScore": "1230",
+            "maxWeightEstimate": "0-1 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 315,
+                "machos": 105,
+                "femeas": 210,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "pato_real": {
+            "maxScore": "19.61",
+            "maxWeightEstimate": "1-2 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 315,
+                "machos": 105,
+                "femeas": 210,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "piadeira": {
+            "maxScore": "905",
+            "maxWeightEstimate": "0.905-0.95 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 315,
+                "machos": 105,
+                "femeas": 210,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "zarro_negrinha": {
+            "maxScore": "963",
+            "maxWeightEstimate": "0-1 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 315,
+                "machos": 105,
+                "femeas": 210,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "zarro_castanho": {
+            "maxScore": "1050",
+            "maxWeightEstimate": "0-1 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 315,
+                "machos": 105,
+                "femeas": 210,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        }
+    },
+    "silver_ridge_peaks": {
+        "antilocapra": {
+            "maxScore": "111.70",
+            "maxWeightEstimate": "57-65 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 200,
+                "machos": 110,
+                "femeas": 90,
+                "solos": 40
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "carneiro_selvagem": {
+            "maxScore": "196.99",
+            "maxWeightEstimate": "132-143 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 250,
+                "machos": 100,
+                "femeas": 150,
+                "solos": 25
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "bisão_das_planícies": {
+            "maxScore": "183.5",
+            "maxWeightEstimate": "987-1200 KG",
+            "animalClass": "9",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 250,
+                "machos": 100,
+                "femeas": 150,
+                "solos": 25
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "cabra_da_montanha": {
+            "maxScore": "107.67",
+            "maxWeightEstimate": "120-145 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 250,
+                "machos": 100,
+                "femeas": 150,
+                "solos": 25
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "veado_mula": {
+            "maxScore": "311.95",
+            "maxWeightEstimate": "175-210 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 300,
+                "machos": 140,
+                "femeas": 160,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 15:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "onça_parda": {
+            "maxScore": "39",
+            "maxWeightEstimate": "86-105 KG",
+            "animalClass": "5",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 100,
+                "machos": 50,
+                "femeas": 50,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 15:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "urso_negro": {
+            "maxScore": "22.8",
+            "maxWeightEstimate": "227-290 KG",
+            "animalClass": "7",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 150,
+                "machos": 50,
+                "femeas": 100,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "veado_das_montanhas_rochosas": {
+            "maxScore": "481.41",
+            "maxWeightEstimate": "410-480 KG",
+            "animalClass": "7",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 250,
+                "machos": 100,
+                "femeas": 150,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "peru_merriami": {
+            "maxScore": "4.62",
+            "maxWeightEstimate": "9-11 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 350,
+                "machos": 115,
+                "femeas": 235,
+                "solos": 70
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        }
+    },
+    "sundarpatan": {
+        "antílope_negro": {
+            "maxScore": "132.26",
+            "maxWeightEstimate": "44-51 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 200,
+                "machos": 75,
+                "femeas": 125,
+                "solos": 40
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "ganso_bravo": {
+            "maxScore": "3.85",
+            "maxWeightEstimate": "3-4 KG",
+            "animalClass": "1",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 810,
+                "machos": 270,
+                "femeas": 540,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "lebre_peluda": {
+            "maxScore": "3.28",
+            "maxWeightEstimate": "2-3 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 400,
+                "machos": 200,
+                "femeas": 200,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 24:00"
+                }
+            ]
+        },
+        "muntíaco_vermelho_do_norte": {
+            "maxScore": "35.24",
+            "maxWeightEstimate": "23-28 KG",
+            "animalClass": "2",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 100,
+                "machos": 45,
+                "femeas": 55,
+                "solos": 40
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "raposa_tibetana": {
+            "maxScore": "6.37",
+            "maxWeightEstimate": "5-6 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 200,
+                "machos": 80,
+                "femeas": 120,
+                "solos": 120
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 17:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "tahr": {
+            "maxScore": "101.87",
+            "maxWeightEstimate": "117-140 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 300,
+                "machos": 150,
+                "femeas": 150,
+                "solos": 30
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 07:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "07:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "carneiro_azul": {
+            "maxScore": "154.08",
+            "maxWeightEstimate": "65-75 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 400,
+                "machos": 200,
+                "femeas": 200,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "cervo_do_pântano": {
+            "maxScore": "226.05",
+            "maxWeightEstimate": "242-280 KG",
+            "animalClass": "6",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 300,
+                "machos": 120,
+                "femeas": 180,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "nilgó": {
+            "maxScore": "94.89",
+            "maxWeightEstimate": "256-308 KG",
+            "animalClass": "6",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 250,
+                "machos": 100,
+                "femeas": 150,
+                "solos": 10
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "búfalo_dágua": {
+            "maxScore": "167.54",
+            "maxWeightEstimate": "1067-1250 KG",
+            "animalClass": "9",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 400,
+                "machos": 140,
+                "femeas": 260,
+                "solos": 10
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "leopardo_das_neves": {
+            "maxScore": "29",
+            "maxWeightEstimate": "63-75 KG",
+            "animalClass": "4",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 10,
+                "machos": 5,
+                "femeas": 5,
+                "solos": 10
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "iaque_selvagem": {
+            "maxScore": "273.23",
+            "maxWeightEstimate": "1025-1200 KG",
+            "animalClass": "9",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 200,
+                "machos": 80,
+                "femeas": 120,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "tigre_de_bengala": {
+            "maxScore": "57",
+            "maxWeightEstimate": "272-324 KG",
+            "animalClass": "9",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 16,
+                "machos": 8,
+                "femeas": 8,
+                "solos": 16
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 07:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "07:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        }
+    },
+    "te_awaroa": {
+        "veado_vermelho": {
+            "maxScore": "251.07",
+            "maxWeightEstimate": "210-240 KG",
+            "animalClass": "6",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 400,
+                "machos": 140,
+                "femeas": 260,
+                "solos": 75
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "gamo": {
+            "maxScore": "249.99",
+            "maxWeightEstimate": "82-100 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 200,
+                "machos": 80,
+                "femeas": 120,
+                "solos": 40
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "cabra_selvagem": {
+            "maxScore": "208.71",
+            "maxWeightEstimate": "43-50 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 250,
+                "machos": 90,
+                "femeas": 160,
+                "solos": 10
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "porco_selvagem": {
+            "maxScore": "144.25",
+            "maxWeightEstimate": "161-205 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 200,
+                "machos": 110,
+                "femeas": 90,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "cervo_sika": {
+            "maxScore": "198.74",
+            "maxWeightEstimate": "62-75 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 150,
+                "machos": 60,
+                "femeas": 90,
+                "solos": 30
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "tahr": {
+            "maxScore": "101.87",
+            "maxWeightEstimate": "117-140 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 154,
+                "machos": 80,
+                "femeas": 74,
+                "zonasGrupo": 27,
+                "solos": 15
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 07:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "07:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "peru_merriami": {
+            "maxScore": "4.62",
+            "maxWeightEstimate": "9-11 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 200,
+                "machos": 70,
+                "femeas": 130,
+                "solos": 40
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "camurça": {
+            "maxScore": "58",
+            "maxWeightEstimate": "57-65 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 125,
+                "machos": 45,
+                "femeas": 80,
+                "solos": 25
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "coelho_europeu": {
+            "maxScore": "2.42",
+            "maxWeightEstimate": "2.43-2.6 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 250,
+                "machos": 100,
+                "femeas": 150,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 12:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "16:00 - 19:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "19:00 - 23:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "23:00 - 24:00"
+                }
+            ]
+        },
+        "pato_real": {
+            "maxScore": "19.61",
+            "maxWeightEstimate": "1-2 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 810,
+                "machos": 270,
+                "femeas": 540,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        }
+    },
+    "vurhonga_savanna": {
+        "chacal_listrado": {
+            "maxScore": "29.10",
+            "maxWeightEstimate": "12-14 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 145,
+                "machos": 60,
+                "femeas": 85,
+                "solos": 60
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "lebre_nuca_dourada": {
+            "maxScore": "5.37",
+            "maxWeightEstimate": "4-5.8 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 396,
+                "machos": 179,
+                "femeas": 217,
+                "solos": 220
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "piadeira": {
+            "maxScore": "905",
+            "maxWeightEstimate": "0.905-0.95 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 796,
+                "machos": 262,
+                "femeas": 534,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "cudo_menor": {
+            "maxScore": "151.64",
+            "maxWeightEstimate": "91-105 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 319,
+                "machos": 140,
+                "femeas": 179,
+                "solos": 140
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 18:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "cabra_de_leque": {
+            "maxScore": "78.55",
+            "maxWeightEstimate": "38-42 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 276,
+                "machos": 101,
+                "femeas": 175,
+                "solos": 70
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 14:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "14:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "javali_africano": {
+            "maxScore": "58.19",
+            "maxWeightEstimate": "123-150 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 290,
+                "machos": 150,
+                "femeas": 140,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 15:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "gnu_de_cauda_preta": {
+            "maxScore": "37.69",
+            "maxWeightEstimate": "265-290 KG",
+            "animalClass": "6",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 260,
+                "machos": 107,
+                "femeas": 153,
+                "solos": 70
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "06:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "búfalo_africano": {
+            "maxScore": "151.35",
+            "maxWeightEstimate": "802-950 KG",
+            "animalClass": "9",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 392,
+                "machos": 132,
+                "femeas": 260,
+                "solos": 10
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 09:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "09:00 - 12:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "12:00 - 18:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "leão": {
+            "maxScore": "48.50",
+            "maxWeightEstimate": "236-270 KG",
+            "animalClass": "9",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 60,
+                "machos": 30,
+                "femeas": 30,
+                "solos": 60
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 24:00"
+                }
+            ]
+        },
+        "órix_do_cabo": {
+            "maxScore": "337.59",
+            "maxWeightEstimate": "210-240 KG",
+            "animalClass": "6",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 220,
+                "machos": 90,
+                "femeas": 130,
+                "solos": 60
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        }
+    },
+    "yukon_valley": {
+        "caribu": {
+            "maxScore": "430.23",
+            "maxWeightEstimate": "161-190 KG",
+            "animalClass": "6",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 600,
+                "machos": 220,
+                "femeas": 380,
+                "solos": 125
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "ganso_do_canadá": {
+            "maxScore": "8.59",
+            "maxWeightEstimate": "8-9 KG",
+            "animalClass": "1",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 810,
+                "machos": 270,
+                "femeas": 540,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "alce": {
+            "maxScore": "274.99",
+            "maxWeightEstimate": "545-620 KG",
+            "animalClass": "8",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 600,
+                "machos": 240,
+                "femeas": 360,
+                "solos": 250
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "lobo_cinzento": {
+            "maxScore": "39",
+            "maxWeightEstimate": "67-80 KG",
+            "animalClass": "6",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 200,
+                "machos": 110,
+                "femeas": 90,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "bisão_das_planícies": {
+            "maxScore": "183.5",
+            "maxWeightEstimate": "987-1200 KG",
+            "animalClass": "9",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 500,
+                "machos": 180,
+                "femeas": 320,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "raposa_vermelha": {
+            "maxScore": "14.05",
+            "maxWeightEstimate": "12-15 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 250,
+                "machos": 100,
+                "femeas": 150,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 17:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "pato_arlequim": {
+            "maxScore": "7.23",
+            "maxWeightEstimate": "0.723-0.75 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 810,
+                "machos": 270,
+                "femeas": 540,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "urso_cinzento": {
+            "maxScore": "66.95",
+            "maxWeightEstimate": "628.5-680 KG",
+            "animalClass": "8",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 250,
+                "machos": 100,
+                "femeas": 150,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        }
     },
-    "sambar": { 
-        maxScore: "166.43", 
-        maxWeightEstimate: "270-300 KG", 
-        animalClass: "6", 
-        maxLevel: "5 (Médio)",
-        population: { total: 346, machos: 170, femeas: 176, solos: 60 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 03:00' },
-            { type: 'rest', time: '03:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 09:00' },
-            { type: 'rest', time: '09:00 - 17:00' },
-            { type: 'drink', time: '17:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "cervo_de_timor": { 
-        maxScore: "148.78", 
-        maxWeightEstimate: "145-172 KG", 
-        animalClass: "6", 
-        maxLevel: "5 (Médio)",
-        population: { total: 247, machos: 123, femeas: 124, solos: 50 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 03:00' },
-            { type: 'rest', time: '03:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 09:00' },
-            { type: 'rest', time: '09:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 20:00' },
-            { type: 'drink', time: '20:00 - 24:00' }
-        ]
-    },
-    "gamo": { 
-        maxScore: "249.99", 
-        maxWeightEstimate: "82-100 KG", 
-        animalClass: "4", 
-        maxLevel: "5 (Médio)",
-        population: { total: 302, machos: 119, femeas: 183, zonasGrupo: 41, solos: 60 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 10:00' },
-            { type: 'drink', time: '10:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "bantengue": { 
-        maxScore: "137", 
-        maxWeightEstimate: "747-800 KG", 
-        animalClass: "9", 
-        maxLevel: "5 (Médio)",
-        population: { total: 152, machos: 61, femeas: 91, solos: 15 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 10:00' },
-            { type: 'rest', time: '10:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 17:00' },
-            { type: 'drink', time: '17:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "crocodilo_de_água_salgada": { 
-        maxScore: "1015", 
-        maxWeightEstimate: "856-1100 KG", 
-        animalClass: "7", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 150, machos: 105, femeas: 45, solos: 150 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 04:00' },
-            { type: 'rest', time: '04:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "ganso_pega": { 
-        maxScore: "3.85", 
-        maxWeightEstimate: "2-3 KG", 
-        animalClass: "1", 
-        maxLevel: "5 (Médio)",
-        population: { total: 799, machos: 264, femeas: 535, },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "chital": { 
-        maxScore: "217.29", 
-        maxWeightEstimate: "67-75 KG", 
-        animalClass: "3", 
-        maxLevel: "5 (Médio)",
-        population: { total: 283, machos: 144, femeas: 139, solos: 60 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 03:00' },
-            { type: 'drink', time: '03:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 21:00' },
-            { type: 'eat', time: '21:00 - 24:00' }
-        ]
-    }
-},
-"medved_taiga": {
-    "alce": { 
-        maxScore: "274.99", 
-        maxWeightEstimate: "545-620 KG", 
-        animalClass: "8", 
-        maxLevel: "5 (Médio)",
-        population: { total: 393, machos: 151, femeas: 242, zonasGrupo: 63, solos: 157 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 08:00' },
-            { type: 'rest', time: '08:00 - 12:00' },
-            { type: 'drink', time: '12:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "rena_da_montanha": { 
-        maxScore: "430.23", 
-        maxWeightEstimate: "156-182 KG", 
-        animalClass: "6", 
-        maxLevel: "5 (Médio)",
-        population: { total: 496, machos: 178, femeas: 318, solos: 100 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'drink', time: '04:00 - 08:00' },
-            { type: 'eat', time: '08:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "tetraz_grande": { 
-        maxScore: "4.64", 
-        maxWeightEstimate: "4-5 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 200, machos: 75, femeas: 125, solos: 100 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "cervo_almiscarado": { 
-        maxScore: "249", 
-        maxWeightEstimate: "14-17 KG", 
-        animalClass: "2", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 450, machos: 160, femeas: 290, solos: 450 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 08:00' },
-            { type: 'drink', time: '08:00 - 12:00' },
-            { type: 'eat', time: '12:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "urso_pardo": { 
-        maxScore: "27.7", 
-        maxWeightEstimate: "389-452 KG", 
-        animalClass: "7", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 250, machos: 100, femeas: 150, solos: 150 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 04:00' },
-            { type: 'drink', time: '04:00 - 08:00' },
-            { type: 'rest', time: '08:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "javali": { 
-        maxScore: "144.25", 
-        maxWeightEstimate: "186-240 KG", 
-        animalClass: "5", 
-        maxLevel: "5 (Médio)",
-        population: { total: 479, machos: 190, femeas: 289, zonasGrupo: 76, solos: 35 },
-        schedules: [
-            { type: 'drink', time: '00:00 - 03:00' },
-            { type: 'eat', time: '03:00 - 06:00' },
-            { type: 'rest', time: '06:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 24:00' }
-        ]
-    },
-    "lince_euroasiática": { 
-        maxScore: "27.68", 
-        maxWeightEstimate: "35-45 KG", 
-        animalClass: "3", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 200, machos: 75, femeas: 125, solos: 200 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 03:00' },
-            { type: 'drink', time: '03:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 09:00' },
-            { type: 'rest', time: '09:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "lobo_cinzento": { 
-        maxScore: "39", 
-        maxWeightEstimate: "67-80 KG", 
-        animalClass: "5", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 196, machos: 107, femeas: 89, zonasGrupo: 30, solos: 20 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 06:00' },
-            { type: 'rest', time: '06:00 - 17:00' },
-            { type: 'drink', time: '17:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    }
-},
-"mississippi_acres": {
-   "veado_de_cauda_branca": { 
-        maxScore: "255.09", 
-        maxWeightEstimate: "75-100 KG", 
-        animalClass: "4", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 438, machos: 215, femeas: 223, zonasGrupo: 85, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 08:00' },
-            { type: 'drink', time: '08:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "codorniz_da_virgínia": { 
-        maxScore: "238", 
-        maxWeightEstimate: "0 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 240, machos: 115, femeas: 125, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 10:00' },
-            { type: 'rest', time: '10:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "marrequinha_americana": { 
-        maxScore: "480", 
-        maxWeightEstimate: "0 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 789, machos: 269, femeas: 520, solos: 0 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 08:00' },
-            { type: 'rest', time: '08:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "peru_selvagem": { 
-        maxScore: "4.6", 
-        maxWeightEstimate: "9-11 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 350, machos: 115, femeas: 235, solos: 70 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "porco_selvagem": { 
-        maxScore: "144.25", 
-        maxWeightEstimate: "161-205 KG", 
-        animalClass: "5", 
-        maxLevel: "5 (Médio)",
-        population: { total: 200, machos: 111, femeas: 89, solos: 20 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 03:00' },
-            { type: 'drink', time: '03:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 10:00' },
-            { type: 'rest', time: '10:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "urso_negro": {
-    maxScore: "22.8",
-    maxWeightEstimate: "227-290 KG",
-    animalClass: "7",
-    maxLevel: "9 (Lendário)",
-    population: { total: 150, machos: 50, femeas: 100, zonas: 150, solos: 150 },
-    schedules: [
-        { type: 'eat', time: '00:00 - 04:00' },
-        { type: 'drink', time: '04:00 - 08:00' },
-        { type: 'rest', time: '08:00 - 20:00' },
-        { type: 'eat', time: '20:00 - 24:00' }
-    ]
-},
-    "raposa_cinzenta": { 
-        maxScore: "6.43", 
-        maxWeightEstimate: "5-6 KG", 
-        animalClass: "2", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 200, machos: 75, femeas: 125, solos: 0 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 17:00' },
-            { type: 'drink', time: '17:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "guaxinim_comum": { 
-        maxScore: "12", 
-        maxWeightEstimate: "10-13 KG", 
-        animalClass: "2", 
-        maxLevel: "5 (Médio)",
-        population: { total: 251, machos: 125, femeas: 126, solos: 120 },
-        schedules: [
-            { type: 'drink', time: '00:00 - 03:00' },
-            { type: 'eat', time: '03:00 - 06:00' },
-            { type: 'rest', time: '06:00 - 10:00' },
-            { type: 'eat', time: '10:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "coelho_da_flórida": { 
-        maxScore: "1.97", 
-        maxWeightEstimate: "1-2 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 400, machos: 200, femeas: 200, solos: 400 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "jacaré_americano": { 
-        maxScore: "492", 
-        maxWeightEstimate: "416-530 KG", 
-        animalClass: "7", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 150, machos: 105, femeas: 45, solos: 150 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 08:00' },
-            { type: 'rest', time: '08:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    }
-},
-"new_england_mountains": {
-    "alce": { 
-        maxScore: "274.99", 
-        maxWeightEstimate: "545-620 KG", 
-        animalClass: "8", 
-        maxLevel: "5 (Médio)",
-        population: { total: 471, machos: 201, femeas: 270, zonasGrupo: 76, solos: 200 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 08:00' },
-            { type: 'rest', time: '08:00 - 12:00' },
-            { type: 'drink', time: '12:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "codorniz_da_virgínia": { 
-        maxScore: "238", 
-        maxWeightEstimate: "0 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 235, machos: 107, femeas: 128, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 10:00' },
-            { type: 'rest', time: '10:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "coelho_da_flórida": { 
-        maxScore: "1.97", 
-        maxWeightEstimate: "1-2 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 400, machos: 200, femeas: 200, solos: 400 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "faisão_de_pescoço_anelado": { 
-        maxScore: "20.29", 
-        maxWeightEstimate: "2-3 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 245, machos: 82, femeas: 163, zonasGrupo: 31, solos: 50 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'eat', time: '08:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "marrequinha_americana": { 
-        maxScore: "480", 
-        maxWeightEstimate: "0 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 394, machos: 129, femeas: 265, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "pato_olho_de_ouro": { 
-        maxScore: "1230", 
-        maxWeightEstimate: "0-1 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 391, machos: 128, femeas: 263, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "pato_real": { 
-        maxScore: "19.61", 
-        maxWeightEstimate: "1-2 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 389, machos: 131, femeas: 258, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "peru_selvagem": { 
-        maxScore: "4.6", 
-        maxWeightEstimate: "9-11 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 332, machos: 115, femeas: 217, solos: 70 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "guaxinim_comum": { 
-        maxScore: "12", 
-        maxWeightEstimate: "10-13 KG", 
-        animalClass: "2", 
-        maxLevel: "5 (Médio)",
-        population: { total: 251, machos: 125, femeas: 126, solos: 120 },
-        schedules: [
-            { type: 'drink', time: '00:00 - 03:00' },
-            { type: 'eat', time: '03:00 - 06:00' },
-            { type: 'rest', time: '06:00 - 10:00' },
-            { type: 'eat', time: '10:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "lince_pardo": { 
-        maxScore: "27.68", 
-        maxWeightEstimate: "35-45 KG", 
-        animalClass: "2", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 100, machos: 60, femeas: 40, solos: 100 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 03:00' },
-            { type: 'drink', time: '03:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 09:00' },
-            { type: 'rest', time: '09:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-   "raposa_cinzenta": {
-        maxScore: "6.43",
-        maxWeightEstimate: "5-6 KG",
-        animalClass: "2",
-        maxLevel: "9 (Lendário)",
-        population: { total: 150, machos: 60, femeas: 90, solos: 110 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 17:00' },
-            { type: 'drink', time: '17:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "veado_de_cauda_branca": {
-        maxScore: "255.09",
-        maxWeightEstimate: "75-100 KG",
-        animalClass: "4",
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 592, machos: 297, femeas: 295, solos: 50 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 08:00' },
-            { type: 'drink', time: '08:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "urso_negro": {
-    maxScore: "22.8",
-    maxWeightEstimate: "227-290 KG",
-    animalClass: "7",
-    maxLevel: "9 (Lendário)",
-    population: { total: 200, machos: 70, femeas: 130, zonas: 200, solos: 200 },
-    schedules: [
-        { type: 'eat', time: '00:00 - 04:00' },
-        { type: 'drink', time: '04:00 - 08:00' },
-        { type: 'rest', time: '08:00 - 20:00' },
-        { type: 'eat', time: '20:00 - 24:00' }
-    ]
-},
-    "coiote": {
-        maxScore: "56.87",
-        maxWeightEstimate: "24-27 KG",
-        animalClass: "2",
-        maxLevel: "9 (Lendário)",
-        population: { total: 100, machos: 40, femeas: 60, solos: 100 },
-        schedules: [
-            { type: 'drink', time: '00:00 - 03:00' },
-            { type: 'eat', time: '03:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 24:00' }
-        ]
-    },
-    "raposa_vermelha": {
-        maxScore: "14.05",
-        maxWeightEstimate: "12-15 KG",
-        animalClass: "2",
-        maxLevel: "9 (Lendário)",
-        population: { total: 150, machos: 60, femeas: 90, zonasGrupo: 25, solos: 100 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 17:00' },
-            { type: 'drink', time: '17:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    }
-},
-"parque_fernando": {
-    "veado_vermelho": { 
-        maxScore: "251.07", 
-        maxWeightEstimate: "210-240 KG", 
-        animalClass: "6", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 592, machos: 189, femeas: 403, zonasGrupo: 65, solos: 96 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'drink', time: '06:00 - 10:00' },
-            { type: 'rest', time: '10:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "marreca_carijó": { 
-        maxScore: "4.62", 
-        maxWeightEstimate: "0 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 235, machos: 107, femeas: 128, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 10:00' },
-            { type: 'rest', time: '10:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "caititu": { 
-        maxScore: "144.25", 
-        maxWeightEstimate: "26-31 KG", 
-        animalClass: "3", 
-        maxLevel: "5 (Médio)",
-        population: { total: 391, machos: 190, femeas: 201, solos: 20 },
-        schedules: [
-            { type: 'drink', time: '00:00 - 03:00' },
-            { type: 'rest', time: '03:00 - 07:00' },
-            { type: 'eat', time: '07:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 17:00' },
-            { type: 'rest', time: '17:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "veado_mula": { 
-        maxScore: "312.17", 
-        maxWeightEstimate: "175-210 KG", 
-        animalClass: "5", 
-        maxLevel: "5 (Médio)",
-        population: { total: 581, machos: 280, femeas: 301, zonasGrupo: 51, solos: 200 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 15:00' },
-            { type: 'drink', time: '15:00 - 18:00' },
-            { type: 'rest', time: '18:00 - 21:00' },
-            { type: 'eat', time: '21:00 - 24:00' }
-        ]
-    },
-    "onça_parda": { 
-        maxScore: "39", 
-        maxWeightEstimate: "86-105 KG", 
-        animalClass: "5", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 200, machos: 100, femeas: 100, solos: 200 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 06:00' },
-            { type: 'rest', time: '06:00 - 15:00' },
-            { type: 'eat', time: '15:00 - 18:00' },
-            { type: 'rest', time: '18:00 - 21:00' },
-            { type: 'drink', time: '21:00 - 24:00' }
-        ]
-    },
-    "antílope_negro": { 
-        maxScore: "132.26", 
-        maxWeightEstimate: "44-51 KG", 
-        animalClass: "3", 
-        maxLevel: "5 (Médio)",
-        population: { total: 297, machos: 98, femeas: 199, solos: 100 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 15:00' },
-            { type: 'eat', time: '15:00 - 18:00' },
-            { type: 'drink', time: '18:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "búfalo_dágua": { 
-        maxScore: "167.54", 
-        maxWeightEstimate: "1067-1250 KG", 
-        animalClass: "9", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 401, machos: 141, femeas: 260, solos: 10 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 12:00' },
-            { type: 'drink', time: '12:00 - 15:00' },
-            { type: 'eat', time: '15:00 - 18:00' },
-            { type: 'rest', time: '18:00 - 24:00' }
-        ]
-    },
-    "chital": { 
-        maxScore: "217.29", 
-        maxWeightEstimate: "67-75 KG", 
-        animalClass: "3", 
-        maxLevel: "5 (Médio)",
-        population: { total: 593, machos: 310, femeas: 283, solos: 125 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 03:00' },
-            { type: 'drink', time: '03:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 21:00' },
-            { type: 'eat', time: '21:00 - 24:00' }
-        ]
-    }
-},
-"rancho_del_arroyo": {
-    "veado_mula": { 
-        maxScore: "312.17", 
-        maxWeightEstimate: "175-210 KG", 
-        animalClass: "5", 
-        maxLevel: "5 (Médio)",
-        population: { total: 291, machos: 139, femeas: 152, zonasGrupo: 25, solos: 100 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 15:00' },
-            { type: 'drink', time: '15:00 - 18:00' },
-            { type: 'rest', time: '18:00 - 21:00' },
-            { type: 'eat', time: '21:00 - 24:00' }
-        ]
-    },
-    "veado_de_cauda_branca": { 
-        maxScore: "255.09", 
-        maxWeightEstimate: "75-100 KG", 
-        animalClass: "4", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 288, machos: 145, femeas: 143, zonasGrupo: 52, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 08:00' },
-            { type: 'drink', time: '08:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "carneiro_selvagem": { 
-        maxScore: "196.93", 
-        maxWeightEstimate: "132-160 KG", 
-        animalClass: "5", 
-        maxLevel: "5 (Médio)",
-        population: { total: 396, machos: 198, femeas: 198, solos: 20 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 08:00' },
-            { type: 'eat', time: '08:00 - 12:00' },
-            { type: 'drink', time: '12:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "antilocapra": { 
-        maxScore: "108", 
-        maxWeightEstimate: "57-65 KG", 
-        animalClass: "3", 
-        maxLevel: "5 (Médio)",
-        population: { total: 541, machos: 279, femeas: 262, solos: 50 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 18:00' },
-            { type: 'drink', time: '18:00 - 21:00' },
-            { type: 'eat', time: '21:00 - 24:00' }
-        ]
-    },
-    "caititu": { 
-        maxScore: "144.25", 
-        maxWeightEstimate: "26-31 KG", 
-        animalClass: "3", 
-        maxLevel: "5 (Médio)",
-        population: { total: 391, machos: 190, femeas: 201, solos: 20 },
-        schedules: [
-            { type: 'drink', time: '00:00 - 03:00' },
-            { type: 'rest', time: '03:00 - 07:00' },
-            { type: 'eat', time: '07:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 17:00' },
-            { type: 'rest', time: '17:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "coiote": { 
-        maxScore: "56.87", 
-        maxWeightEstimate: "24-27 KG", 
-        animalClass: "2", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 200, machos: 100, femeas: 100, solos: 150 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 21:00' },
-            { type: 'drink', time: '21:00 - 24:00' }
-        ]
-    },
-    "lince_pardo_do_méxico": { 
-        maxScore: "27.68", 
-        maxWeightEstimate: "35-45 KG", 
-        animalClass: "2", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 100, machos: 60, femeas: 40, solos: 100 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 03:00' },
-            { type: 'drink', time: '03:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 09:00' },
-            { type: 'rest', time: '09:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "peru_selvagem_do_rio_grande": { 
-        maxScore: "4.62", 
-        maxWeightEstimate: "9-11 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 332, machos: 115, femeas: 217, solos: 70 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "faisão_de_pescoço_anelado": { 
-        maxScore: "20.29", 
-        maxWeightEstimate: "2-3 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 249, machos: 84, femeas: 165, zonasGrupo: 34, solos: 50 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'eat', time: '08:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "lebre_antílope": { 
-        maxScore: "6.33", 
-        maxWeightEstimate: "3-4 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 450, machos: 225, femeas: 225, solos: 450 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    }
-},
-"salzwiesen": {
-   "coelho_europeu": { 
-        maxScore: "2.42", 
-        maxWeightEstimate: "2 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 158, machos: 58, femeas: 100, zonasGrupo: 19, solos: 40 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "frisada": { 
-        maxScore: "1050", 
-        maxWeightEstimate: "0-1 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 395, machos: 130, femeas: 265, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "galo_lira": { 
-        maxScore: "120", 
-        maxWeightEstimate: "0-1 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 345, machos: 110, femeas: 235, solos: 50 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "guaxinim_comum": { 
-        maxScore: "12", 
-        maxWeightEstimate: "10-13 KG", 
-        animalClass: "2", 
-        maxLevel: "5 (Médio)",
-        population: { total: 251, machos: 125, femeas: 126, solos: 120 },
-        schedules: [
-            { type: 'drink', time: '00:00 - 03:00' },
-            { type: 'eat', time: '03:00 - 06:00' },
-            { type: 'rest', time: '06:00 - 10:00' },
-            { type: 'eat', time: '10:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "raposa_vermelha": { 
-        maxScore: "14.05", 
-        maxWeightEstimate: "12-15 KG", 
-        animalClass: "2", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 350, machos: 150, femeas: 200, zonasGrupo: 75, solos: 200 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 17:00' },
-            { type: 'drink', time: '17:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "ganso_campestre_da_tundra": { 
-        maxScore: "3.16", 
-        maxWeightEstimate: "2-3 KG", 
-        animalClass: "1", 
-        maxLevel: "5 (Médio)",
-        population: { total: 350, machos: 120, femeas: 230, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "faisão_de_pescoço_anelado": { 
-        maxScore: "20.29", 
-        maxWeightEstimate: "2-3 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 245, machos: 81, femeas: 164, solos: 50 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'eat', time: '08:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "cão_guaxinim": { 
-        maxScore: "9.29", 
-        maxWeightEstimate: "8-10 KG", 
-        animalClass: "2", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 100, machos: 40, femeas: 60, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 07:00' },
-            { type: 'eat', time: '07:00 - 10:00' },
-            { type: 'drink', time: '10:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 24:00' }
-        ]
-    },
-    "ganso_bravo": { 
-        maxScore: "3.85", 
-        maxWeightEstimate: "3-4 KG", 
-        animalClass: "1", 
-        maxLevel: "5 (Médio)",
-        population: { total: 375, machos: 125, femeas: 250, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "marrequinha_comum": { 
-        maxScore: "354", 
-        maxWeightEstimate: "0 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 394, machos: 129, femeas: 265, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "pato_olho_de_ouro": { 
-        maxScore: "1230", 
-        maxWeightEstimate: "0-1 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 391, machos: 128, femeas: 263, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "pato_real": { 
-        maxScore: "19.61", 
-        maxWeightEstimate: "1-2 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 389, machos: 131, femeas: 258, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "piadeira": { 
-        maxScore: "905", 
-        maxWeightEstimate: "0 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 393, machos: 125, femeas: 268, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "zarro_negrinha": { 
-        maxScore: "963", 
-        maxWeightEstimate: "0-1 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 392, machos: 132, femeas: 260, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "zarro_castanho": { 
-        maxScore: "1050", 
-        maxWeightEstimate: "0-1 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 395, machos: 130, femeas: 265, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    }
-},
-"silver_ridge_peaks": {
-    "antilocapra": { 
-        maxScore: "108", 
-        maxWeightEstimate: "57-65 KG", 
-        animalClass: "3", 
-        maxLevel: "5 (Médio)",
-        population: { total: 298, machos: 141, femeas: 157, zonasGrupo: 27, solos: 100 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 18:00' },
-            { type: 'drink', time: '18:00 - 21:00' },
-            { type: 'eat', time: '21:00 - 24:00' }
-        ]
-    },
-    "carneiro_selvagem": { 
-        maxScore: "196.93", 
-        maxWeightEstimate: "132-160 KG", 
-        animalClass: "5", 
-        maxLevel: "5 (Médio)",
-        population: { total: 396, machos: 198, femeas: 198, solos: 20 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 08:00' },
-            { type: 'eat', time: '08:00 - 12:00' },
-            { type: 'drink', time: '12:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "bisão_das_planícies": { 
-        maxScore: "183.5", 
-        maxWeightEstimate: "987-1200 KG", 
-        animalClass: "9", 
-        maxLevel: "5 (Médio)",
-        population: { total: 400, machos: 150, femeas: 250, solos: 10 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 08:00' },
-            { type: 'drink', time: '08:00 - 12:00' },
-            { type: 'eat', time: '12:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "cabra_da_montanha": { 
-        maxScore: "107.67", 
-        maxWeightEstimate: "120-145 KG", 
-        animalClass: "4", 
-        maxLevel: "5 (Médio)",
-        population: { total: 350, machos: 175, femeas: 175, solos: 30 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 10:00' },
-            { type: 'drink', time: '10:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "veado_mula": { 
-        maxScore: "312.17", 
-        maxWeightEstimate: "175-210 KG", 
-        animalClass: "5", 
-        maxLevel: "5 (Médio)",
-        population: { total: 582, machos: 279, femeas: 303, solos: 200 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 15:00' },
-            { type: 'drink', time: '15:00 - 18:00' },
-            { type: 'rest', time: '18:00 - 21:00' },
-            { type: 'eat', time: '21:00 - 24:00' }
-        ]
-    },
-    "onça_parda": { 
-        maxScore: "39", 
-        maxWeightEstimate: "86-105 KG", 
-        animalClass: "5", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 200, machos: 100, femeas: 100, solos: 200 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 06:00' },
-            { type: 'rest', time: '06:00 - 15:00' },
-            { type: 'eat', time: '15:00 - 18:00' },
-            { type: 'rest', time: '18:00 - 21:00' },
-            { type: 'drink', time: '21:00 - 24:00' }
-        ]
-    },
-     "urso_negro": {
-    maxScore: "22.8",
-    maxWeightEstimate: "227-290 KG",
-    animalClass: "7",
-    maxLevel: "9 (Lendário)",
-    population: { total: 200, machos: 70, femeas: 130, zonas: 200, solos: 200 },
-    schedules: [
-        { type: 'eat', time: '00:00 - 04:00' },
-        { type: 'drink', time: '04:00 - 08:00' },
-        { type: 'rest', time: '08:00 - 20:00' },
-        { type: 'eat', time: '20:00 - 24:00' }
-    ]
-},
-    "veado_das_montanhas_rochosas": { 
-        maxScore: "481.41", 
-        maxWeightEstimate: "410-480 KG", 
-        animalClass: "7", 
-        maxLevel: "5 (Médio)",
-        population: { total: 450, machos: 200, femeas: 250, solos: 50 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 08:00' },
-            { type: 'drink', time: '08:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "peru_merriami": { 
-        maxScore: "4.62", 
-        maxWeightEstimate: "9-11 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 332, machos: 115, femeas: 217, solos: 70 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    }
-},
-"sundarpatan": {
-    "antílope_negro": { 
-        maxScore: "132.26", 
-        maxWeightEstimate: "44-51 KG", 
-        animalClass: "3", 
-        maxLevel: "5 (Médio)",
-        population: { total: 297, machos: 98, femeas: 199, solos: 100 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 15:00' },
-            { type: 'eat', time: '15:00 - 18:00' },
-            { type: 'drink', time: '18:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "ganso_bravo": { 
-        maxScore: "3.85", 
-        maxWeightEstimate: "3-4 KG", 
-        animalClass: "1", 
-        maxLevel: "5 (Médio)",
-        population: { total: 800, machos: 266, femeas: 534, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "lebre_peluda": { 
-        maxScore: "3.28", 
-        maxWeightEstimate: "2-3 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 391, machos: 200, femeas: 191, solos: 100 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 24:00' }
-        ]
-    },
-    "muntíaco_vermelho_do_norte": { 
-        maxScore: "35.24", 
-        maxWeightEstimate: "23-28 KG", 
-        animalClass: "2", 
-        maxLevel: "5 (Médio)",
-        population: { total: 100, machos: 45, femeas: 55, solos: 40 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 03:00' },
-            { type: 'eat', time: '03:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 15:00' },
-            { type: 'drink', time: '15:00 - 18:00' },
-            { type: 'rest', time: '18:00 - 24:00' }
-        ]
-    },
-    "raposa_tibetana": { 
-        maxScore: "6.37", 
-        maxWeightEstimate: "5-6 KG", 
-        animalClass: "2", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 200, machos: 80, femeas: 120, solos: 120 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 03:00' },
-            { type: 'rest', time: '03:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 09:00' },
-            { type: 'rest', time: '09:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "tahr": { 
-        maxScore: "101.87", 
-        maxWeightEstimate: "117-140 KG", 
-        animalClass: "4", 
-        maxLevel: "5 (Médio)",
-        population: { total: 299, machos: 148, femeas: 151, zonasGrupo: 48, solos: 30 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 07:00' },
-            { type: 'eat', time: '07:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "carneiro_azul": { 
-        maxScore: "154.08", 
-        maxWeightEstimate: "65-75 KG", 
-        animalClass: "4", 
-        maxLevel: "5 (Médio)",
-        population: { total: 390, machos: 191, femeas: 199, solos: 100 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'drink', time: '14:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "cervo_do_pântano": { 
-        maxScore: "226.05", 
-        maxWeightEstimate: "242-280 KG", 
-        animalClass: "6", 
-        maxLevel: "5 (Médio)",
-        population: { total: 290, machos: 112, femeas: 178, solos: 20 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 03:00' },
-            { type: 'eat', time: '03:00 - 09:00' },
-            { type: 'rest', time: '09:00 - 12:00' },
-            { type: 'drink', time: '12:00 - 15:00' },
-            { type: 'eat', time: '15:00 - 24:00' }
-        ]
-    },
-    "nilgó": { 
-        maxScore: "94.89", 
-        maxWeightEstimate: "256-308 KG", 
-        animalClass: "6", 
-        maxLevel: "5 (Médio)",
-        population: { total: 249, machos: 101, femeas: 148, solos: 10 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 08:00' },
-            { type: 'drink', time: '08:00 - 12:00' },
-            { type: 'eat', time: '12:00 - 16:00' },
-            { type: 'rest', time: '16:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "búfalo_dágua": { 
-        maxScore: "167.54", 
-        maxWeightEstimate: "1067-1250 KG", 
-        animalClass: "9", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 375, machos: 140, femeas: 235, solos: 10 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 12:00' },
-            { type: 'drink', time: '12:00 - 15:00' },
-            { type: 'eat', time: '15:00 - 18:00' },
-            { type: 'rest', time: '18:00 - 24:00' }
-        ]
-    },
-    "leopardo_das_neves": { 
-        maxScore: "29", 
-        maxWeightEstimate: "63-75 KG", 
-        animalClass: "4", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 10, machos: 5, femeas: 5, solos: 10 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 03:00' },
-            { type: 'eat', time: '03:00 - 06:00' },
-            { type: 'rest', time: '06:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 18:00' },
-            { type: 'eat', time: '18:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "iaque_selvagem": { 
-        maxScore: "273.23", 
-        maxWeightEstimate: "1025-1200 KG", 
-        animalClass: "9", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 197, machos: 80, femeas: 117, solos: 20 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 08:00' },
-            { type: 'drink', time: '08:00 - 12:00' },
-            { type: 'eat', time: '12:00 - 16:00' },
-            { type: 'rest', time: '16:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "tigre_de_bengala": { 
-        maxScore: "57", 
-        maxWeightEstimate: "272-324 KG", 
-        animalClass: "9", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 16, machos: 8, femeas: 8, solos: 16 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'drink', time: '04:00 - 07:00' },
-            { type: 'eat', time: '07:00 - 10:00' },
-            { type: 'rest', time: '10:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 17:00' },
-            { type: 'rest', time: '17:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    }
-},
-"te_awaroa": {
-   "veado_vermelho": { 
-        maxScore: "251.07", 
-        maxWeightEstimate: "210-240 KG", 
-        animalClass: "6", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 398, machos: 140, femeas: 258, zonasGrupo: 43, solos: 75 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'drink', time: '06:00 - 10:00' },
-            { type: 'rest', time: '10:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "gamo": { 
-        maxScore: "249.99", 
-        maxWeightEstimate: "82-100 KG", 
-        animalClass: "4", 
-        maxLevel: "5 (Médio)",
-        population: { total: 193, machos: 75, femeas: 118, zonasGrupo: 26, solos: 40 },
-        schedules: [ //
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 10:00' },
-            { type: 'drink', time: '10:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "cabra_selvagem": { 
-        maxScore: "208.71", 
-        maxWeightEstimate: "43-50 KG", 
-        animalClass: "3", 
-        maxLevel: "5 (Médio)",
-        population: { total: 216, machos: 90, femeas: 126, solos: 10 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 15:00' },
-            { type: 'drink', time: '15:00 - 18:00' },
-            { type: 'eat', time: '18:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "porco_selvagem": { 
-        maxScore: "144.25", 
-        maxWeightEstimate: "161-205 KG", 
-        animalClass: "5", 
-        maxLevel: "5 (Médio)",
-        population: { total: 195, machos: 106, femeas: 89, solos: 20 }, 
-        schedules: [ 
-            { type: 'rest', time: '00:00 - 03:00' },
-            { type: 'drink', time: '03:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 10:00' },
-            { type: 'rest', time: '10:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "cervo_sika": { 
-        maxScore: "198.74", 
-        maxWeightEstimate: "62-75 KG", 
-        animalClass: "4", 
-        maxLevel: "5 (Médio)",
-        population: { total: 148, machos: 60, femeas: 88, solos: 30 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 10:00' },
-            { type: 'drink', time: '10:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "tahr": { 
-        maxScore: "101.87", 
-        maxWeightEstimate: "117-140 KG", 
-        animalClass: "4", 
-        maxLevel: "4 (Fácil)",
-        population: { total: 154, machos: 80, femeas: 74, zonasGrupo: 27, solos: 15 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 07:00' },
-            { type: 'eat', time: '07:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "peru_merriami": { 
-        maxScore: "4.62", 
-        maxWeightEstimate: "9-11 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 200, machos: 70, femeas: 130, solos: 40 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "camurça": { 
-        maxScore: "58", 
-        maxWeightEstimate: "57-65 KG", 
-        animalClass: "3", 
-        maxLevel: "5 (Médio)",
-        population: { total: 118, machos: 40, femeas: 78, solos: 25 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' },
-            
-        ]
-    },
-    "coelho_europeu": { 
-        maxScore: "2.42", 
-        maxWeightEstimate: "2 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 250, machos: 100, femeas: 150, solos: 250 },
-        schedules: [
-            
-            { type: 'eat', time: '05:00 - 09:00' },
-            { type: 'eat', time: '12:00 - 16:00' },
-            { type: 'eat', time: '18:00 - 22:00' },
-            
-        ]
-    },
-    "pato_real": { 
-        maxScore: "19.61", 
-        maxWeightEstimate: "1-2 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 797, machos: 265, femeas: 532,  },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    }
-},
-"vurhonga_savanna": {
-    "chacal_listrado": { 
-        maxScore: "29.10", 
-        maxWeightEstimate: "12-14 KG", 
-        animalClass: "2", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 145, machos: 60, femeas: 85, solos: 60 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 06:00' },
-            { type: 'rest', time: '06:00 - 18:00' },
-            { type: 'eat', time: '18:00 - 24:00' }
-        ]
-    },
-    "lebre_nuca_dourada": { 
-        maxScore: "5.37", 
-        maxWeightEstimate: "4-5 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 396, machos: 179, femeas: 217, solos: 220 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 06:00' },
-            { type: 'rest', time: '06:00 - 18:00' },
-            { type: 'eat', time: '18:00 - 24:00' }
-        ]
-    },
-    "piadeira": { 
-        maxScore: "905", 
-        maxWeightEstimate: "0 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 796, machos: 262, femeas: 534, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "cudo_menor": { 
-        maxScore: "151.64", 
-        maxWeightEstimate: "91-105 KG", 
-        animalClass: "4", 
-        maxLevel: "5 (Médio)",
-        population: { total: 319, machos: 140, femeas: 179, solos: 140 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 18:00' },
-            { type: 'drink', time: '18:00 - 21:00' },
-            { type: 'eat', time: '21:00 - 24:00' }
-        ]
-    },
-    "cabra_de_leque": { 
-        maxScore: "78.55", 
-        maxWeightEstimate: "38-42 KG", 
-        animalClass: "3", 
-        maxLevel: "5 (Médio)",
-        population: { total: 276, machos: 101, femeas: 175, solos: 70 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 14:00' },
-            { type: 'rest', time: '14:00 - 18:00' },
-            { type: 'eat', time: '18:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "javali_africano": { 
-        maxScore: "58.19", 
-        maxWeightEstimate: "123-150 KG", 
-        animalClass: "4", 
-        maxLevel: "5 (Médio)",
-        population: { total: 290, machos: 150, femeas: 140, solos: 100 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 15:00' },
-            { type: 'drink', time: '15:00 - 18:00' },
-            { type: 'rest', time: '18:00 - 24:00' }
-        ]
-    },
-    "gnu_de_cauda_preta": { 
-        maxScore: "37.69", 
-        maxWeightEstimate: "265-290 KG", 
-        animalClass: "6", 
-        maxLevel: "5 (Médio)",
-        population: { total: 260, machos: 107, femeas: 153, solos: 70 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 03:00' },
-            { type: 'eat', time: '03:00 - 06:00' },
-            { type: 'drink', time: '06:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 15:00' },
-            { type: 'eat', time: '15:00 - 18:00' },
-            { type: 'rest', time: '18:00 - 24:00' }
-        ]
-    },
-    "búfalo_africano": { 
-        maxScore: "151.35", 
-        maxWeightEstimate: "802-950 KG", 
-        animalClass: "9", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 392, machos: 132, femeas: 260, solos: 10 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 09:00' },
-            { type: 'drink', time: '09:00 - 12:00' },
-            { type: 'eat', time: '12:00 - 18:00' },
-            { type: 'rest', time: '18:00 - 24:00' }
-        ]
-    },
-    "leão": { 
-        maxScore: "48.50", 
-        maxWeightEstimate: "236-270 KG", 
-        animalClass: "9", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 60, machos: 30, femeas: 30, solos: 60 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 08:00' },
-            { type: 'rest', time: '08:00 - 12:00' },
-            { type: 'drink', time: '12:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 24:00' }
-        ]
-    },
-    "órix_do_cabo": { 
-        maxScore: "337.59", 
-        maxWeightEstimate: "210-240 KG", 
-        animalClass: "6", 
-        maxLevel: "5 (Médio)",
-        population: { total: 220, machos: 90, femeas: 130, solos: 60 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 03:00' },
-            { type: 'drink', time: '03:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 10:00' },
-            { type: 'rest', time: '10:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    }
-},
-"yukon_valley": {
-        "caribu": { 
-        maxScore: "430.23", 
-        maxWeightEstimate: "161-190 KG", 
-        animalClass: "6", 
-        maxLevel: "5 (Médio)",
-        population: { total: 574, machos: 220, femeas: 354, solos: 125 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'drink', time: '04:00 - 08:00' },
-            { type: 'eat', time: '08:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "ganso_do_canadá": { 
-        maxScore: "8.59", 
-        maxWeightEstimate: "8-9 KG", 
-        animalClass: "1", 
-        maxLevel: "5 (Médio)",
-        population: { total: 788, machos: 267, femeas: 521, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "alce": { 
-        maxScore: "274.99", 
-        maxWeightEstimate: "545-620 KG", 
-        animalClass: "8", 
-        maxLevel: "5 (Médio)",
-        population: { total: 583, machos: 240, femeas: 343, zonasGrupo: 94, solos: 250 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 08:00' },
-            { type: 'rest', time: '08:00 - 12:00' },
-            { type: 'drink', time: '12:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "urso_pardo": { 
-        maxScore: "66.94", 
-        maxWeightEstimate: "551-680 KG", 
-        animalClass: "8", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 250, machos: 100, femeas: 150, solos: 150 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 04:00' },
-            { type: 'drink', time: '04:00 - 08:00' },
-            { type: 'rest', time: '08:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "lobo_cinzento": { 
-        maxScore: "39", 
-        maxWeightEstimate: "67-80 KG", 
-        animalClass: "5", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 191, machos: 104, femeas: 87, zonasGrupo: 30, solos: 20 },
-        schedules: [
-            { type: 'drink', time: '00:00 - 03:00' },
-            { type: 'eat', time: '03:00 - 06:00' },
-            { type: 'rest', time: '06:00 - 18:00' },
-            { type: 'eat', time: '18:00 - 24:00' }
-        ]
-    },
-    "bisão_das_planícies": { 
-        maxScore: "183.5", 
-        maxWeightEstimate: "987-1200 KG", 
-        animalClass: "9", 
-        maxLevel: "5 (Médio)",
-        population: { total: 475, machos: 181, femeas: 294, solos: 20 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 08:00' },
-            { type: 'drink', time: '08:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "raposa_vermelha": { 
-        maxScore: "14.05", 
-        maxWeightEstimate: "12-15 KG", 
-        animalClass: "2", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 250, machos: 99, femeas: 151, zonasGrupo: 50, solos: 150 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 17:00' },
-            { type: 'drink', time: '17:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    },
-    "pato_arlequim": { 
-        maxScore: "7.23", 
-        maxWeightEstimate: "0 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 794, machos: 259, femeas: 535, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    }
-},
     "askiy_ridge": {
-    "alce": { 
-        maxScore: "274.99", 
-        maxWeightEstimate: "545-620 KG", 
-        animalClass: "8", 
-        maxLevel: "5 (Médio)",
-        population: { total: 341, machos: 140, femeas: 201, zonasGrupo: 70, solos: 100 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 08:00' },
-            { type: 'rest', time: '08:00 - 12:00' },
-            { type: 'drink', time: '12:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
+        "alce": {
+            "maxScore": "274.99",
+            "maxWeightEstimate": "545-620 KG",
+            "animalClass": "8",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 350,
+                "machos": 140,
+                "femeas": 210,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "veado_de_cauda_branca": {
+            "maxScore": "255.09",
+            "maxWeightEstimate": "75-100 KG",
+            "animalClass": "4",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 300,
+                "machos": 150,
+                "femeas": 150,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 24:00"
+                }
+            ]
+        },
+        "faisão_de_pescoço_anelado": {
+            "maxScore": "20.29",
+            "maxWeightEstimate": "2-3 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 250,
+                "machos": 85,
+                "femeas": 165,
+                "solos": 50
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "caribu_da_floresta_boreal": {
+            "maxScore": "430.23",
+            "maxWeightEstimate": "161-190 KG",
+            "animalClass": "6",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 150,
+                "machos": 60,
+                "femeas": 90,
+                "solos": 50
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "urso_negro": {
+            "maxScore": "22.8",
+            "maxWeightEstimate": "227-290 KG",
+            "animalClass": "7",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 200,
+                "machos": 70,
+                "femeas": 130,
+                "zonas": 200,
+                "solos": 200
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "08:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "veado_mula": {
+            "maxScore": "311.95",
+            "maxWeightEstimate": "175-210 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 200,
+                "machos": 90,
+                "femeas": 110,
+                "solos": 50
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 15:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "bisão_da_floresta": {
+            "maxScore": "158",
+            "maxWeightEstimate": "1112-1350 KG",
+            "animalClass": "9",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 320,
+                "machos": 120,
+                "femeas": 200,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "cabra_da_montanha": {
+            "maxScore": "107.67",
+            "maxWeightEstimate": "120-145 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 150,
+                "machos": 60,
+                "femeas": 90,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "antilocapra": {
+            "maxScore": "111.70",
+            "maxWeightEstimate": "57-65 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 200,
+                "machos": 110,
+                "femeas": 90,
+                "solos": 40
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "tetraz_azul": {
+            "maxScore": "151",
+            "maxWeightEstimate": "1.38-1.60 kg",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 250,
+                "machos": 125,
+                "femeas": 125,
+                "solos": 250
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "pato_real": {
+            "maxScore": "19.61",
+            "maxWeightEstimate": "1-2 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 405,
+                "machos": 135,
+                "femeas": 270,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "pato_carolino": {
+            "maxScore": "670",
+            "maxWeightEstimate": "0.67-0.7 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 405,
+                "machos": 135,
+                "femeas": 270,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "marreca_arrebio": {
+            "maxScore": "1040",
+            "maxWeightEstimate": "0-1 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 405,
+                "machos": 135,
+                "femeas": 270,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "ganso_do_canadá": {
+            "maxScore": "8.59",
+            "maxWeightEstimate": "8-9 KG",
+            "animalClass": "1",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 810,
+                "machos": 270,
+                "femeas": 540,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "ganso_das_neves": {
+            "maxScore": "3.85",
+            "maxWeightEstimate": "3-4 KG",
+            "animalClass": "1",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 810,
+                "machos": 270,
+                "femeas": 540,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "lobo_cinzento": {
+            "maxScore": "39",
+            "maxWeightEstimate": "67-80 KG",
+            "animalClass": "6",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 200,
+                "machos": 110,
+                "femeas": 90,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "carneiro_selvagem": {
+            "maxScore": "196.99",
+            "maxWeightEstimate": "132-143 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 100,
+                "machos": 40,
+                "femeas": 60,
+                "solos": 10
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 09:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "09:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "castor_norte_americano": {
+            "maxScore": "30.40",
+            "maxWeightEstimate": "28-32 KG",
+            "animalClass": "2",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 80,
+                "machos": 40,
+                "femeas": 40,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 12:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "cervo_canadense": {
+            "maxScore": "457.57",
+            "maxWeightEstimate": "437-450 KG",
+            "animalClass": "7",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 550,
+                "machos": 220,
+                "femeas": 330,
+                "solos": 60
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        }
     },
-   "veado_de_cauda_branca": { 
-
-        maxScore: "255.09", 
-
-        maxWeightEstimate: "75-100 KG", 
-
-        animalClass: "4", 
-
-        maxLevel: "3 (Muito Fácil)",
-
-        population: { total: 295, machos: 145, femeas: 150, zonasGrupo: 56, solos: 0 },
-
-        schedules: [
-
-            { type: 'rest', time: '00:00 - 04:00' },
-
-            { type: 'eat', time: '04:00 - 08:00' },
-
-            { type: 'drink', time: '08:00 - 12:00' },
-
-            { type: 'rest', time: '12:00 - 16:00' },
-
-            { type: 'eat', time: '16:00 - 20:00' },
-
-            { type: 'rest', time: '20:00 - 24:00' }
-
-        ]
-
+    "torr_nan_sithean": {
+        "veado_vermelho": {
+            "maxScore": "251.07",
+            "maxWeightEstimate": "210-240 KG",
+            "animalClass": "6",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 300,
+                "machos": 100,
+                "femeas": 200,
+                "solos": 50
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "gamo": {
+            "maxScore": "249.99",
+            "maxWeightEstimate": "82-100 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 160,
+                "machos": 70,
+                "femeas": 90,
+                "solos": 40
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "cabra_selvagem": {
+            "maxScore": "208.71",
+            "maxWeightEstimate": "43-50 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 300,
+                "machos": 120,
+                "femeas": 180,
+                "solos": 30
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 12:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "12:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "javali": {
+            "maxScore": "144.25",
+            "maxWeightEstimate": "186-240 KG",
+            "animalClass": "5",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 160,
+                "machos": 60,
+                "femeas": 100,
+                "solos": 10
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 24:00"
+                }
+            ]
+        },
+        "cervo_sika": {
+            "maxScore": "198.74",
+            "maxWeightEstimate": "62-75 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 340,
+                "machos": 130,
+                "femeas": 210,
+                "solos": 60
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "10:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "piadeira": {
+            "maxScore": "905",
+            "maxWeightEstimate": "0.905-0.95 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 810,
+                "machos": 270,
+                "femeas": 540,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "faisão_de_pescoço_anelado": {
+            "maxScore": "20.29",
+            "maxWeightEstimate": "2-3 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 190,
+                "machos": 60,
+                "femeas": 130,
+                "solos": 30
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "tetraz_vermelho": {
+            "maxScore": "72.75",
+            "maxWeightEstimate": "0-0.64 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 300,
+                "machos": 115,
+                "femeas": 185,
+                "solos": 90
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "galinhola_eurasiática": {
+            "maxScore": "41.03",
+            "maxWeightEstimate": "0-0.25 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 180,
+                "machos": 100,
+                "femeas": 80,
+                "solos": 180
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "vison_americano": {
+            "maxScore": "151",
+            "maxWeightEstimate": "0.7-1.60 KG",
+            "animalClass": "1",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 100,
+                "machos": 50,
+                "femeas": 50,
+                "solos": 100
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "marta_europeia": {
+            "maxScore": "208",
+            "maxWeightEstimate": "1-2.20 KG",
+            "animalClass": "1",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 320,
+                "machos": 160,
+                "femeas": 160,
+                "solos": 320
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "texugo_europeu": {
+            "maxScore": "16",
+            "maxWeightEstimate": "0-17 KG",
+            "animalClass": "2",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 320,
+                "machos": 160,
+                "femeas": 160,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "06:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "galo_lira": {
+            "maxScore": "120",
+            "maxWeightEstimate": "0-1 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 160,
+                "machos": 60,
+                "femeas": 100,
+                "solos": 20
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "lebre_da_eurásia": {
+            "maxScore": "5.6",
+            "maxWeightEstimate": "5-6 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 300,
+                "machos": 150,
+                "femeas": 150,
+                "solos": 300
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 13:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "13:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "corça": {
+            "maxScore": "81.86",
+            "maxWeightEstimate": "29-35 KG",
+            "animalClass": "3",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 340,
+                "machos": 130,
+                "femeas": 210,
+                "solos": 240
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "raposa_vermelha": {
+            "maxScore": "14.05",
+            "maxWeightEstimate": "12-15 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 350,
+                "machos": 150,
+                "femeas": 200,
+                "solos": 200
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 17:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "tetraz_grande": {
+            "maxScore": "4.65",
+            "maxWeightEstimate": "4.65-5 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 180,
+                "machos": 70,
+                "femeas": 110,
+                "solos": 90
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        }
     },
-    "faisão_de_pescoço_anelado": { 
-        maxScore: "20.29", 
-        maxWeightEstimate: "2-3 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 247, machos: 84, femeas: 163, zonasGrupo: 33, solos: 50 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'eat', time: '08:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "caribu_da_floresta_boreal": { 
-        maxScore: "430.23", 
-        maxWeightEstimate: "161-190 KG", 
-        animalClass: "6", 
-        maxLevel: "5 (Médio)",
-        population: { total: 145, machos: 55, femeas: 90, solos: 50 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 08:00' },
-            { type: 'rest', time: '08:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 20:00' },
-            { type: 'drink', time: '20:00 - 24:00' }
-        ]
-    },
-     "urso_negro": {
-    maxScore: "22.8",
-    maxWeightEstimate: "227-290 KG",
-    animalClass: "7",
-    maxLevel: "9 (Lendário)",
-    population: { total: 200, machos: 70, femeas: 130, zonas: 200, solos: 200 },
-    schedules: [
-        { type: 'eat', time: '00:00 - 04:00' },
-        { type: 'drink', time: '04:00 - 08:00' },
-        { type: 'rest', time: '08:00 - 20:00' },
-        { type: 'eat', time: '20:00 - 24:00' }
-    ]
-},
-    "veado_mula": { 
-        maxScore: "312.17", 
-        maxWeightEstimate: "175-210 KG", 
-        animalClass: "5", 
-        maxLevel: "5 (Médio)",
-        population: { total: 191, machos: 90, femeas: 101, zonasGrupo: 17, solos: 50 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 06:00' },
-            { type: 'rest', time: '06:00 - 15:00' },
-            { type: 'drink', time: '15:00 - 18:00' },
-            { type: 'rest', time: '18:00 - 21:00' },
-            { type: 'eat', time: '21:00 - 24:00' }
-        ]
-    },
-    "bisão_da_floresta": { 
-        maxScore: "158", 
-        maxWeightEstimate: "1112-1350 KG", 
-        animalClass: "9", 
-        maxLevel: "5 (Médio)",
-        population: { total: 308, machos: 109, femeas: 199, solos: 20 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 08:00' },
-            { type: 'drink', time: '08:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "cabra_da_montanha": { 
-        maxScore: "107.67", 
-        maxWeightEstimate: "120-145 KG", 
-        animalClass: "4", 
-        maxLevel: "5 (Médio)",
-        population: { total: 151, machos: 60, femeas: 91, solos: 20 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "antilocapra": { 
-        maxScore: "108", 
-        maxWeightEstimate: "57-65 KG", 
-        animalClass: "3", 
-        maxLevel: "5 (Médio)",
-        population: { total: 195, machos: 105, femeas: 90, solos: 40 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 12:00' },
-            { type: 'rest', time: '12:00 - 15:00' },
-            { type: 'eat', time: '15:00 - 18:00' },
-            { type: 'drink', time: '18:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "tetraz_azul": { 
-        maxScore: "151", 
-        maxWeightEstimate: "1.38-1.60 kg", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 250, machos: 125, femeas: 125, solos: 250 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    }, 
-    "pato_real": { 
-        maxScore: "19.61", 
-        maxWeightEstimate: "1-2 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 393, machos: 129, femeas: 264, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    }, 
-    "pato_carolino": { 
-        maxScore: "670", 
-        maxWeightEstimate: "0 kg", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 403, machos: 134, femeas: 269, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    }, 
-    "marreca_arrebio": { 
-        maxScore: "1040", 
-        maxWeightEstimate: "0-1 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 400, machos: 130, femeas: 270, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "ganso_do_canadá": { 
-        maxScore: "8.59", 
-        maxWeightEstimate: "8-9 KG", 
-        animalClass: "1", 
-        maxLevel: "5 (Médio)",
-        population: { total: 802, machos: 265, femeas: 537, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "ganso_das_neves": { 
-        maxScore: "3.85", 
-        maxWeightEstimate: "3-4 KG", 
-        animalClass: "1", 
-        maxLevel: "5 (Médio)",
-        population: { total: 795, machos: 259, femeas: 536, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "lobo_cinzento": { 
-        maxScore: "39", 
-        maxWeightEstimate: "67-80 KG", 
-        animalClass: "5", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 198, machos: 109, femeas: 89, solos: 20 },
-        schedules: [
-            { type: 'drink', time: '00:00 - 03:00' },
-            { type: 'eat', time: '03:00 - 06:00' },
-            { type: 'rest', time: '06:00 - 18:00' },
-            { type: 'eat', time: '18:00 - 24:00' }
-        ]
-    },
-    "carneiro_selvagem": { 
-        maxScore: "196.93", 
-        maxWeightEstimate: "132-160 KG", 
-        animalClass: "5", 
-        maxLevel: "5 (Médio)",
-        population: { total: 98, machos: 39, femeas: 59, solos: 10 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 03:00' },
-            { type: 'eat', time: '03:00 - 09:00' },
-            { type: 'rest', time: '09:00 - 12:00' },
-            { type: 'drink', time: '12:00 - 16:00' },
-            { type: 'eat', time: '16:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "castor_norte_americano": { 
-        maxScore: "30.40", 
-        maxWeightEstimate: "28-32 KG", 
-        animalClass: "2", 
-        maxLevel: "5 (Médio)",
-        population: { total: 80, machos: 40, femeas: 40, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'drink', time: '04:00 - 12:00' },
-            { type: 'eat', time: '12:00 - 16:00' },
-            { type: 'drink', time: '16:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
+    "intisuyu_peru": {
+        "jacaré_açu": {
+            "maxScore": "468",
+            "maxWeightEstimate": "459-500 KG",
+            "animalClass": "7",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 70,
+                "machos": 35,
+                "femeas": 35,
+                "solos": 70
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "04:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 24:00"
+                }
+            ]
+        },
+        "vicuña": {
+            "maxScore": "214",
+            "maxWeightEstimate": "55 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 500,
+                "machos": 260,
+                "femeas": 240,
+                "solos": 60
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "taruca": {
+            "maxScore": "101.66",
+            "maxWeightEstimate": "72 KG",
+            "animalClass": "3",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 360,
+                "machos": 170,
+                "femeas": 190,
+                "solos": 30
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "urso_de_óculos": {
+            "maxScore": "20.45",
+            "maxWeightEstimate": "200 KG",
+            "animalClass": "6",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 170,
+                "machos": 85,
+                "femeas": 85,
+                "solos": 170
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "08:00 - 12:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "12:00 - 16:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "16:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "anta_sul_americana": {
+            "maxScore": "144",
+            "maxWeightEstimate": "288-300 KG",
+            "animalClass": "6",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 220,
+                "machos": 110,
+                "femeas": 110,
+                "solos": 220
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "capivara": {
+            "maxScore": "66.50",
+            "maxWeightEstimate": "70 KG",
+            "animalClass": "4",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 210,
+                "machos": 70,
+                "femeas": 140,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "jaguatirica": {
+            "maxScore": "27.68",
+            "maxWeightEstimate": "16 KG",
+            "animalClass": "2",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 220,
+                "machos": 110,
+                "femeas": 110,
+                "solos": 220
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "quati_da_montanha_ocidental": {
+            "maxScore": "1.45",
+            "maxWeightEstimate": "1.45-1.5 KG",
+            "animalClass": "1",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 240,
+                "machos": 90,
+                "femeas": 150,
+                "solos": 15
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "furão_grande": {
+            "maxScore": "356",
+            "maxWeightEstimate": "3.56-3.8 KG",
+            "animalClass": "1",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 230,
+                "machos": 115,
+                "femeas": 115,
+                "solos": 150
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 10:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "10:00 - 14:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "marreca_carijó": {
+            "maxScore": "4.62",
+            "maxWeightEstimate": "0 KG",
+            "animalClass": "1",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 810,
+                "machos": 270,
+                "femeas": 540,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 05:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "05:00 - 07:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "07:00 - 09:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "09:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 13:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "13:00 - 15:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "15:00 - 17:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "17:00 - 19:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "19:00 - 24:00"
+                }
+            ]
+        },
+        "onça_pintada": {
+            "maxScore": "43.75",
+            "maxWeightEstimate": "90-120 KG",
+            "animalClass": "6",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 40,
+                "machos": 20,
+                "femeas": 20,
+                "solos": 40
+            },
+            "schedules": [
+                {
+                    "type": "eat",
+                    "time": "00:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 21:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        },
+        "onça_parda": {
+            "maxScore": "39.00",
+            "maxWeightEstimate": "97.4-105 KG",
+            "animalClass": "5",
+            "maxLevel": "9 (Lendário)",
+            "population": {
+                "total": 200,
+                "machos": 100,
+                "femeas": 100,
+                "solos": 200
+            },
+            "schedules": [
+                {
+                    "type": "drink",
+                    "time": "00:00 - 03:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "03:00 - 06:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "06:00 - 18:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "18:00 - 24:00"
+                }
+            ]
+        },
+        "caititu": {
+            "maxScore": "144.25",
+            "maxWeightEstimate": "29.3-31 KG",
+            "animalClass": "3",
+            "maxLevel": "5 (Médio)",
+            "population": {
+                "total": 840,
+                "machos": 420,
+                "femeas": 420,
+                "solos": 80
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 07:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "07:00 - 11:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 17:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "17:00 - 20:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "20:00 - 24:00"
+                }
+            ]
+        },
+        "veado_de_cauda_branca": {
+            "maxScore": "255.10",
+            "maxWeightEstimate": "95.9-100 KG",
+            "animalClass": "4",
+            "maxLevel": "3 (Muito Fácil)",
+            "population": {
+                "total": 610,
+                "machos": 305,
+                "femeas": 305,
+                "solos": 0
+            },
+            "schedules": [
+                {
+                    "type": "rest",
+                    "time": "00:00 - 04:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "04:00 - 08:00"
+                },
+                {
+                    "type": "drink",
+                    "time": "08:00 - 11:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "11:00 - 14:00"
+                },
+                {
+                    "type": "eat",
+                    "time": "14:00 - 21:00"
+                },
+                {
+                    "type": "rest",
+                    "time": "21:00 - 24:00"
+                }
+            ]
+        }
     }
-},
-"torr_nan_sithean": {
-    "veado_vermelho": { 
-        maxScore: "251.07", 
-        maxWeightEstimate: "210-240 KG", 
-        animalClass: "6", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 300, machos: 99, femeas: 201, zonasGrupo: 34, solos: 50 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 10:00' },
-            { type: 'rest', time: '10:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "gamo": { 
-        maxScore: "249.99", 
-        maxWeightEstimate: "82-100 KG", 
-        animalClass: "4", 
-        maxLevel: "5 (Médio)",
-        population: { total: 154, machos: 68, femeas: 86, zonasGrupo: 19, solos: 39 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 10:00' },
-            { type: 'drink', time: '10:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "cabra_selvagem": { 
-        maxScore: "208.71", 
-        maxWeightEstimate: "43-50 KG", 
-        animalClass: "3", 
-        maxLevel: "5 (Médio)",
-        population: { total: 296, machos: 114, femeas: 182, solos: 30 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 12:00' },
-            { type: 'drink', time: '12:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 18:00' },
-            { type: 'eat', time: '18:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "javali": { 
-        maxScore: "144.25", 
-        maxWeightEstimate: "186-240 KG", 
-        animalClass: "4", 
-        maxLevel: "5 (Médio)",
-        population: { total: 154, machos: 60, femeas: 94, zonasGrupo: 26, solos: 10 },
-        schedules: [
-            { type: 'drink', time: '00:00 - 03:00' },
-            { type: 'eat', time: '03:00 - 06:00' },
-            { type: 'rest', time: '06:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 24:00' }
-        ]
-    },
-    "cervo_sika": { 
-        maxScore: "198.74", 
-        maxWeightEstimate: "62-75 KG", 
-        animalClass: "4", 
-        maxLevel: "5 (Médio)",
-        population: { total: 339, machos: 129, femeas: 210, solos: 60 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 10:00' },
-            { type: 'drink', time: '10:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "piadeira": { 
-        maxScore: "905", 
-        maxWeightEstimate: "0 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 797, machos: 264, femeas: 533, solos: 0 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 05:00' },
-            { type: 'eat', time: '05:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 09:00' },
-            { type: 'eat', time: '09:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 13:00' },
-            { type: 'eat', time: '13:00 - 15:00' },
-            { type: 'rest', time: '15:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 19:00' },
-            { type: 'rest', time: '19:00 - 24:00' }
-        ]
-    },
-    "faisão_de_pescoço_anelado": { 
-        maxScore: "20.29", 
-        maxWeightEstimate: "2-3 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 180, machos: 51, femeas: 129, zonasGrupo: 25, solos: 30 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 08:00' },
-                { type: 'eat', time: '08:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "tetraz_vermelho": { 
-        maxScore: "72.75", 
-        maxWeightEstimate: "0-0.64 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 289, machos: 115, femeas: 174, solos: 90 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "galinhola_eurasiática": { 
-        maxScore: "41.03", 
-        maxWeightEstimate: "0-0.25 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 180, machos: 100, femeas: 80, solos: 180 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 03:00' },
-            { type: 'rest', time: '03:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 10:00' },
-            { type: 'rest', time: '10:00 - 18:00' },
-            { type: 'eat', time: '18:00 - 24:00' }
-        ]
-    },
-    "vison_americano": { 
-        maxScore: "151", 
-        maxWeightEstimate: "0.7-1.60 KG", 
-        animalClass: "1", 
-        maxLevel: "5 (Médio)",
-        population: { total: 100, machos: 50, femeas: 50, solos: 100 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 06:00' },
-            { type: 'rest', time: '06:00 - 18:00' },
-            { type: 'eat', time: '18:00 - 24:00' }
-        ]
-    },
-   "marta_europeia": { 
-        maxScore: "208", 
-        maxWeightEstimate: "1-2.20 KG", 
-        animalClass: "1", 
-        maxLevel: "5 (Médio)",
-        population: { total: 320, machos: 160, femeas: 160, solos: 320 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 03:00' },
-            { type: 'rest', time: '03:00 - 06:00' },
-            { type: 'eat', time: '06:00 - 10:00' },
-            { type: 'rest', time: '10:00 - 18:00' },
-            { type: 'eat', time: '18:00 - 24:00' }
-        ]
-    },
-    "texugo_europeu": { 
-        maxScore: "16", 
-        maxWeightEstimate: "0-12.83 KG", 
-        animalClass: "1", 
-        maxLevel: "5 (Médio)",
-        population: { total: 299, machos: 160, femeas: 139, solos: 0 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 24:00' }
-        ]
-    },
-    "galo_lira": { 
-        maxScore: "120", 
-        maxWeightEstimate: "0-1 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 157, machos: 60, femeas: 97, solos: 20 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 11:00' },
-            { type: 'rest', time: '11:00 - 14:00' },
-            { type: 'eat', time: '14:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "lebre_da_eurásia": { 
-        maxScore: "5.6", 
-        maxWeightEstimate: "5-6 KG", 
-        animalClass: "1", 
-        maxLevel: "3 (Muito Fácil)",
-        population: { total: 300, machos: 150, femeas: 150, solos: 300 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 13:00' },
-            { type: 'rest', time: '13:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 21:00' },
-            { type: 'rest', time: '21:00 - 24:00' }
-        ]
-    },
-    "corça": { 
-        maxScore: "81.86", 
-        maxWeightEstimate: "29-35 KG", 
-        animalClass: "3", 
-        maxLevel: "3 (Muito Fácil)",
-       population: { total: 290, machos: 130, femeas: 160, zonasGrupo: 50, solos: 240 },
-        schedules: [
-            { type: 'rest', time: '00:00 - 04:00' },
-            { type: 'eat', time: '04:00 - 10:00' },
-            { type: 'rest', time: '10:00 - 14:00' },
-            { type: 'drink', time: '14:00 - 17:00' },
-            { type: 'eat', time: '17:00 - 20:00' },
-            { type: 'rest', time: '20:00 - 24:00' }
-        ]
-    },
-    "raposa_vermelha": { 
-        maxScore: "14.05", 
-        maxWeightEstimate: "12-15 KG", 
-        animalClass: "2", 
-        maxLevel: "9 (Lendário)",
-        population: { total: 350, machos: 150, femeas: 200, solos: 200 },
-        schedules: [
-            { type: 'eat', time: '00:00 - 07:00' },
-            { type: 'rest', time: '07:00 - 17:00' },
-            { type: 'drink', time: '17:00 - 20:00' },
-            { type: 'eat', time: '20:00 - 24:00' }
-        ]
-    }
-},
-"intisuyu_peru": {
-        "marta_europeia": { 
-            maxScore: "208", 
-            maxWeightEstimate: "1-2.20 KG", 
-            animalClass: "1", 
-            maxLevel: "5 (Médio)",
-            population: { total: 320, machos: 160, femeas: 160, solos: 320 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 03:00' },
-                { type: 'rest', time: '03:00 - 06:00' },
-                { type: 'eat', time: '06:00 - 10:00' },
-                { type: 'rest', time: '10:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 24:00' }
-            ]
-        },
-        "texugo_europeu": { 
-            maxScore: "16", 
-            maxWeightEstimate: "0-12.83 KG", 
-            animalClass: "1", 
-            maxLevel: "5 (Médio)",
-            population: { total: 299, machos: 160, femeas: 139, solos: 0 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 24:00' }
-            ]
-        },
-        "galo_lira": { 
-            maxScore: "120", 
-            maxWeightEstimate: "0-1 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 157, machos: 60, femeas: 97, solos: 20 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-            ]
-        },
-        "lebre_da_eurásia": { 
-            maxScore: "5.6", 
-            maxWeightEstimate: "5-6 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 300, machos: 150, femeas: 150, solos: 300 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 13:00' },
-                { type: 'rest', time: '13:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 21:00' },
-                { type: 'rest', time: '21:00 - 24:00' }
-            ]
-        },
-        "corça": { 
-            maxScore: "81.86", 
-            maxWeightEstimate: "29-35 KG", 
-            animalClass: "3", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 340, machos: 130, femeas: 210, solos: 240 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 10:00' },
-                { type: 'rest', time: '10:00 - 14:00' },
-                { type: 'drink', time: '14:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
-            ]
-        },
-        "raposa_vermelha": { 
-            maxScore: "14.05", 
-            maxWeightEstimate: "12-15 KG", 
-            animalClass: "2", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 350, machos: 150, femeas: 200, solos: 200 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 17:00' },
-                { type: 'drink', time: '17:00 - 20:00' },
-                { type: 'eat', time: '20:00 - 24:00' }
-            ]
-        },
-        "jacaré_açu": { 
-            maxScore: "468", 
-            maxWeightEstimate: "0 KG", 
-            animalClass: "7", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 70, machos: 35, femeas: 35, solos: 70 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 04:00' },
-                { type: 'rest', time: '04:00 - 16:00' },
-                { type: 'eat', time: '16:00 - 24:00' }
-            ]
-        },
-        "vicuña": { 
-            maxScore: "214", 
-            maxWeightEstimate: "55 KG", 
-            animalClass: "3", 
-            maxLevel: "5 (Médio)",
-            population: { total: 497, machos: 260, femeas: 237, solos: 60 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'drink', time: '04:00 - 08:00' },
-                { type: 'eat', time: '08:00 - 12:00' },
-                { type: 'rest', time: '12:00 - 16:00' },
-                { type: 'eat', time: '16:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
-            ]
-        },
-        "taruca": { 
-            maxScore: "101.66", 
-            maxWeightEstimate: "72 KG", 
-            animalClass: "3", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 353, machos: 165, femeas: 188, solos: 30 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 10:00' },
-                { type: 'rest', time: '10:00 - 14:00' },
-                { type: 'drink', time: '14:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
-            ]
-        },
-        "urso_de_óculos": { 
-            maxScore: "20.45", 
-            maxWeightEstimate: "200 KG", 
-            animalClass: "6", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 170, machos: 85, femeas: 85, solos: 170 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'drink', time: '04:00 - 08:00' },
-                { type: 'eat', time: '08:00 - 12:00' },
-                { type: 'rest', time: '12:00 - 16:00' },
-                { type: 'eat', time: '16:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
-            ]
-        },
-        "anta_sul_americana": { 
-            maxScore: "144", 
-            maxWeightEstimate: "0 KG", 
-            animalClass: "6", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 220, machos: 110, femeas: 110, solos: 220 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 06:00' },
-                { type: 'rest', time: '06:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 18:00' },
-                { type: 'rest', time: '18:00 - 24:00' }
-            ]
-        },
-        "capivara": { 
-            maxScore: "66.50", 
-            maxWeightEstimate: "70 KG", 
-            animalClass: "4", 
-            maxLevel: "5 (Médio)",
-            population: { total: 209, machos: 68, femeas: 141, solos: 0 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 10:00' },
-                { type: 'rest', time: '10:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
-            ]
-        },
-        "jaguatirica": { 
-            maxScore: "27.68", 
-            maxWeightEstimate: "16 KG", 
-            animalClass: "2", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 220, machos: 110, femeas: 110, solos: 220 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 03:00' },
-                { type: 'drink', time: '03:00 - 06:00' },
-                { type: 'rest', time: '06:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 24:00' }
-            ]
-        },
-        "quati_da_montanha_ocidental": { 
-            maxScore: "1.45", 
-            maxWeightEstimate: "0 KG", 
-            animalClass: "1", 
-            maxLevel: "5 (Médio)",
-            population: { total: 234, machos: 90, femeas: 144, solos: 15 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 10:00' },
-                { type: 'rest', time: '10:00 - 14:00' },
-                { type: 'eat', time: '14:00 - 17:00' },
-                { type: 'drink', time: '17:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
-            ]
-        },
-        "furão_grande": { 
-            maxScore: "356", 
-            maxWeightEstimate: "3 KG", 
-            animalClass: "1", 
-            maxLevel: "5 (Médio)",
-            population: { total: 230, machos: 115, femeas: 115, solos: 150 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 04:00' },
-                { type: 'eat', time: '04:00 - 10:00' },
-                { type: 'rest', time: '10:00 - 14:00' },
-                { type: 'drink', time: '14:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 20:00' },
-                { type: 'rest', time: '20:00 - 24:00' }
-            ]
-        },
-        "marreca_carijó": { 
-            maxScore: "4.62", 
-            maxWeightEstimate: "0 KG", 
-            animalClass: "1", 
-            maxLevel: "3 (Muito Fácil)",
-            population: { total: 786, machos: 264, femeas: 522, solos: 0 },
-            schedules: [
-                { type: 'rest', time: '00:00 - 05:00' },
-                { type: 'eat', time: '05:00 - 07:00' },
-                { type: 'rest', time: '07:00 - 09:00' },
-                { type: 'eat', time: '09:00 - 11:00' },
-                { type: 'rest', time: '11:00 - 13:00' },
-                { type: 'eat', time: '13:00 - 15:00' },
-                { type: 'rest', time: '15:00 - 17:00' },
-                { type: 'eat', time: '17:00 - 19:00' },
-                { type: 'rest', time: '19:00 - 24:00' }
-            ]
-        },
-        "onça_pintada": { 
-            maxScore: "43.75", 
-            maxWeightEstimate: "90-120 KG", 
-            animalClass: "6", 
-            maxLevel: "9 (Lendário)",
-            population: { total: 40, machos: 20, femeas: 20, solos: 40 },
-            schedules: [
-                { type: 'eat', time: '00:00 - 06:00' },
-                { type: 'rest', time: '06:00 - 18:00' },
-                { type: 'eat', time: '18:00 - 21:00' },
-                { type: 'drink', time: '21:00 - 24:00' }
-               ]
-         }
-         }
-        };
+};
 
 export const multiMountsData = { "a_fuga": { name: "A Fuga", animals: [{ slug: "veado_vermelho", gender: "macho" },{ slug: "veado_vermelho", gender: "femea" }] }, "abraco_do_urso": { name: "Abraço do Urso", animals: [{ slug: "urso_cinzento", gender: "macho" },{ slug: "urso_cinzento", gender: "macho" }] }, "adeus_filho": { name: "Adeus, Filho", animals: [{ slug: "bisão_das_planícies", gender: "macho" },{ slug: "lobo_cinzento", gender: "macho" },{ slug: "lobo_cinzento", gender: "macho" }] }, "admiralces": { name: "Admiralces", animals: [{ slug: "alce", gender: "macho" },{ slug: "codorniz_da_virgínia", gender: "macho" }] }, "almoco_da_raposa": { name: "Almoço da Raposa", animals: [{ slug: "raposa_vermelha", gender: "macho" },{ slug: "lebre_da_cauda_branca", gender: "macho" }] }, "banquete_no_ar": { name: "Banquete no Ar", animals: [{ slug: "raposa_vermelha", gender: "macho" },{ slug: "faisão_de_pescoço_anelado", gender: "macho" }] }, "brincadeira_de_aves": { name: "Brincadeira de Aves", animals: [{ slug: "lagópode_escocês", gender: "macho" },{ slug: "cão_guaxinim", gender: "macho" }] }, "brincando_de_briga": { name: "Brincando de Briga", animals: [{ slug: "lince_euroasiática", gender: "macho" },{ slug: "lince_euroasiática", gender: "femea" }] }, "caudas_brancas_unidas": { name: "Caudas Brancas Unidas", animals: [{ slug: "veado_de_cauda_branca", gender: "macho" },{ slug: "veado_de_cauda_branca", gender: "macho" },{ slug: "veado_de_cauda_branca", gender: "macho" }] }, "colisao": { name: "Colisão", animals: [{ slug: "veado_de_cauda_preta", gender: "macho" },{ slug: "onça_parda", gender: "macho" }] }, "competicao_amistosa": { name: "Competição Amistosa", animals: [{ slug: "coiote", gender: "macho" },{ slug: "coiote", gender: "macho" },{ slug: "lebre_da_cauda_branca", gender: "macho" }] }, "corcas_unidas": { name: "Corças Unidas", animals: [{ slug: "corça", gender: "macho" },{ slug: "corça", gender: "macho" },{ slug: "corça", gender: "macho" }] }, "davi_e_golias": { name: "Davi e Golias", animals: [{ slug: "ganso_do_canadá", gender: "macho" },{ slug: "bisão_europeu", gender: "macho" }] }, "de_cabeca": { name: "De Cabeça", animals: [{ slug: "ibex_de_beceite", gender: "macho" },{ slug: "ibex_de_gredos", gender: "macho" }] }, "decolagem_de_emergencia": { name: "Decolagem de Emergência", animals: [{ slug: "coiote", gender: "macho" },{ slug: "pato_real", gender: "macho" },{ slug: "pato_real", gender: "macho" },{ slug: "pato_real", gender: "femea" }] }, "despedida_do_solteiros": { name: "Despedida dos Solteiros", animals: [{ slug: "veado_mula", gender: "macho" },{ slug: "veado_mula", gender: "femea" },{ slug: "veado_mula", gender: "femea" }] }, "dois_tipos_de_perus": { name: "Dois Tipos de Perus", animals: [{ slug: "peru_selvagem", gender: "macho" },{ slug: "peru_selvagem_do_rio_grande", gender: "macho" }] }, "espionagem_tatica": { name: "Espionagem Tática", animals: [{ slug: "onça_parda", gender: "femea" },{ slug: "veado_de_roosevelt", gender: "macho" }] }, "faisoes_em_fuga": { name: "Faisões em Fuga", animals: [{ slug: "faisão_de_pescoço_anelado", gender: "macho" },{ slug: "faisão_de_pescoço_anelado", gender: "macho" }] }, "falso_tronco": { name: "Falso Tronco", animals: [{ slug: "jacaré_americano", gender: "macho" },{ slug: "guaxinim_comum", gender: "macho" }] }, "fantasma_da_montanha": { name: "Fantasma da Montanha", animals: [{ slug: "leopardo_das_neves", gender: "macho" },{ slug: "carneiro_azul", gender: "macho" }] }, "fartura_de_bisoes": { name: "Fartura de Bisões", animals: [{ slug: "bisão_europeu", gender: "macho" },{ slug: "bisão_europeu", gender: "macho" }] }, "gamos_unidos": { name: "Gamos Unidos", animals: [{ slug: "gamo", gender: "macho" },{ slug: "gamo", gender: "macho" },{ slug: "gamo", gender: "macho" }] }, "ganha_pao": { name: "Ganha-pão", animals: [{ slug: "búfalo_africano", gender: "macho" },{ slug: "leão", gender: "macho" },{ slug: "leão", gender: "femea" },{ slug: "leão", gender: "femea" }] }, "gansos_zangados": { name: "Gansos Zangados", animals: [{ slug: "ganso_do_canadá", gender: "macho" },{ slug: "ganso_do_canadá", gender: "macho" }] }, "gluglu": { name: "Gluglu", animals: [{ slug: "peru_selvagem", gender: "macho" },{ slug: "peru_selvagem", gender: "femea" },{ slug: "peru_selvagem", gender: "femea" }] }, "lanchinho_de_tigre": { name: "Lanchinho de Tigre", animals: [{ slug: "tahr", gender: "macho" },{ slug: "tahr", gender: "femea" },{ slug: "tahr", gender: "femea" }] }, "laod_a_lado": { name: "Lado a Lado", animals: [{ slug: "veado_de_cauda_branca", gender: "macho" },{ slug: "veado_de_cauda_branca", gender: "macho" }] }, "lebres_rivais": { name: "Lebres Rivais", animals: [{ slug: "lebre_antílope", gender: "macho" },{ slug: "lebre_antílope", gender: "macho" }] }, "lobo_alfa": { name: "Lobo Alfa", animals: [{ slug: "lobo_cinzento", gender: "macho" },{ slug: "lobo_cinzento", gender: "femea" },{ slug: "lobo_cinzento", gender: "femea" }] }, "marujos_de_agua_doce": { name: "Marujos de Água Doce", animals: [{ slug: "faisão_de_pescoço_anelado", gender: "macho" },{ slug: "tetraz_grande", gender: "macho" },{ slug: "ganso_bravo", gender: "macho" },{ slug: "ganso_campestre_da_tundra", gender: "macho" }] }, "necessidades_basicas": { name: "Necessidades Básicas", animals: [{ slug: "urso_negro", gender: "macho" },{ slug: "urso_negro", gender: "macho" }] }, "o_grand_slam": { name: "O Grand Slam", animals: [{ slug: "ibex_de_beceite", gender: "macho" },{ slug: "ibex_de_gredos", gender: "macho" },{ slug: "ibex_de_ronda", gender: "macho" },{ slug: "ibex_espanhol_do_sudeste", gender: "macho" }] }, "operador_suave": { name: "Operador Suave", animals: [{ slug: "tetraz_grande", gender: "macho" },{ slug: "tetraz_grande", gender: "femea" },{ slug: "tetraz_grande", gender: "femea" }] }, "os_tres_patinhos": { name: "Os Três Patinhos", animals: [{ slug: "piadeira", gender: "macho" },{ slug: "zarro_castanho", gender: "macho" },{ slug: "frisada", gender: "macho" }] }, "parceiros_no_crime": { name: "Parceiros no Crime", animals: [{ slug: "raposa_vermelha", gender: "macho" },{ slug: "raposa_vermelha", gender: "macho" }] }, "presas_a_mostra": { name: "Presas à Mostra", animals: [{ slug: "mouflão_ibérico", gender: "macho" },{ slug: "lobo_ibérico", gender: "macho" },{ slug: "lobo_ibérico", gender: "macho" },{ slug: "lobo_ibérico", gender: "macho" }] }, "procos_do_mato_em_conflito": { name: "Procos-do-Mato em Conflito", animals: [{ slug: "caititu", gender: "macho" },{ slug: "caititu", gender: "macho" }] }, "ramboru": { name: "Ramboru", animals: [{ slug: "canguru_cinza_oriental", gender: "macho" },{ slug: "canguru_cinza_oriental", gender: "macho" }] }, "raposas_adversarias": { name: "Raposas Adversárias", animals: [{ slug: "raposa_vermelha", gender: "macho" },{ slug: "raposa_cinzenta", gender: "macho" }] }, "realeza": { name: "Realeza", animals: [{ slug: "leão", gender: "macho" },{ slug: "leão", gender: "femea" }] }, "rixa_de_aves": { name: "Rixa de Aves", animals: [{ slug: "galo_lira", gender: "macho" },{ slug: "galo_lira", gender: "macho" }] }, "saindo_de_fininho": { name: "Saindo de Fininho", animals: [{ slug: "pato_real", gender: "macho" },{ slug: "pato_olho_de_ouro", gender: "macho" },{ slug: "zarro_negrinha", gender: "macho" },{ slug: "marrequinha_comum", gender: "macho" },{ slug: "piadeira", gender: "macho" },{ slug: "zarro_castanho", gender: "macho" },{ slug: "frisada", gender: "macho" }] }, "tahr_angulo_amoroso": { name: "Tahr-ângulo Amoroso", animals: [{ slug: "tigre_de_bengala", gender: "macho" },{ slug: "cervo_do_pântano", gender: "macho" }] }, "treno_vendido_separadamente": { name: "Trenó Vendido Separadamente", animals: [{ slug: "rena_da_montanha", gender: "macho" },{ slug: "rena_da_montanha", gender: "macho" },{ slug: "rena_da_montanha", gender: "macho" }] }, "turma_dos_coelhos": { name: "Turma dos Coelhos", animals: [{ slug: "lebre_da_cauda_branca", gender: "macho" },{ slug: "lebre_da_cauda_branca", gender: "macho" },{ slug: "lebre_da_cauda_branca", gender: "femea" },{ slug: "lebre_da_cauda_branca", gender: "femea" }] }, "um_crocodilo_sortudo": { name: "Um Crocodilo Sortudo", animals: [{ slug: "ganso_pega", gender: "macho" },{ slug: "crocodilo_de_água_salgada", gender: "macho" }] }, "um_par_de_predadores": { name: "Um Par de Predadores", animals: [{ slug: "coiote", gender: "macho" },{ slug: "lince_pardo_do_méxico", gender: "macho" }] }, "vigilancia": { name: "Vigilância", animals: [{ slug: "cudo_menor", gender: "macho" },{ slug: "cudo_menor", gender: "femea" }] }, "viver_amar_lenhar": { name: "Viver, Amar, Lenhar", animals: [{ slug: "castor_norte_americano", gender: "macho" },{ slug: "castor_norte_americano", gender: "femea" }] } };
 

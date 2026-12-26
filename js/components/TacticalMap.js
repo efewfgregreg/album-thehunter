@@ -1710,7 +1710,7 @@ export function renderTacticalMap(host, session, ctx) {
         try {
             const r = await d.spawnAreas(ctx.reserveIndex, { static: withStatic || !SPW.st });
             if (!r || !r.ok) { SPW.err = (r && r.error) || 'erro'; }
-            else { if (r.static) SPW.st = r.static; SPW.live = r.live; SPW.web = !!r.web; SPW.err = r.liveError || null; SPW.at = new Date().toLocaleTimeString('pt-BR'); if (!r.web) await spLogLoad(); }
+            else { if (r.static) SPW.st = r.static; SPW.live = r.live; SPW.web = !!r.web; SPW.err = r.liveError || null; SPW.at = new Date().toLocaleTimeString('pt-BR'); if (!r.web) { await spLogLoad(); const ds = diaryOn() ? spSpecies() : null; if (ds && diaryOf(ds)) { await diaryLoad(); diaryAlert(ds); } } }
         } catch (e) { SPW.err = String(e); }
         SPW.loading = false;
         renderSpawn(); renderPins(); if (tab === 'spawn' || tab === 'manage' || tab === 'list' || tab === 'edit') renderPanel();
@@ -1727,6 +1727,7 @@ export function renderTacticalMap(host, session, ctx) {
         const p0 = xf(o[0], o[1]), p1 = xf(o[0] + side, o[1] + side);
         Object.assign(spawnCv.style, { display: 'block', left: p0.x + '%', top: p0.y + '%', width: (p1.x - p0.x) + '%', height: (p1.y - p0.y) + '%' });
         const TR = spTraps(s);
+        const DFA = (diaryOn() && diaryOf(s)) ? ((diaryStats(s, diaryOf(s)) || {}).fujA || {}) : {};
         paintSpawnAreas(g, SPW.st, s, { areas: areasOn, alpha: spAlpha(), pts: spPtsOn() ? spPts() : {}, traps: TR, ring: prefs.spawnRing !== false });
         // número de cada área no mapa (fica preso à área no zoom e ao arrastar). Com as etiquetas completas, o número já vai nelas.
         if (areasOn && (!spFull() || prefs.spawnLabels === false)) {
@@ -1756,7 +1757,7 @@ export function renderTacticalMap(host, session, ctx) {
             }
             const sx = live ? `<span class="sx"><i style="color:#3b9eff">♂${now.m}</i> <i style="color:#ff5fa2">♀${now.f}</i></span>` : '';
             const hs = live ? herdSolo(now.gs) : null;
-            d.innerHTML = (TR.includes(ar.k) ? '<span class="tr">★ SPAWN TRAP</span>' : '') + (live ? `<b>${ar.n}</b> · ${herdSoloLabel(hs)}${sx}${st2 ? `<span class="st">${st2}</span>` : ''}` : `<b>${ar.n}</b><small>~${avg} 🐾 (média)</small>`) + tl
+            d.innerHTML = (TR.includes(ar.k) ? '<span class="tr">★ SPAWN TRAP</span>' : '') + (live ? `<b>${ar.n}</b> · ${herdSoloLabel(hs)}${DFA[ar.k | 0] ? ` <span class="hf-run" title="Fujões nesta área desde o início do diário">🏃${DFA[ar.k | 0]}</span>` : ''}${sx}${st2 ? `<span class="st">${st2}</span>` : ''}` : `<b>${ar.n}</b><small>~${avg} 🐾 (média)</small>`) + tl
                 + (isNext ? `<span class="nx">➜ ${nx.tied.length > 1 ? 'próxima (empate)' : 'próxima reposição'}</span>` : '');
             d.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
             d.addEventListener('click', (e) => { e.stopPropagation(); openSCard(s, ar, d); });
@@ -2173,7 +2174,7 @@ export function renderTacticalMap(host, session, ctx) {
         h += `<div class="tm-card tm-areas"><h4>Áreas (${s.areas.length})</h4>
           <div class="tm-arow hd"><i class="sw"></i><b>área</b><span class="n">🐾</span><span class="hs" title="Rebanhos / solos">reb/solo</span><span class="sx">♂ / ♀</span><span class="lk">lagos</span><span class="sit">situação</span><span class="st"></span></div>${rows}
           <div class="tm-sp-note">Reb/solo: rebanhos (grupos de 2 ou mais) e solos (animal sozinho) de cada área, lidos do save. Clique numa área para ver os detalhes; ★ à direita marca a trap. Lagos: pontos de bebida a menos de 120 m contam como um (★ = a área mais prática para checar).</div></div>`;
-        h += spLogCardHTML(s) + spCmpHTML(s);
+        h += (diaryOn() ? diaryCardHTML(s) : '') + spLogCardHTML(s) + spCmpHTML(s);
         return h;
     };
     const spLogCardHTML = (s) => {
@@ -2204,6 +2205,109 @@ export function renderTacticalMap(host, session, ctx) {
           <div class="tm-sp-note">"Retorno" = reposições que apareceram na mesma área ÷ abates nela. A reposição pode vir numa gravação seguinte: jogue algumas sessões antes de concluir.</div></div>`;
         return h;
     };
+    /* ==========================================================================
+       DIÁRIO DO GRIND (25/12/2026) — por enquanto só para o dono da conta.
+       Liga o registro de respawn ao grind: traps (★) e zonas principais escolhidas. Cada animal que reaparece é
+       classificado como "voltou" (nasceu numa trap ★ ou num bando que passa numa zona principal) ou "fujão".
+       Guarda o diário no grind (nuvem) e exporta tudo (eventos + estado das áreas) num arquivo para análise.
+       Funções declaradas (sobem para o topo): o desenho das etiquetas pode chamar diaryStats a qualquer momento.
+       ========================================================================== */
+    function isOwner() { try { const u = window.firebase && firebase.auth && firebase.auth().currentUser; return !!(u && u.email && u.email.toLowerCase() === 'marcos123vinicius14@gmail.com'); } catch (e) { return false; } }
+    function diaryOn() { return isOwner() && spLogOk(); }
+    function diaryKey(s) { return `${ctx.reserveIndex}|${s.key}`; }
+    function diaryOf(s) { return s ? ((session.grindDiary || {})[diaryKey(s)] || null) : null; }
+    function spIs(s, slug) { return cl(s.slug) === cl(slug) || cl(s.key) === cl(slug) || (s.slug && cl(canon(s.slug)) === cl(slug)); }
+    function diaryMains(s) { return session.zones.filter((z) => !isMarker(z) && z.priority === 'main' && z.gameId && spIs(s, zSp(z))).map((z) => String(z.gameId).split('#')[0]); }
+    function diaryAreasNow(s) {
+        const lv = spLive(s); if (!lv) return null; const o = {};
+        s.areas.forEach((ar) => { const a = lv.areas[String(ar.k | 0)] || { a: 0, m: 0, f: 0, gs: [] }; const hs = herdSolo(a.gs); o[ar.n] = { animais: a.a, machos: a.m, femeas: a.f, rebanhos: hs.herds, solos: hs.solos }; });
+        return o;
+    }
+    async function diaryLoad() { try { const r = await spDesk().spawnLog(ctx.reserveIndex, 'all'); if (r && r.ok) SPW.logAll = r; } catch (e) { } }
+    function diaryStats(s, D) {
+        const L = SPW.logAll; if (!L || !D || !s) return null;
+        const num = {}; s.areas.forEach((a) => { num[a.k | 0] = a.n; });
+        const traps = new Set((D.traps || []).map((k) => k | 0)), mains = new Set(D.mains || []);
+        const inside = (e) => (traps.size && traps.has(e.a | 0)) || (mains.size && !!e.z && e.z.split('.').some((id) => mains.has(id)));
+        const ev = L.events.filter((e) => e.sp === s.key && !e.sus && e.t >= D.startedAt && (e.ev === 'k' || e.ev === 'n'));
+        const kills = ev.filter((e) => e.ev === 'k'), news = ev.filter((e) => e.ev === 'n');
+        const kIn = kills.filter(inside).length, back = news.filter(inside), fuj = news.filter((e) => !inside(e));
+        const fujA = {}; fuj.forEach((e) => { const n = num[e.a | 0] || '?'; fujA[e.a | 0] = (fujA[e.a | 0] || 0) + 1; });
+        const fifo = kills.map((e) => e.t).sort((a, b) => a - b), delays = [];
+        news.slice().sort((a, b) => a.t - b.t).forEach((e) => { if (fifo.length && fifo[0] <= e.t) delays.push(e.t - fifo.shift()); });
+        return { num, ev, kills: kills.length, kIn, kOut: kills.length - kIn, news: news.length, back: back.length, fuj, fujA, delays, noZoneInfo: mains.size && news.some((e) => !e.z) };
+    }
+    function diaryCardHTML(s) {
+        const D = diaryOf(s), TR = spTraps(s), MZ = diaryMains(s);
+        const trTxt = (arr) => arr.length ? arr.map((k) => { const a = s.areas.find((x) => (x.k | 0) === (k | 0)); return a ? a.n : '?'; }).sort((a, b) => a - b).join(', ') : 'nenhuma';
+        let h = `<div class="tm-card" data-fk="diario"><h4>Diário do grind <small style="opacity:.6;font-weight:500">(só você vê)</small></h4>`;
+        if (!D) {
+            return h + `<div class="tm-sp-note" style="margin:0 0 6px">Liga o registro de respawn a este grind: cada animal que reaparecer é marcado como <b>voltou</b> (nasceu numa trap ★ ou num bando de zona principal) ou <b>fujão</b>. O diário fica salvo no grind e pode ser exportado.</div>
+              <div class="tm-sp-kv"><span>Traps ★ marcadas</span><b>${esc(trTxt(TR))}</b></div>
+              <div class="tm-sp-kv"><span>Zonas principais (★ na lista de zonas)</span><b>${MZ.length}</b></div>
+              ${!TR.length && !MZ.length ? '<div class="tm-gi-warn" style="margin-top:6px">Marque as traps (★ na lista de áreas acima) ou as zonas principais antes de iniciar.</div>' : ''}
+              <div class="tm-actions"><button class="tm-b on" data-act="gd-start" ${!TR.length && !MZ.length ? 'disabled' : ''}><i class="fas fa-book"></i> Iniciar diário</button></div></div>`;
+        }
+        const g = diaryStats(s, D);
+        h += `<div class="tm-sp-note" style="margin:0 0 6px">Desde ${new Date(D.startedAt).toLocaleString('pt-BR')}. Traps: <b>${esc(trTxt(D.traps || []))}</b> · zonas principais: <b>${(D.mains || []).length}</b>.</div>`;
+        if (!g) h += `<div class="tm-sp-note">Lendo o registro…</div>`;
+        else if (!g.kills && !g.news) h += `<div class="tm-sp-note">Nada registrado ainda. Faça os abates; quando o jogo gravar (menu, sair da reserva ou salvamento automático), o diário atualiza sozinho.</div>`;
+        else {
+            const pct = g.news ? Math.round(g.back / g.news * 100) : 0;
+            const avgD = g.delays.length ? fmtDur(g.delays.reduce((a, b) => a + b, 0) / g.delays.length) : null;
+            const fa = Object.keys(g.fujA).map(Number).sort((a, b) => g.fujA[b] - g.fujA[a]);
+            h += `<div class="tm-sp-kv"><span>Abates</span><b>${g.kills} <small>(${g.kIn} na trap/zona · ${g.kOut} fora)</small></b></div>
+              <div class="tm-sp-kv"><span>Reaparecimentos</span><b>${g.news}</b></div>
+              <div class="tm-sp-kv"><span>Voltaram para a trap/zona</span><b style="color:#7dffb0">${g.back} (${pct}%)</b></div>
+              <div class="tm-sp-kv"><span>Fujões</span><b style="color:${g.fuj.length ? '#ffb86b' : '#7dffb0'}">${g.fuj.length}</b></div>
+              ${avgD ? `<div class="tm-sp-kv"><span>Tempo médio até reaparecer (aprox.)</span><b>${avgD}</b></div>` : ''}
+              ${fa.length ? `<div class="tm-sp-kv"><span>Fujões por área</span><b>${fa.map((k) => `área ${g.num[k] || '?'}: ${g.fujA[k]}`).join(' · ')}</b></div>` : ''}
+              ${g.noZoneInfo ? '<div class="tm-gi-warn" style="margin-top:6px">Alguns registros são de antes da atualização do app (sem a rota do bando): nesses, a zona principal não pôde ser conferida.</div>' : ''}
+              ${g.fuj.length ? `<div class="tm-zsec" style="margin-top:8px">Últimos fujões</div>${g.fuj.slice(-12).reverse().map((e) => `<div class="tm-sp-kv" data-sparea="${e.a | 0}"><span>${new Date(e.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${e.s === 1 ? '♂' : '♀'} ${e.w} kg</span><b>área ${g.num[e.a | 0] || '?'}${e.gs ? ` · grupo de ${e.gs}` : ''}</b></div>`).join('')}` : ''}`;
+        }
+        h += `<div class="tm-actions"><button class="tm-b on" data-act="gd-export"><i class="fas fa-file-export"></i> Exportar diário</button><button class="tm-b" data-act="gd-sync" title="Usa as traps ★ e zonas principais marcadas agora"><i class="fas fa-rotate"></i> Atualizar traps/zonas</button><button class="tm-b" data-act="gd-end"><i class="fas fa-flag-checkered"></i> Encerrar</button></div></div>`;
+        return h;
+    }
+    function diaryAlert(s) {
+        const D = diaryOf(s); if (!D) return;
+        const g = diaryStats(s, D); if (!g) return;
+        D.sum = { abates: g.kills, abatesDentro: g.kIn, reaparecimentos: g.news, voltaram: g.back, fujoes: g.fuj.length, em: Date.now() };
+        const seen = D.seenFuj || 0;
+        if (g.fuj.length > seen) {
+            const novos = g.fuj.slice(seen);
+            const by = {}; novos.forEach((e) => { const n = g.num[e.a | 0] || '?'; by[n] = (by[n] || 0) + 1; });
+            ctx.toast(`🏃 ${novos.length} fujão(ões) de ${spName(s)}: ` + Object.entries(by).map(([n, c]) => `área ${n} (${c})`).join(', '));
+        }
+        D.seenFuj = g.fuj.length; scheduleSave();
+    }
+    function diaryExport(s) {
+        const D = diaryOf(s); if (!D) return;
+        const g = diaryStats(s, D) || { ev: [] };
+        const data = { formato: 'hunter-companion-diario', versao: 1, exportadoEm: new Date().toISOString(), reserva: ctx.reserveIndex, reservaNome: ctx.reserveName || '', especie: s.key, especieNome: spName(s),
+            areaNumero: Object.fromEntries(s.areas.map((a) => [a.k | 0, a.n])), diario: D, areasAgora: diaryAreasNow(s), eventos: g.ev };
+        const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = `diario_${s.key}_r${ctx.reserveIndex}_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`;
+        document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    }
+    async function diaryAct(act) {
+        const s = spSpecies(); if (!s) return;
+        session.grindDiary = session.grindDiary || {};
+        if (act === 'gd-start') {
+            session.grindDiary[diaryKey(s)] = { startedAt: Date.now(), especie: s.key, traps: spTraps(s).slice(), mains: diaryMains(s), inicio: diaryAreasNow(s), seenFuj: 0 };
+            await diaryLoad(); ctx.toast('Diário iniciado. Ele atualiza sozinho quando o jogo gravar.');
+        } else if (act === 'gd-sync') {
+            const D = diaryOf(s); if (!D) return; D.traps = spTraps(s).slice(); D.mains = diaryMains(s); D.seenFuj = 0; ctx.toast('Traps e zonas do diário atualizadas.');
+        } else if (act === 'gd-export') { diaryExport(s); return; }
+        else if (act === 'gd-end') {
+            if (!(await ctx.confirm('Encerrar este diário? Ele vai para o histórico do grind (o registro bruto continua na pasta). Exporte antes, se quiser o arquivo.', 'Encerrar'))) return;
+            const D = diaryOf(s); diaryAlert(s);
+            session.grindDiaryOld = session.grindDiaryOld || [];
+            session.grindDiaryOld.push(Object.assign({}, D, { reserva: ctx.reserveIndex, closedAt: Date.now() }));
+            delete session.grindDiary[diaryKey(s)];
+        }
+        scheduleSave(); renderSpawn(); renderPanel();
+    }
     const spawnAct = (act, chip) => {
         if (act === 'sp-on') { prefs.spawnOn = !spOn(); if (!prefs.spawnOn) closeSCard(); }
         else if (act === 'sp-lbl') prefs.spawnLabels = prefs.spawnLabels === false;
@@ -2215,6 +2319,7 @@ export function renderTacticalMap(host, session, ctx) {
         else if (act === 'sp-trapclear') { const s = spSpecies(); if (s) { prefs.spawnTraps = Object.assign({}, prefs.spawnTraps || {}); delete prefs.spawnTraps[spTrapKey(s)]; } }
         else if (act === 'sp-ring') prefs.spawnRing = prefs.spawnRing === false;
         else if (act === 'sp-cmp') { const s = spSpecies(); if (s) spCmpLoad(s); return; }
+        else if (act.startsWith('gd-')) { diaryAct(act); return; }
         else if (act === 'sp-logopen') { if (spDesk() && spDesk().spawnLogOpen) spDesk().spawnLogOpen(); return; }
         else if (act === 'sp-logmark') { (async () => { if (!(await ctx.confirm('Começar um teste novo? A contagem do registro volta a zero (o histórico antigo continua salvo na pasta).', 'Iniciar teste'))) return; await spLogLoad('mark'); renderSpawn(); renderPanel(); ctx.toast('Teste iniciado. Faça os abates e volte ao menu do jogo para gravar.'); })(); return; }
         scheduleSave(); renderSpawn(); renderPanel();

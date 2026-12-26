@@ -128,4 +128,5 @@ export const SP_NUM_CSS = `.sp-num{position:absolute;transform:translate(-50%,-5
     .sp-hs b{color:var(--c);font-weight:800}
     .hf-ok,.hf-ok b{color:#7dffb0!important}
     .hf-no{color:#ffb3b3}
+    .hf-run{color:#ffb86b;font-weight:800;margin-left:2px}
     .hf-all{display:inline-flex;align-items:center;justify-content:center;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#2ecc71;color:#0b0d10;font-weight:900;font-size:.62rem;line-height:1}`;
