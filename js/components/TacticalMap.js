@@ -1401,7 +1401,7 @@ export function renderTacticalMap(host, session, ctx) {
         const row = e.target.closest('.tm-row'); if (row && !e.target.closest('[data-act]')) { focusItem(row.dataset.k, +row.dataset.i); return; }
         const chip = e.target.closest('[data-act]'); if (!chip) return;
         const act = chip.dataset.act, o = cur();
-        if (act && act.startsWith('sp-')) return spawnAct(act, chip);
+        if (act && (act.startsWith('sp-') || act.startsWith('gd-'))) return spawnAct(act, chip);
         if (act === 'export') return doExport();
         if (act === 'import') return doImport();
         if (act === 'gameimport') return doGameImport();
