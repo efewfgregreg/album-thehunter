@@ -201,6 +201,27 @@ function injectStyle() {
     .tm-spawn{position:absolute;inset:0;pointer-events:none;z-index:30}
     .tm-spawn canvas{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges}
     .tm-spawn-lb{position:absolute;inset:0;pointer-events:none}
+    .tm-poi{position:absolute;inset:0;pointer-events:none;z-index:40}
+    .tm-po{position:absolute;transform:translate(-50%,-50%) scale(var(--inv,1));pointer-events:auto;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
+    .tm-po>i{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:rgba(12,14,18,.92);border:2px solid var(--c);color:var(--c);font-size:11.5px}
+    .tm-po.fx>i{width:28px;height:28px;border-radius:8px;transform:rotate(45deg);font-size:12px;background:linear-gradient(145deg,rgba(40,32,12,.96),rgba(12,14,18,.96));box-shadow:0 0 0 2px rgba(244,183,64,.25)}
+    .tm-po.fx>i::before{transform:rotate(-45deg)}
+    .tm-po.fx.st>i{border-radius:50%;transform:none}.tm-po.fx.st>i::before{transform:none}
+    .tm-po>span{margin-top:3px;padding:0 5px;border-radius:6px;background:rgba(12,14,18,.88);color:#fff;font:800 10px/15px var(--tm-f);white-space:nowrap;border:1px solid rgba(255,255,255,.14)}
+    .tm-po.fx>span{color:var(--c)}
+    .tm-po.eq>i{width:22px;height:22px;font-size:10.5px}
+    .tm-po.gh{opacity:.95;pointer-events:none}.tm-po.gh>i{background:rgba(12,14,18,.55);border-style:dashed;width:22px;height:22px;font-size:10.5px;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+    .tm-po-arrows{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+    .tm-po-arrows line{stroke-width:.25;stroke-dasharray:.8 .5;vector-effect:non-scaling-stroke;stroke-width:2px}
+    .tm-po-note{margin:6px 4px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05);color:#cfd6dd;font:600 11.5px/1.35 var(--tm-f)}.tm-po-note.warn{background:rgba(255,170,60,.12);color:#ffcf8a}
+    .tm-po-row{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+    .tm-po-cn{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;border:1px solid var(--c);color:#fff;font:700 12px/18px var(--tm-f)}.tm-po-cn i{color:var(--c)}
+    .tm-po-save{display:flex;gap:6px}.tm-po-save input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:8px;color:#fff;padding:6px 8px;font:600 12.5px var(--tm-f)}
+    .tm-po-prof{border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px;margin:6px 0;background:rgba(255,255,255,.03)}.tm-po-prof.on{border-color:#3fd17a;box-shadow:0 0 0 1px rgba(63,209,122,.35)}
+    .tm-po-prof .hd{display:flex;align-items:baseline;gap:8px}.tm-po-prof .hd small{margin-left:auto;color:#8a939e}
+    .tm-po-plan{margin:6px 0;padding:6px 8px;border-radius:8px;background:rgba(63,209,122,.08);font:600 12px/1.4 var(--tm-f);color:#dfe6ec}.tm-po-plan .warn{color:#ffcf8a;margin-top:3px}.tm-po-plan .muted{color:#9aa3ad;margin-top:3px}
+    .tm-po-ol{margin:4px 0 6px 18px;padding:0;font:600 12px/1.5 var(--tm-f);color:#dfe6ec}
+    .tm-muted{color:#9aa3ad;font:600 12px/1.45 var(--tm-f);margin:4px 0}
     .tm-arow .hs{text-align:center;white-space:nowrap;font-weight:800;color:#e6ebf0}.tm-arow .hs i{color:#6b7480;font-style:normal;margin:0 1px}
     ${SP_NUM_CSS}
     .tm-spawn-lb > .sp-num{transform:translate(-50%,-50%) scale(var(--inv,1));opacity:.95}
@@ -568,6 +589,7 @@ export function renderTacticalMap(host, session, ctx) {
           <div class="tm-content" id="tm-content">
             <img class="tm-img" id="tm-img" draggable="false" alt="">
             <div class="tm-spawn" id="tm-spawn"><canvas id="tm-spawn-cv" width="1024" height="1024"></canvas><div class="tm-spawn-lb" id="tm-spawn-lb"></div></div>
+            <div class="tm-poi" id="tm-poi"></div>
             <svg class="tm-svg" id="tm-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
             <div class="tm-pins" id="tm-pins"></div>
             <div class="tm-mg" id="tm-mg"></div>
@@ -591,6 +613,7 @@ export function renderTacticalMap(host, session, ctx) {
           <div class="tm-box"><button class="tm-chipbtn" id="tm-sp-btn"></button></div>
           <div class="tm-box tm-ctx hide" id="tm-ctx"></div>
           <div class="tm-box"><button class="tm-chipbtn" id="tm-f-btn"><i class="fas fa-filter"></i> Filtros <small id="tm-f-n"></small></button></div>
+          <div class="tm-box"><button class="tm-chipbtn" id="tm-ly-btn" title="Mostrar ou ocultar postos avançados, barracas e estruturas"><i class="fas fa-layer-group"></i> Camadas</button></div>
           <div class="tm-box"><button class="tm-chipbtn" id="tm-main-btn" title="Mostrar só as zonas principais"><i class="fas fa-star" style="color:#ffd24a"></i> <span>Só principais</span></button></div>
         </div>
         <div class="tm-box tm-pop" id="tm-pop"></div>
@@ -613,6 +636,7 @@ export function renderTacticalMap(host, session, ctx) {
           <button class="tm-tab" data-tab="list"><i class="fas fa-list-ul"></i>Zonas</button>
           <button class="tm-tab" data-tab="manage"><i class="fas fa-chart-pie"></i>Manejo</button>
           <button class="tm-tab" data-tab="data"><i class="fas fa-file-export"></i>Dados</button>
+          <button class="tm-tab" data-tab="camp" id="tm-tab-camp" title="Gerenciador de Barracas: perfis de posicionamento"><i class="fas fa-campground"></i>Barracas</button>
           <button class="tm-tab" data-tab="spawn" id="tm-tab-spawn" style="display:none"><i class="fas fa-draw-polygon"></i>Spawn</button>
           <button class="tm-tab" data-tab="multi" id="tm-tab-multi" style="display:none" title="Grinds compartilhados"><i class="fas fa-layer-group"></i>Multi</button>
           <button class="x" id="tm-close" title="Recolher painel"><i class="fas fa-chevron-right"></i></button>
@@ -647,7 +671,7 @@ export function renderTacticalMap(host, session, ctx) {
     /* ---------- visão (zoom / mover) ---------- */
     const apply = () => {
         content.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`;
-        const inv = 1 / view.s; pinsLayer.style.setProperty('--inv', inv); { const ml = host.querySelector('#tm-mg'); if (ml) ml.style.setProperty('--inv', inv); } textLayer.style.setProperty('--inv', inv); spawnLb.style.setProperty('--inv', inv); spawnLb.classList.toggle('compact', view.s < (view.fit || 1) * 1.7);
+        const inv = 1 / view.s; pinsLayer.style.setProperty('--inv', inv); { const ml = host.querySelector('#tm-mg'); if (ml) ml.style.setProperty('--inv', inv); } textLayer.style.setProperty('--inv', inv); spawnLb.style.setProperty('--inv', inv); { const pl = host.querySelector('#tm-poi'); if (pl) pl.style.setProperty('--inv', inv); } spawnLb.classList.toggle('compact', view.s < (view.fit || 1) * 1.7);
         $('tm-zlbl').textContent = Math.round(view.s / (view.fit || 1) * 100) + '%';
         renderStatus();
     };
@@ -1004,6 +1028,7 @@ export function renderTacticalMap(host, session, ctx) {
             `<div class="tm-actions" style="padding:8px 4px 2px"><button class="tm-b" id="tm-sp-all">Mostrar todos</button><button class="tm-b" id="tm-sp-one">Só o ativo</button></div>`;
     };
     pop.addEventListener('click', (e) => {
+        if (popKind === 'ly') { lyClick(e); return; }
         if (popKind === 'sp') {
             const row = e.target.closest('[data-sp]');
             if (e.target.closest('#tm-sp-all')) { prefs.visible = animals.map((a) => a.slug); }
@@ -1045,7 +1070,8 @@ export function renderTacticalMap(host, session, ctx) {
     $('tm-main-btn').onclick = (e) => { e.stopPropagation(); filters.secondary = filters.secondary === false; saveFilters(); paintMainBtn(); renderItems(); updateFCount(); renderList(); renderStatus(); };
     paintMainBtn();
     $('tm-f-btn').onclick = (e) => { e.stopPropagation(); if (popKind === 'f') return closePop(); popKind = 'f'; renderFPop(); placePop($('tm-f-btn')); pop.classList.add('open'); };
-    document.addEventListener('pointerdown', (e) => { if (popKind && !pop.contains(e.target) && !e.target.closest('#tm-sp-btn,#tm-f-btn')) closePop(); }, { signal });
+    $('tm-ly-btn').onclick = (e) => { e.stopPropagation(); if (popKind === 'ly') return closePop(); popKind = 'ly'; renderLyPop(); placePop($('tm-ly-btn')); pop.classList.add('open'); poiLoadOut(); poiLoadItems(); };
+    document.addEventListener('pointerdown', (e) => { if (popKind && !pop.contains(e.target) && !e.target.closest('#tm-sp-btn,#tm-f-btn,#tm-ly-btn')) closePop(); }, { signal });
 
     /* ---------- legenda ---------- */
     const renderLegend = () => {
@@ -1365,6 +1391,7 @@ export function renderTacticalMap(host, session, ctx) {
         else if (tab === 'manage') { body.innerHTML = manageHTML(); spFoldApply(); }
         else if (tab === 'spawn') { body.innerHTML = spawnPanelHTML(); spFoldApply(); }
         else if (tab === 'multi') { body.innerHTML = mgPanelHTML(); }
+        else if (tab === 'camp') { body.innerHTML = campPanelHTML(); if (!POI.items && !POI.loading && poiEqOk()) setTimeout(() => poiLoadItems(), 0); }
         else body.innerHTML = dataHTML();
     };
     host.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; renderPanel(); });
@@ -1402,6 +1429,7 @@ export function renderTacticalMap(host, session, ctx) {
         const chip = e.target.closest('[data-act]'); if (!chip) return;
         const act = chip.dataset.act, o = cur();
         if (act && (act.startsWith('sp-') || act.startsWith('gd-'))) return spawnAct(act, chip);
+        if (act && act.startsWith('bx-')) return campAct(act, chip);
         if (act === 'export') return doExport();
         if (act === 'import') return doImport();
         if (act === 'gameimport') return doGameImport();
@@ -1717,6 +1745,7 @@ export function renderTacticalMap(host, session, ctx) {
     };
 
     const renderSpawn = () => {
+        renderPOI();
         if (!spawnCv) return;
         const g = spawnCv.getContext('2d'); g.clearRect(0, 0, 1024, 1024); spawnLb.innerHTML = '';
         spawnCv.style.display = 'none';
@@ -2577,6 +2606,218 @@ export function renderTacticalMap(host, session, ctx) {
     }, { signal });
 
     /* ---------- status ---------- */
+
+    /* ---------- camadas fixas e equipamentos: postos avançados (dados do jogo) + barracas/tripés/etc. (save) ---------- */
+    // Postos: data/outposts.json (extraído de worlds/.../spawn_points_<reserva>.blo). Fixos, não dependem de perfil.
+    // Estruturas: worlditemsdata_adf via app (window.hunterDesktop.worldItems). Perfis: Gerenciador de Barracas (aba Barracas).
+    var POI = { out: null, outErr: null, items: null, mtime: null, err: null, loading: false, at: null, profs: null, last: null, ghost: null, plan: null, planFor: null, busy: false, game: null };
+    var POI_T = {
+        outpost: { l: 'Postos avançados', i: 'fa-house-flag', c: '#f4b740', g: 'fixo' },
+        start: { l: 'Ponto inicial', i: 'fa-flag', c: '#9be15d', g: 'fixo' },
+        trail: { l: 'Trilhas', i: 'fa-signs-post', c: '#f4b740', g: 'fixo' },
+        range: { l: 'Estande de tiro', i: 'fa-bullseye', c: '#f4b740', g: 'fixo' },
+        tent: { l: 'Barracas', i: 'fa-campground', c: '#3fd17a', g: 'eq' },
+        tripod: { l: 'Tripés', i: 'fa-tower-observation', c: '#ff8a3d', g: 'eq' },
+        treestand: { l: 'Torres de árvore', i: 'fa-tree', c: '#2ec4b6', g: 'eq' },
+        blind: { l: 'Abrigos', i: 'fa-person-shelter', c: '#b18cff', g: 'eq' },
+        waterblind: { l: 'Abrigos de aves aquáticas', i: 'fa-water', c: '#4aa8ff', g: 'eq' },
+        feeder: { l: 'Comedouros', i: 'fa-wheat-awn', c: '#d6a35c', g: 'eq' },
+        decoy: { l: 'Chamarizes', i: 'fa-feather', c: '#7fe3ff', g: 'eq' },
+        other: { l: 'Outros', i: 'fa-cube', c: '#c9ced6', g: 'eq' },
+    };
+    var POI_ONE = { tent: 'Barraca', tripod: 'Tripé', treestand: 'Torre de árvore', blind: 'Abrigo', waterblind: 'Abrigo de aves aquáticas', feeder: 'Comedouro', decoy: 'Chamariz', other: 'Estrutura' };
+    function poiLy() { return lsGet('tmLayers', { outpost: true, start: true, trail: true, range: true, tent: true, tripod: true, treestand: true, blind: true, waterblind: true, feeder: true, decoy: true, other: true, labels: true, eqLabels: false }); }
+    function poiDesk() { return (typeof window !== 'undefined' && window.hunterDesktop && typeof window.hunterDesktop.worldItems === 'function') ? window.hunterDesktop : null; }
+    function poiEqOk() { return ADV_ON && !!poiDesk(); }
+    async function poiLoadOut() {
+        if (POI.out || POI.outErr) return;
+        try { const r = await fetch('data/outposts.json', { cache: 'force-cache' }); POI.out = r.ok ? await r.json() : null; if (!POI.out) POI.outErr = 'sem dados'; } catch (e) { POI.outErr = String(e); }
+        renderPOI(); if (popKind === 'ly') renderLyPop();
+    }
+    async function poiLoadItems(force) {
+        if (!poiEqOk() || ctx.reserveIndex == null || POI.loading) return;
+        if (POI.items && !force) return;
+        POI.loading = true;
+        try {
+            const r = await poiDesk().worldItems('read', ctx.reserveIndex);
+            if (r && r.ok) { POI.items = r.items; POI.mtime = r.mtime; POI.err = null; POI.at = new Date().toLocaleTimeString('pt-BR'); }
+            else POI.err = (r && r.error) === 'no-folder' ? 'Pasta do save não configurada no app.' : ((r && (r.message || r.error)) || 'erro');
+            const p = await poiDesk().worldItems('profiles', ctx.reserveIndex);
+            if (p && p.ok) { POI.profs = p.profiles; POI.last = p.last; }
+        } catch (e) { POI.err = String(e); }
+        POI.loading = false;
+        renderPOI(); if (popKind === 'ly') renderLyPop(); if (tab === 'camp') renderPanel();
+    }
+    function poiOutposts() { const R = POI.out && POI.out.reservas; return (R && ctx.reserveIndex != null && R[String(ctx.reserveIndex)]) || []; }
+    function poiCounts() {
+        const c = {}; poiOutposts().forEach((o) => { c[o.t] = (c[o.t] || 0) + 1; });
+        (POI.items || []).forEach((it) => { c[it.cat] = (c[it.cat] || 0) + 1; });
+        return c;
+    }
+    function renderPOI() {
+        const lay = host.querySelector('#tm-poi'); if (!lay || !POI) return;
+        lay.innerHTML = '';
+        const xf = (typeof spXform === 'function') ? spXform() : null; if (!xf) return;
+        const L = poiLy(), out = [];
+        poiOutposts().forEach((o) => {
+            if (L[o.t] === false) return;
+            const T = POI_T[o.t] || POI_T.outpost, p = xf(o.x, o.z);
+            const lab = o.t === 'outpost' ? `Posto ${o.n}` : o.t === 'trail' ? `Trilha ${o.n}` : T.l.replace(/s$/, '');
+            out.push(`<div class="tm-po fx${o.t === 'start' ? ' st' : ''}" style="left:${p.x}%;top:${p.y}%;--c:${T.c}" title="${esc(lab)} · X ${Math.round(o.x)} · Z ${Math.round(o.z)} · altitude ${Math.round(o.y)} m"><i class="fas ${T.i}"></i>${L.labels !== false ? `<span>${esc(o.t === 'outpost' || o.t === 'trail' ? o.n : (o.t === 'start' ? 'Início' : 'Estande'))}</span>` : ''}</div>`);
+        });
+        (POI.items || []).forEach((it) => {
+            if (L[it.cat] === false) return;
+            const T = POI_T[it.cat] || POI_T.other, p = xf(it.x, it.z);
+            out.push(`<div class="tm-po eq" style="left:${p.x}%;top:${p.y}%;--c:${T.c}" title="${esc(POI_ONE[it.cat] || 'Estrutura')} (no save agora) · X ${Math.round(it.x)} · Z ${Math.round(it.z)}"><i class="fas ${T.i}"></i>${L.eqLabels ? `<span>${esc((POI_ONE[it.cat] || '').slice(0, 7))}</span>` : ''}</div>`);
+        });
+        // pré-visualização de um perfil: onde cada equipamento vai ficar (fantasma tracejado) + seta de quem muda
+        if (POI.ghost) {
+            POI.ghost.items.forEach((g) => {
+                if (L[g.cat] === false) return;
+                const T = POI_T[g.cat] || POI_T.other, p = xf(g.p[0], g.p[2]);
+                out.push(`<div class="tm-po gh" style="left:${p.x}%;top:${p.y}%;--c:${T.c}" title="${esc(POI_ONE[g.cat] || 'Estrutura')} no perfil “${esc(POI.ghost.name)}”"><i class="fas ${T.i}"></i></div>`);
+            });
+        }
+        lay.innerHTML = out.join('');
+        if (POI.ghost && POI.plan && POI.planFor === POI.ghost.id) {
+            const ns = 'http://www.w3.org/2000/svg';
+            const s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('class', 'tm-po-arrows');
+            POI.plan.moves.forEach((m) => {
+                const a = xf(m.from[0], m.from[2]), b = xf(m.to[0], m.to[2]);
+                const l = document.createElementNS(ns, 'line');
+                l.setAttribute('x1', a.x); l.setAttribute('y1', a.y); l.setAttribute('x2', b.x); l.setAttribute('y2', b.y);
+                l.setAttribute('stroke', (POI_T[(m.cat || (POI_CAT_OF(m.h)))] || POI_T.other).c);
+                s.appendChild(l);
+            });
+            lay.prepend(s);
+        }
+    }
+    function POI_CAT_OF(h) { const it = (POI.items || []).find((x) => x.h === h); return it ? it.cat : 'other'; }
+
+    /* popover "Camadas": mostrar/ocultar cada tipo */
+    function renderLyPop() {
+        const L = poiLy(), C = poiCounts(), xfOk = !!((typeof spXform === 'function') && spXform());
+        const chip = (k) => { const T = POI_T[k]; const n = C[k] || 0; return `<button class="tm-b${L[k] !== false ? ' on' : ''}" data-ly="${k}" style="--fc:${T.c}"><i class="fas ${T.i}" style="color:${T.c}"></i> ${T.l} <b>${n}</b></button>`; };
+        const fixos = ['outpost', 'start', 'trail', 'range'].filter((k) => C[k] || k === 'outpost');
+        const eqs = ['tent', 'tripod', 'treestand', 'blind', 'waterblind', 'feeder', 'decoy', 'other'].filter((k) => C[k] || k === 'tent' || k === 'tripod');
+        pop.innerHTML = `<h5>Locais fixos do jogo</h5><div class="tm-fchips">${fixos.map(chip).join('')}</div>
+        <div class="tm-fchips"><button class="tm-b${L.labels !== false ? ' on' : ''}" data-ly="labels"><i class="fas fa-hashtag"></i> Números dos postos</button></div>
+        <h5>Equipamentos posicionados ${POI.at ? `<small style="opacity:.7;font-weight:600">· save lido às ${POI.at}</small>` : ''}</h5>
+        ${poiEqOk() ? `<div class="tm-fchips">${eqs.map(chip).join('')}</div>
+        <div class="tm-fchips"><button class="tm-b${L.eqLabels ? ' on' : ''}" data-ly="eqLabels"><i class="fas fa-tag"></i> Nomes dos equipamentos</button><button class="tm-b" data-ly="reload"><i class="fas fa-rotate"></i> Ler o save de novo</button></div>
+        ${POI.err ? `<div class="tm-po-note warn">${esc(POI.err)}</div>` : ''}`
+            : `<div class="tm-po-note">As barracas e estruturas vêm do seu save: disponível no app Hunter Companion (versão avançada).</div>`}
+        <div class="tm-actions" style="padding:8px 4px 2px"><button class="tm-b" data-ly="all">Mostrar tudo</button><button class="tm-b" data-ly="none">Ocultar tudo</button></div>
+        ${xfOk ? '' : `<div class="tm-po-note warn">Os ícones usam a posição real do jogo: escolha <b>Mapa do jogo</b> em Dados → Fundo do mapa.</div>`}`;
+    }
+    function lyClick(e) {
+        const b = e.target.closest('[data-ly]'); if (!b) return;
+        const k = b.dataset.ly, L = poiLy();
+        if (k === 'reload') { poiLoadItems(true); return; }
+        if (k === 'all' || k === 'none') { Object.keys(L).forEach((x) => { if (x !== 'eqLabels') L[x] = k === 'all'; }); }
+        else L[k] = k === 'eqLabels' ? !L[k] : L[k] === false;
+        lsSet('tmLayers', L); renderLyPop(); renderPOI();
+    }
+
+    /* aba "Barracas": Gerenciador de perfis de posicionamento por reserva */
+    function campCnt(items, key) { const c = {}; (items || []).forEach((x) => { const k = x[key]; c[k] = (c[k] || 0) + 1; }); return c; }
+    function campCntTxt(c) { return Object.entries(c).map(([k, n]) => `<span class="tm-po-cn" style="--c:${(POI_T[k] || POI_T.other).c}"><i class="fas ${(POI_T[k] || POI_T.other).i}"></i> ${n}</span>`).join(' ') || '<small>nenhum</small>'; }
+    function campPanelHTML() {
+        const rn = ctx.reserveName || '';
+        if (!poiEqOk()) return `<div class="tm-card"><h4><i class="fas fa-campground"></i> Gerenciador de Barracas</h4><p class="tm-muted">Salve o posicionamento das suas barracas e tripés em perfis (ex.: “Ursos”, “Veado-mula”) e troque entre eles com um clique.</p><p class="tm-muted">Precisa do app Hunter Companion no PC (versão avançada), porque lê e grava o arquivo de barracas do seu save.</p></div>`;
+        if (POI.loading && !POI.items) return `<div class="tm-card"><h4><i class="fas fa-campground"></i> Gerenciador de Barracas</h4><p class="tm-muted">Lendo o save…</p></div>`;
+        const now = POI.items || [];
+        const fmt = (t) => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const profs = (POI.profs || []).slice().sort((a, b) => b.created - a.created);
+        const pl = POI.plan && POI.planFor, gid = POI.ghost && POI.ghost.id;
+        const planTxt = (p) => {
+            if (!p) return '';
+            const miss = Object.entries(p.missing || {}), ext = Object.entries(p.extra || {});
+            const nm = (h) => { const it = (POI.items || []).find((x) => x.h === +h); const pi = (POI.ghost && POI.ghost.items.find((x) => x.h === +h)); return POI_ONE[(it && it.cat) || (pi && pi.cat) || 'other'] || 'Estrutura'; };
+            return `<div class="tm-po-plan">
+              <div><b>${p.moves.length}</b> vão mudar de lugar · <b>${p.keep}</b> já estão no lugar</div>
+              ${miss.length ? `<div class="warn">Faltam no jogo: ${miss.map(([h, n]) => `${n} ${nm(h)}${n > 1 ? 's' : ''}`).join(', ')}. Coloque ${miss.reduce((t, [, n]) => t + n, 0) > 1 ? 'esses equipamentos' : 'esse equipamento'} em qualquer lugar da reserva, feche o jogo e aplique de novo.</div>` : ''}
+              ${ext.length ? `<div class="muted">Sobram no jogo (ficam onde estão): ${ext.map(([h, n]) => `${n} ${nm(h)}${n > 1 ? 's' : ''}`).join(', ')}.</div>` : ''}
+              ${p.fixed ? `<div class="muted">${p.fixed} torre(s)/comedouro(s) não são movidos pelo app.</div>` : ''}
+            </div>`;
+        };
+        return `<div class="tm-card"><h4><i class="fas fa-campground"></i> No save agora${rn ? ` · ${esc(rn)}` : ''}</h4>
+            <div class="tm-po-row">${campCntTxt(campCnt(now, 'cat'))}</div>
+            ${POI.err ? `<div class="tm-po-note warn">${esc(POI.err)}</div>` : ''}
+            <div class="tm-actions"><button class="tm-b" data-act="bx-read"><i class="fas fa-rotate"></i> Ler o save de novo</button>${POI.at ? `<small class="tm-muted">lido às ${POI.at}</small>` : ''}</div></div>
+          <div class="tm-card"><h4><i class="fas fa-floppy-disk"></i> Salvar o posicionamento atual</h4>
+            <p class="tm-muted">Monte as barracas e tripés no jogo, deixe o jogo gravar (saia para o menu) e salve aqui com um nome.</p>
+            <div class="tm-po-save"><input id="bx-name" maxlength="60" placeholder="Nome do perfil (ex.: Ursos)"><button class="tm-b on" data-act="bx-save"${POI.busy ? ' disabled' : ''}><i class="fas fa-plus"></i> Salvar perfil</button></div></div>
+          <div class="tm-card"><h4><i class="fas fa-layer-group"></i> Perfis desta reserva <small>(${profs.length})</small></h4>
+            ${profs.length ? profs.map((p) => `<div class="tm-po-prof${gid === p.id ? ' on' : ''}">
+                <div class="hd"><b>${esc(p.name)}</b><small>${fmt(p.created)}</small></div>
+                <div class="tm-po-row">${campCntTxt(campCnt(p.items, 'cat'))}</div>
+                ${gid === p.id && pl === p.id ? planTxt(POI.plan) : ''}
+                <div class="tm-actions">
+                  <button class="tm-b${gid === p.id ? ' on' : ''}" data-act="bx-view" data-id="${p.id}"><i class="fas ${gid === p.id ? 'fa-eye-slash' : 'fa-eye'}"></i> ${gid === p.id ? 'Ocultar' : 'Ver no mapa'}</button>
+                  <button class="tm-b on" data-act="bx-apply" data-id="${p.id}"${POI.busy ? ' disabled' : ''}><i class="fas fa-check"></i> Aplicar</button>
+                  <button class="tm-ico" data-act="bx-ren" data-id="${p.id}" title="Renomear"><i class="fas fa-pen"></i></button>
+                  <button class="tm-ico" data-act="bx-del" data-id="${p.id}" title="Excluir"><i class="fas fa-trash"></i></button>
+                </div></div>`).join('') : '<p class="tm-muted">Nenhum perfil salvo nesta reserva ainda.</p>'}
+          </div>
+          ${POI.last && POI.last.reserve === ctx.reserveIndex ? `<div class="tm-card"><h4><i class="fas fa-rotate-left"></i> Última aplicação</h4><p class="tm-muted">${fmt(POI.last.at)} · ${POI.last.moved} equipamento(s) movido(s). Dá para desfazer enquanto o jogo não gravar de novo.</p><div class="tm-actions"><button class="tm-b" data-act="bx-undo"><i class="fas fa-rotate-left"></i> Desfazer</button></div></div>` : ''}
+          <div class="tm-card"><h4><i class="fas fa-circle-info"></i> Como trocar de perfil</h4>
+            <ol class="tm-po-ol"><li>No jogo: <b>Sair para a área de trabalho</b> (voltar ao menu não basta: o jogo só lê as barracas ao abrir).</li><li>Aqui: <b>Ver no mapa</b> para conferir e depois <b>Aplicar</b>.</li><li>Abra o jogo e entre na reserva.</li></ol>
+            <p class="tm-muted">O app só muda a posição de equipamentos que já existem nesta reserva (do mesmo tipo). Nada é criado nem apagado, as outras reservas não mudam e é feito um backup antes de gravar.</p></div>`;
+    }
+    async function campAct(act, chip) {
+        const D = poiDesk(); if (!D || ctx.reserveIndex == null) return;
+        const id = chip.dataset.id, R = ctx.reserveIndex;
+        const prof = () => (POI.profs || []).find((p) => p.id === id);
+        if (act === 'bx-read') { await poiLoadItems(true); return; }
+        if (act === 'bx-save') {
+            const inp = body.querySelector('#bx-name'); const nm = (inp && inp.value.trim()) || `Perfil ${((POI.profs || []).length + 1)}`;
+            POI.busy = true; renderPanel();
+            const r = await D.worldItems('save', R, nm); POI.busy = false;
+            if (r && r.ok) ctx.toast(`Perfil “${nm}” salvo (${r.profile.items.length} equipamentos).`); else ctx.toast((r && (r.message || r.error)) || 'Não deu para salvar.');
+            await poiLoadItems(true); return;
+        }
+        if (act === 'bx-view') {
+            if (POI.ghost && POI.ghost.id === id) { POI.ghost = null; POI.plan = null; POI.planFor = null; renderPOI(); renderPanel(); return; }
+            const p = prof(); if (!p) return;
+            POI.ghost = p; POI.plan = null; POI.planFor = null; renderPOI(); renderPanel();
+            const r = await D.worldItems('preview', R, id);
+            if (r && r.ok) { POI.plan = r.plan; POI.planFor = id; POI.planMtime = r.mtime; } else ctx.toast((r && (r.message || r.error)) || 'Não deu para comparar com o save.');
+            renderPOI(); renderPanel(); return;
+        }
+        if (act === 'bx-apply') {
+            const p = prof(); if (!p) return;
+            const pv = await D.worldItems('preview', R, id);
+            if (!pv || !pv.ok) { ctx.toast((pv && (pv.message || pv.error)) || 'Erro ao comparar.'); return; }
+            POI.ghost = p; POI.plan = pv.plan; POI.planFor = id; renderPOI(); renderPanel();
+            if (!pv.plan.moves.length) { ctx.toast('Tudo já está nas posições deste perfil.'); return; }
+            const miss = Object.values(pv.plan.missing || {}).reduce((t, n) => t + n, 0);
+            if (!(await ctx.confirm(`Aplicar “${p.name}”? ${pv.plan.moves.length} equipamento(s) vão mudar de lugar${miss ? ` (faltam ${miss} no jogo; esses ficam de fora)` : ''}. O jogo precisa estar FECHADO. Um backup é feito antes.`, 'Aplicar'))) return;
+            POI.busy = true; renderPanel();
+            const r = await D.worldItems('apply', R, id, pv.mtime); POI.busy = false;
+            if (r && r.ok) ctx.toast(r.nothing ? 'Nada para mudar.' : `Pronto: ${r.moved} equipamento(s) reposicionado(s). Abra o jogo e entre na reserva.`);
+            else ctx.toast((r && (r.message || r.error)) || 'Não deu para aplicar. Nada foi alterado.');
+            POI.ghost = null; POI.plan = null; POI.planFor = null;
+            await poiLoadItems(true); return;
+        }
+        if (act === 'bx-del') {
+            const p = prof(); if (!p) return;
+            if (!(await ctx.confirm(`Excluir o perfil “${p.name}”? Isso não mexe no jogo.`, 'Excluir'))) return;
+            await D.worldItems('delete', R, id); if (POI.ghost && POI.ghost.id === id) { POI.ghost = null; POI.plan = null; }
+            await poiLoadItems(true); return;
+        }
+        if (act === 'bx-ren') {
+            const p = prof(); if (!p) return;
+            const nm = window.prompt('Novo nome do perfil:', p.name); if (!nm || !nm.trim()) return;
+            await D.worldItems('rename', R, id, nm.trim()); await poiLoadItems(true); return;
+        }
+        if (act === 'bx-undo') {
+            if (!(await ctx.confirm('Desfazer a última aplicação e voltar as barracas para onde estavam? O jogo precisa estar fechado.', 'Desfazer'))) return;
+            const r = await D.worldItems('undo'); ctx.toast(r && r.ok ? 'Desfeito.' : ((r && (r.message || r.error)) || 'Não deu para desfazer.'));
+            await poiLoadItems(true); return;
+        }
+    }
+
     function renderStatus() {
         // Zonas = pontos visíveis no mapa. Animais = cada grupo do jogo contado UMA vez (o mesmo grupo passa por 6-7 zonas).
         const zs = session.zones.filter((z) => !isMarker(z) && isVisSp(zSp(z)) && zoneVisible(z));
@@ -2607,6 +2848,7 @@ export function renderTacticalMap(host, session, ctx) {
         $('tm-status').innerHTML = h + (hot ? `<span style="color:#ff8a8a">⚠ ${hot} zona(s) no limite de abates</span>` : '');
     }
     const renderAll = () => { renderItems(); renderSpBtn(); updateFCount(); renderStatus(); renderPanel(); syncHist(); renderSpawn(); };
+    setTimeout(() => { poiLoadOut(); poiLoadItems(); }, 0);
 
     /* ---------- teclado ---------- */
     window.addEventListener('keydown', async (e) => {
