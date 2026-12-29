@@ -202,6 +202,18 @@ function injectStyle() {
     .tm-spawn canvas{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges}
     .tm-spawn-lb{position:absolute;inset:0;pointer-events:none}
     .tm-poi{position:absolute;inset:0;pointer-events:none;z-index:40}
+    .tm-fuj{position:absolute;inset:0;pointer-events:none;z-index:45}
+    .tm-fj-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+    .tm-fj-lines polyline{fill:none;stroke:#ff8a3d;stroke-width:2px;vector-effect:non-scaling-stroke;stroke-dasharray:6 5;opacity:.85}
+    .tm-fj{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid #ff8a3d;background:rgba(255,138,61,.22);transform:scale(var(--inv,1));pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;box-shadow:0 0 0 0 rgba(255,138,61,.7);animation:tmfj 1.8s infinite}
+    .tm-fj>span{position:absolute;left:22px;top:-3px;white-space:nowrap;padding:1px 6px;border-radius:6px;background:rgba(12,14,18,.9);border:1px solid #ff8a3d;color:#ffcf9e;font:800 10.5px/16px var(--tm-f)}
+    .tm-fj.ar{border-style:dashed;width:26px;height:26px;margin:-13px 0 0 -13px}
+    .tm-fj.flash{animation:tmfj .7s infinite;border-color:#fff;background:rgba(255,138,61,.6)}
+    @keyframes tmfj{0%{box-shadow:0 0 0 0 rgba(255,138,61,.75)}70%{box-shadow:0 0 0 12px rgba(255,138,61,0)}100%{box-shadow:0 0 0 0 rgba(255,138,61,0)}}
+    .tm-fuj-btn.hot{border-color:#ff8a3d !important;color:#ffcf9e !important;box-shadow:0 0 0 1px rgba(255,138,61,.5)}
+    .tm-fuj-btn b{margin-left:4px}
+    .tm-fj-row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.07);font:600 12px/1.4 var(--tm-f);color:#e6ebf0}
+    .tm-fj-row small{color:#9aa3ad}.tm-fj-act{display:flex;gap:4px;flex-shrink:0}
     .tm-po{position:absolute;transform:translate(-50%,-50%) scale(var(--inv,1));pointer-events:auto;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
     .tm-po>i{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:rgba(12,14,18,.92);border:2px solid var(--c);color:var(--c);font-size:11.5px}
     .tm-po.fx>i{width:28px;height:28px;border-radius:8px;transform:rotate(45deg);font-size:12px;background:linear-gradient(145deg,rgba(40,32,12,.96),rgba(12,14,18,.96));box-shadow:0 0 0 2px rgba(244,183,64,.25)}
@@ -590,6 +602,7 @@ export function renderTacticalMap(host, session, ctx) {
             <img class="tm-img" id="tm-img" draggable="false" alt="">
             <div class="tm-spawn" id="tm-spawn"><canvas id="tm-spawn-cv" width="1024" height="1024"></canvas><div class="tm-spawn-lb" id="tm-spawn-lb"></div></div>
             <div class="tm-poi" id="tm-poi"></div>
+            <div class="tm-fuj" id="tm-fuj"></div>
             <svg class="tm-svg" id="tm-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
             <div class="tm-pins" id="tm-pins"></div>
             <div class="tm-mg" id="tm-mg"></div>
@@ -614,6 +627,7 @@ export function renderTacticalMap(host, session, ctx) {
           <div class="tm-box tm-ctx hide" id="tm-ctx"></div>
           <div class="tm-box"><button class="tm-chipbtn" id="tm-f-btn"><i class="fas fa-filter"></i> Filtros <small id="tm-f-n"></small></button></div>
           <div class="tm-box"><button class="tm-chipbtn" id="tm-ly-btn" title="Mostrar ou ocultar postos avançados, barracas e estruturas"><i class="fas fa-layer-group"></i> Camadas</button></div>
+          <div class="tm-box"><button class="tm-chipbtn tm-fuj-btn" id="tm-fuj-btn" style="display:none" title="Onde os fujões foram parar"><i class="fas fa-person-running"></i> Fujões <b>0</b></button></div>
           <div class="tm-box"><button class="tm-chipbtn" id="tm-main-btn" title="Mostrar só as zonas principais"><i class="fas fa-star" style="color:#ffd24a"></i> <span>Só principais</span></button></div>
         </div>
         <div class="tm-box tm-pop" id="tm-pop"></div>
@@ -671,7 +685,7 @@ export function renderTacticalMap(host, session, ctx) {
     /* ---------- visão (zoom / mover) ---------- */
     const apply = () => {
         content.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`;
-        const inv = 1 / view.s; pinsLayer.style.setProperty('--inv', inv); { const ml = host.querySelector('#tm-mg'); if (ml) ml.style.setProperty('--inv', inv); } textLayer.style.setProperty('--inv', inv); spawnLb.style.setProperty('--inv', inv); { const pl = host.querySelector('#tm-poi'); if (pl) pl.style.setProperty('--inv', inv); } spawnLb.classList.toggle('compact', view.s < (view.fit || 1) * 1.7);
+        const inv = 1 / view.s; pinsLayer.style.setProperty('--inv', inv); { const ml = host.querySelector('#tm-mg'); if (ml) ml.style.setProperty('--inv', inv); } textLayer.style.setProperty('--inv', inv); spawnLb.style.setProperty('--inv', inv); { const pl = host.querySelector('#tm-poi'); if (pl) pl.style.setProperty('--inv', inv); const fl = host.querySelector('#tm-fuj'); if (fl) fl.style.setProperty('--inv', inv); } spawnLb.classList.toggle('compact', view.s < (view.fit || 1) * 1.7);
         $('tm-zlbl').textContent = Math.round(view.s / (view.fit || 1) * 100) + '%';
         renderStatus();
     };
@@ -1029,6 +1043,7 @@ export function renderTacticalMap(host, session, ctx) {
     };
     pop.addEventListener('click', (e) => {
         if (popKind === 'ly') { lyClick(e); return; }
+        if (popKind === 'fuj') { fujPopClick(e); return; }
         if (popKind === 'sp') {
             const row = e.target.closest('[data-sp]');
             if (e.target.closest('#tm-sp-all')) { prefs.visible = animals.map((a) => a.slug); }
@@ -1070,8 +1085,10 @@ export function renderTacticalMap(host, session, ctx) {
     $('tm-main-btn').onclick = (e) => { e.stopPropagation(); filters.secondary = filters.secondary === false; saveFilters(); paintMainBtn(); renderItems(); updateFCount(); renderList(); renderStatus(); };
     paintMainBtn();
     $('tm-f-btn').onclick = (e) => { e.stopPropagation(); if (popKind === 'f') return closePop(); popKind = 'f'; renderFPop(); placePop($('tm-f-btn')); pop.classList.add('open'); };
+    $('tm-fuj-btn').onclick = (e) => { e.stopPropagation(); if (popKind === 'fuj') return closePop(); popKind = 'fuj'; renderFujPop(); placePop($('tm-fuj-btn')); pop.classList.add('open'); fujRefresh({ silent: true }); };
+    host.querySelector('#tm-fuj').addEventListener('click', (e) => { const m = e.target.closest('[data-fuj]'); if (!m) return; e.stopPropagation(); fujGo(+m.dataset.fuj); if (popKind !== 'fuj') { popKind = 'fuj'; renderFujPop(); placePop($('tm-fuj-btn')); pop.classList.add('open'); } });
     $('tm-ly-btn').onclick = (e) => { e.stopPropagation(); if (popKind === 'ly') return closePop(); popKind = 'ly'; renderLyPop(); placePop($('tm-ly-btn')); pop.classList.add('open'); poiLoadOut(); poiLoadItems(); };
-    document.addEventListener('pointerdown', (e) => { if (popKind && !pop.contains(e.target) && !e.target.closest('#tm-sp-btn,#tm-f-btn,#tm-ly-btn')) closePop(); }, { signal });
+    document.addEventListener('pointerdown', (e) => { if (popKind && !pop.contains(e.target) && !e.target.closest('#tm-sp-btn,#tm-f-btn,#tm-ly-btn,#tm-fuj-btn')) closePop(); }, { signal });
 
     /* ---------- legenda ---------- */
     const renderLegend = () => {
@@ -1738,14 +1755,14 @@ export function renderTacticalMap(host, session, ctx) {
         try {
             const r = await d.spawnAreas(ctx.reserveIndex, { static: withStatic || !SPW.st });
             if (!r || !r.ok) { SPW.err = (r && r.error) || 'erro'; }
-            else { if (r.static) SPW.st = r.static; SPW.live = r.live; SPW.web = !!r.web; SPW.err = r.liveError || null; SPW.at = new Date().toLocaleTimeString('pt-BR'); if (!r.web) { await spLogLoad(); const ds = diaryOn() ? spSpecies() : null; if (ds && diaryOf(ds)) { await diaryLoad(); diaryAlert(ds); } } }
+            else { if (r.static) SPW.st = r.static; SPW.live = r.live; SPW.web = !!r.web; SPW.err = r.liveError || null; SPW.at = new Date().toLocaleTimeString('pt-BR'); if (!r.web) { await spLogLoad(); const ds = diaryOn() ? spSpecies() : null; if (ds && diaryOf(ds)) { await diaryLoad(); diaryAlert(ds); } fujRefresh(); } }
         } catch (e) { SPW.err = String(e); }
         SPW.loading = false;
         renderSpawn(); renderPins(); if (tab === 'spawn' || tab === 'manage' || tab === 'list' || tab === 'edit') renderPanel();
     };
 
     const renderSpawn = () => {
-        renderPOI();
+        renderPOI(); renderFuj();
         if (!spawnCv) return;
         const g = spawnCv.getContext('2d'); g.clearRect(0, 0, 1024, 1024); spawnLb.innerHTML = '';
         spawnCv.style.display = 'none';
@@ -2818,6 +2835,128 @@ export function renderTacticalMap(host, session, ctx) {
         }
     }
 
+
+    /* ---------- Fujões no mapa: onde o animal que fugiu da trap/zona principal foi parar ---------- */
+    // Usa o registro de respawn do app (evento 'n' com a rota do bando, e.z = "id.id.id") e as zonas já descobertas
+    // (MGS.data / ctx.gameZones) para desenhar as zonas por onde o fujão anda. Sem zona descoberta: marca a área.
+    // "Fujão" = reaparecimento fora das traps ★ e fora dos bandos das zonas principais marcadas.
+    var FUJ = { list: [], seen: null, at: null, busy: false, gz: null, gzAt: 0, flash: null };
+    function fujOk() { return ADV_ON && spLogOk() && ctx.reserveIndex != null; }
+    function fujKey(e) { return `${e.t}|${e.a | 0}|${e.s}|${e.w}`; }
+    function fujPrefs() { prefs.fuj = prefs.fuj || {}; return prefs.fuj; }
+    function fujSince(s) { const P = fujPrefs(); const D = diaryOf(s); return Math.max(P['since|' + s.key] || 0, D ? D.startedAt : 0, Date.now() - 12 * 3600e3); }
+    async function fujZones() {
+        if (MGS && MGS.data && MGS.data.zones) return MGS.data.zones;
+        if (FUJ.gz && Date.now() - FUJ.gzAt < 120e3) return FUJ.gz;
+        if (!ctx.gameZones) return [];
+        try { const r = await ctx.gameZones(ctx.reserveIndex); if (r && r.ok && r.data) { FUJ.gz = r.data.zones || []; FUJ.gzAt = Date.now(); } else if (r && r.zones) { FUJ.gz = r.zones; FUJ.gzAt = Date.now(); } } catch (e) { }
+        return FUJ.gz || [];
+    }
+    function fujPos(z) {
+        const al = Object.assign({ dx: 0, dy: 0, sc: 1 }, session.mapPrefs[alKey()]);
+        const b = gameBase(z); if (b.bx == null || b.by == null || isNaN(b.bx)) return null;
+        return alignPos(b.bx, b.by, al);
+    }
+    async function fujRefresh(opts) {
+        if (!FUJ) return;
+        if (!fujOk() || FUJ.busy) return;
+        const s = spSpecies(); if (!s) { FUJ.list = []; renderFuj(); return; }
+        const traps = new Set(spTraps(s).map((k) => k | 0)), mains = new Set(diaryMains(s));
+        if (!traps.size && !mains.size) { FUJ.list = []; FUJ.none = true; renderFuj(); return; }
+        FUJ.none = false; FUJ.busy = true;
+        try {
+            const r = await spDesk().spawnLog(ctx.reserveIndex, 'all');
+            const ev = (r && r.ok && r.events) ? r.events.filter((e) => e.sp === s.key && !e.sus) : [];
+            const since = fujSince(s), done = new Set(fujPrefs()['done|' + s.key] || []);
+            const inside = (e) => traps.has(e.a | 0) || (!!e.z && e.z.split('.').some((id) => mains.has(id)));
+            const kills = ev.filter((e) => e.ev === 'k');
+            const num = {}; s.areas.forEach((a) => { num[a.k | 0] = a.n; });
+            const zs = await fujZones(), byId = new Map();
+            zs.forEach((z) => { const id = String(z.gameId || '').split('#')[0]; if (id && !byId.has(id)) byId.set(id, z); });
+            FUJ.list = ev.filter((e) => e.ev === 'n' && e.t >= since && !inside(e) && !done.has(fujKey(e)))
+                // já foi abatido depois (mesmo sexo, peso e área): não mostra mais
+                .filter((e) => !kills.some((k) => k.t > e.t && k.s === e.s && k.w === e.w && (k.a | 0) === (e.a | 0)))
+                .map((e) => {
+                    const ids = e.z ? e.z.split('.') : [];
+                    const pts = []; const seenIds = new Set();
+                    ids.forEach((id) => { if (seenIds.has(id)) return; seenIds.add(id); const z = byId.get(id); const p = z && fujPos(z); if (p) pts.push({ id, p, type: z.type || z.needType || '', time: z.time || '' }); });
+                    const ar = s.areas.find((a) => (a.k | 0) === (e.a | 0));
+                    const xf = spXform(); const ac = (ar && xf) ? xf(ar.c[0], ar.c[1]) : null;
+                    return { key: fujKey(e), e, n: num[e.a | 0] || '?', pts, zones: ids.length, ac };
+                }).sort((a, b) => b.e.t - a.e.t);
+            FUJ.at = new Date().toLocaleTimeString('pt-BR');
+            // aviso dos novos
+            const seenKey = 'seen|' + ctx.reserveIndex + '|' + s.key; const prev = new Set(fujPrefs()[seenKey] || []);
+            const novos = FUJ.list.filter((f) => !prev.has(f.key));
+            if (FUJ.seen !== null && novos.length && !(opts && opts.silent)) {
+                const f = novos[0];
+                ctx.toast(`🏃 ${novos.length > 1 ? novos.length + ' fujões' : 'Fujão'} de ${spName(s)}: ${f.e.s === 1 ? '♂' : '♀'} ${String(f.e.w).replace('.', ',')} kg na área ${f.n}${f.pts.length ? ` · ${f.pts.length} zona(s) marcadas no mapa` : ' · zona ainda não descoberta'}. Botão 🏃 no topo.`);
+                FUJ.flash = f.key; setTimeout(() => { FUJ.flash = null; renderFuj(); }, 12000);
+            }
+            fujPrefs()[seenKey] = FUJ.list.map((f) => f.key).slice(0, 200); FUJ.seen = true;
+        } catch (e) { FUJ.err = String(e); }
+        FUJ.busy = false;
+        renderFuj(); if (popKind === 'fuj') renderFujPop();
+    }
+    function renderFuj() {
+        if (!FUJ) return;
+        const btn = host.querySelector('#tm-fuj-btn'), lay = host.querySelector('#tm-fuj');
+        if (btn) { btn.style.display = fujOk() ? '' : 'none'; const n = FUJ.list.length; btn.classList.toggle('hot', n > 0); btn.innerHTML = `<i class="fas fa-person-running"></i> Fujões <b>${n}</b>`; }
+        if (!lay) return;
+        if (!fujOk() || prefs.fujHide) { lay.innerHTML = ''; return; }
+        const ns = 'http://www.w3.org/2000/svg', out = [];
+        let svg = '';
+        FUJ.list.forEach((f, i) => {
+            const fl = FUJ.flash === f.key ? ' flash' : '', lab = `${f.e.s === 1 ? '♂' : '♀'} ${String(f.e.w).replace('.', ',')} kg · ${new Date(f.e.t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+            if (f.pts.length) {
+                if (f.pts.length > 1) svg += `<polyline points="${f.pts.map((q) => q.p.x + ',' + q.p.y).join(' ')}"/>`;
+                f.pts.forEach((q, j) => out.push(`<div class="tm-fj${fl}" style="left:${q.p.x}%;top:${q.p.y}%" data-fuj="${i}" title="Fujão ${esc(lab)} · área ${f.n}${q.time ? ' · ' + esc(q.time) : ''} (zona ${j + 1} de ${f.pts.length} descobertas do bando)">${j === 0 ? '<i class="fas fa-person-running"></i>' : ''}${j === 0 ? `<span>${esc(lab)}</span>` : ''}</div>`));
+            } else if (f.ac) {
+                out.push(`<div class="tm-fj ar${fl}" style="left:${f.ac.x}%;top:${f.ac.y}%" data-fuj="${i}" title="Fujão ${esc(lab)} · área ${f.n}: as zonas desse bando ainda não foram descobertas"><i class="fas fa-person-running"></i><span>${esc(lab)} · área ${f.n}</span></div>`);
+            }
+        });
+        lay.innerHTML = (svg ? `<svg class="tm-fj-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${svg}</svg>` : '') + out.join('');
+    }
+    function fujGo(i) {
+        const f = FUJ.list[i]; if (!f) return;
+        const p = f.pts.length ? f.pts[0].p : f.ac; if (!p) return;
+        const w = img.naturalWidth, h = img.naturalHeight; view.s = Math.min(maxS(), Math.max(view.s, view.fit * 2.6));
+        view.x = vp.clientWidth / 2 - (p.x / 100) * w * view.s; view.y = vp.clientHeight / 2 - (p.y / 100) * h * view.s; view.moved = true; apply();
+        FUJ.flash = f.key; renderFuj(); setTimeout(() => { if (FUJ.flash === f.key) { FUJ.flash = null; renderFuj(); } }, 8000);
+    }
+    function fujDone(i) {
+        const s = spSpecies(); const f = FUJ.list[i]; if (!s || !f) return;
+        const P = fujPrefs(), k = 'done|' + s.key; P[k] = (P[k] || []).concat([f.key]).slice(-300);
+        FUJ.list.splice(i, 1); scheduleSave(); renderFuj(); renderFujPop();
+    }
+    function renderFujPop() {
+        const s = spSpecies();
+        if (!fujOk()) { pop.innerHTML = `<div class="tm-po-note">Funciona no app Hunter Companion (versão avançada), com o registro de respawn.</div>`; return; }
+        if (FUJ.none) { pop.innerHTML = `<h5>Fujões</h5><div class="tm-po-note">Marque as traps (★ na aba Spawn) ou as zonas principais deste animal: o app considera fujão quem reaparecer fora delas.</div>`; return; }
+        const L = FUJ.list;
+        pop.innerHTML = `<h5>Fujões${s ? ' · ' + esc(spName(s)) : ''} <small style="opacity:.7;font-weight:600">${FUJ.at ? '· lido às ' + FUJ.at : ''}</small></h5>
+          ${L.length ? L.slice(0, 30).map((f, i) => `<div class="tm-fj-row">
+              <div><b>${f.e.s === 1 ? '♂' : '♀'} ${String(f.e.w).replace('.', ',')} kg</b> · ${new Date(f.e.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}<br>
+                <small>área ${f.n}${f.e.gs ? ` · bando de ${f.e.gs}` : ''} · ${f.pts.length ? `${f.pts.length} de ${f.zones} zonas do bando já descobertas` : 'zonas do bando ainda não descobertas (marcado no centro da área)'}</small></div>
+              <div class="tm-fj-act"><button class="tm-b on" data-fj-go="${i}"><i class="fas fa-location-crosshairs"></i> Ver</button><button class="tm-b" data-fj-done="${i}" title="Já achei / tirar da lista"><i class="fas fa-check"></i></button></div></div>`).join('')
+            : `<div class="tm-po-note">Nenhum fujão nas últimas horas. 👍</div>`}
+          <div class="tm-actions" style="padding:8px 4px 2px">
+            <button class="tm-b" data-fj-act="reload"><i class="fas fa-rotate"></i> Ler de novo</button>
+            <button class="tm-b${prefs.fujHide ? '' : ' on'}" data-fj-act="toggle"><i class="fas fa-eye${prefs.fujHide ? '-slash' : ''}"></i> No mapa</button>
+            ${L.length ? '<button class="tm-b" data-fj-act="clear"><i class="fas fa-broom"></i> Limpar todos</button>' : ''}
+          </div>
+          <div class="tm-po-note">Conta como fujão quem reaparece fora das traps ★ e dos bandos das zonas principais. As zonas aparecem conforme você as descobre no jogo. O registro atualiza quando o jogo grava (menu, sair da reserva, salvamento automático).</div>`;
+    }
+    function fujPopClick(e) {
+        const g = e.target.closest('[data-fj-go]'); if (g) { fujGo(+g.dataset.fjGo); return; }
+        const d = e.target.closest('[data-fj-done]'); if (d) { fujDone(+d.dataset.fjDone); return; }
+        const a = e.target.closest('[data-fj-act]'); if (!a) return;
+        const s = spSpecies();
+        if (a.dataset.fjAct === 'reload') { fujRefresh({ silent: true }); return; }
+        if (a.dataset.fjAct === 'toggle') { prefs.fujHide = !prefs.fujHide; scheduleSave(); renderFuj(); renderFujPop(); return; }
+        if (a.dataset.fjAct === 'clear' && s) { fujPrefs()['since|' + s.key] = Date.now(); FUJ.list = []; scheduleSave(); renderFuj(); renderFujPop(); }
+    }
+
     function renderStatus() {
         // Zonas = pontos visíveis no mapa. Animais = cada grupo do jogo contado UMA vez (o mesmo grupo passa por 6-7 zonas).
         const zs = session.zones.filter((z) => !isMarker(z) && isVisSp(zSp(z)) && zoneVisible(z));
@@ -2848,7 +2987,7 @@ export function renderTacticalMap(host, session, ctx) {
         $('tm-status').innerHTML = h + (hot ? `<span style="color:#ff8a8a">⚠ ${hot} zona(s) no limite de abates</span>` : '');
     }
     const renderAll = () => { renderItems(); renderSpBtn(); updateFCount(); renderStatus(); renderPanel(); syncHist(); renderSpawn(); };
-    setTimeout(() => { poiLoadOut(); poiLoadItems(); }, 0);
+    setTimeout(() => { poiLoadOut(); poiLoadItems(); renderFuj(); }, 0);
 
     /* ---------- teclado ---------- */
     window.addEventListener('keydown', async (e) => {
